@@ -1,0 +1,156 @@
+<script lang="ts">
+    import Loc from "#lib/components/Loc.svelte";
+    import Meta from "#lib/components/layout/Meta.svelte";
+    import Notice from "#lib/components/Notice.svelte";
+    import PageLang from "#lib/components/PageLang.svelte";
+    import { loc } from "$src/lib/loc";
+    import FamilyCard from "../FamilyCard.svelte";
+    import GameTable from "../GameTable.svelte";
+    import { SECTION_ICONS } from "../icons";
+    import { GAMES, SECTIONS, propertyHref } from "../paths";
+    import { projectTvGames } from "../project";
+    import PropertyLabel from "../PropertyLabel.svelte";
+    import TvGamesMenu from "../TvGamesMenu.svelte";
+    import TvIcon from "../TvIcon.svelte";
+
+    const { data } = $props();
+
+    const withoutFamily = $derived(data.games.filter((game) => !game.families.length).length);
+</script>
+
+<Meta title={`${loc(GAMES)} – ${loc(projectTvGames.name)}`} />
+
+<TvGamesMenu />
+
+<article>
+    <PageLang cs />
+    <div class="intro">
+        <h2><Loc text={GAMES} /></h2>
+        <Notice>
+            <p><Loc cs="Pracovní verze" en="Draft" /></p>
+        </Notice>
+        <!-- The full name of the games' comparison and its credit, as its author wrote them -->
+        <p class="title">{data.sheet.title}</p>
+        <p>{data.sheet.credit}</p>
+        <hr />
+        <p>
+            <Loc
+                cs="Každá hra a každá vlastnost má svou stránku, hry jsou navíc seskupeny do rodin."
+                en="Every game and every property has a page of its own, and the games are grouped into families." />
+        </p>
+        <p>
+            <Loc
+                cs="Barevné pruhy u údajů značí podobná řešení: v rámci jedné vlastnosti mají stejnou barvu hry, které ji řeší podobně."
+                en="The coloured stripes next to the values mark similar solutions: within a property, games which solve it alike share a colour." />
+        </p>
+    </div>
+
+    <section id="families">
+        <h3>
+            <TvIcon icon={SECTION_ICONS.families} size="0.9em" />
+            <Loc text={SECTIONS.families} />
+        </h3>
+        <div class="families">
+            {#each data.families as family (family.slug)}
+                <FamilyCard {family} />
+            {/each}
+        </div>
+        <p class="aside">
+            <Loc
+                cs="Hra může patřit do více rodin. Počet her bez rodiny: {withoutFamily}."
+                en="A game may belong to several families. Games without a family: {withoutFamily}." />
+        </p>
+    </section>
+
+    <section id="games">
+        <h3>
+            <TvIcon icon={SECTION_ICONS.games} size="0.9em" />
+            <Loc text={SECTIONS.games} /> <span class="count">{data.games.length}</span>
+        </h3>
+        <GameTable games={data.games} />
+    </section>
+
+    <section id="properties">
+        <h3>
+            <TvIcon icon={SECTION_ICONS.properties} size="0.9em" />
+            <Loc text={SECTIONS.properties} /> <span class="count">{data.properties.length}</span>
+        </h3>
+        <ul class="properties">
+            {#each data.properties as property (property.slug)}
+                <li>
+                    <a href={propertyHref(property.slug)}><PropertyLabel {property} /></a>
+                </li>
+            {/each}
+        </ul>
+    </section>
+</article>
+
+<style>
+    .intro {
+        max-width: 800px;
+    }
+
+    h2 {
+        margin-top: 0.2em;
+    }
+
+    .title {
+        font-size: 1.1em;
+        font-weight: 600;
+    }
+
+    section {
+        margin-top: 2.5em;
+        /* Below the fixed header when jumped to */
+        scroll-margin-top: 90px;
+    }
+
+    h3 {
+        margin-bottom: 0.5em;
+    }
+
+    h3 :global(.lucide-icon) {
+        margin: 0;
+        vertical-align: -0.1em;
+        color: var(--color-text-muted);
+    }
+
+    .count {
+        color: var(--color-text-muted);
+        font-size: 0.6em;
+        font-weight: normal;
+    }
+
+    .families {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(17em, 100%), 1fr));
+        gap: 1.75em 1em;
+    }
+
+    .aside {
+        color: var(--color-text-muted);
+        font-size: 0.9em;
+    }
+
+    .families + .aside {
+        margin-top: 1.5em;
+    }
+
+    .properties {
+        columns: 22em;
+        column-gap: 2.5em;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .properties li {
+        break-inside: avoid;
+        margin-bottom: 0.35em;
+    }
+
+    /* The icons of the list take the colour of its links */
+    .properties :global(.lucide-icon) {
+        color: inherit;
+    }
+</style>

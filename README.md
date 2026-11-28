@@ -70,6 +70,12 @@ CORUSCANT_DIR=/path/to/coruscant npm run dev
 
 The Play button on a map's page loads the Bulánci web player from `/play/bulanci/` with the map's file. The player isn't part of the website: in production nginx serves it ([hernihistorie/bulanci](https://github.com/hernihistorie/bulanci), `player/`), and the dev server proxies that path to the player's own server, so run `npm run serve` in `player/` next to `npm run dev` (or set `BULANCI_PLAYER_URL` if it runs elsewhere than `http://localhost:8080`).
 
+## Data from spreadsheets
+
+An OpenDocument spreadsheet (`.ods`) kept in the repository can be imported with `?sheet` to get its first sheet as data: the text of each cell with its formatting, background and merged cells. `odsSheet()` in `src/lib/vite/odsSheet.ts` reads it at build time, so the spreadsheet stays the source of what the website shows.
+
+The games of the TV hry project (`/projects/tv-hry/games/`), with the pages of each game, game family and property, are made this way from the spreadsheet of the article _Televizní hry 100x jinak_, `src/data/articles/130-100x-jinak/src/srovnani-obvodu-tv-tenisy.ods`: `src/data/tv-hry/games.server.ts` turns its columns into games, its rows into properties and its "Rodina her" row into game families. To update the pages, replace the file. Games and properties are found by the row and column labels rather than by their position, and the build fails if those are missing or if two games end up with the same address.
+
 ## Contributing
 
 If you think you can improve our website, feel free to open an issue or discuss matters with us on the [RetroHerna + Herní archiv Discord server](https://discord.gg/9jajeqZ).

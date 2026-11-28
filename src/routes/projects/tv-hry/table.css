@@ -1,0 +1,41 @@
+/* Tables of the TV games project, which share their looks across several components */
+.tv-table-wrapper {
+    overflow-x: auto;
+}
+
+.tv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.tv-table th,
+.tv-table td {
+    padding: 0.45em 0.7em;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-secondary-transparent);
+}
+
+.tv-table thead th {
+    vertical-align: bottom;
+    border-bottom: 2px solid var(--color-secondary);
+}
+
+.tv-table tbody th {
+    font-weight: normal;
+}
+
+/*
+ * The background of a cell in the spreadsheet, toned down to a stripe and a tint: within
+ * a property, games with the same colour solve it alike.
+ */
+.tv-stripe {
+    border-left: 5px solid var(--stripe, transparent);
+    background: color-mix(in srgb, var(--stripe, transparent) 13%, transparent);
+}
+
+.tv-no-value {
+    color: var(--color-text-muted);
+    opacity: 0.6;
+}

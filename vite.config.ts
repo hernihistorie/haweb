@@ -6,6 +6,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { pagefindBuild } from "vite-plugin-pagefind";
 import { defineConfig } from "vite";
 import { imagePlaceholder } from "./src/lib/vite/imagePlaceholder.ts";
+import { odsSheet } from "./src/lib/vite/odsSheet.ts";
 import { slideText } from "./src/lib/vite/slideText.ts";
 
 export default defineConfig({
@@ -17,6 +18,7 @@ export default defineConfig({
         imagePlaceholder(),
         enhancedImages(),
         slideText(),
+        odsSheet(),
         sveltekit({
             // Consult https://kit.svelte.dev/docs/integrations#preprocessors
             // for more information about preprocessors
