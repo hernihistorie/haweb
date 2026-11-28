@@ -7,6 +7,8 @@ declare global {
         interface PageData {
             /** Leaves the page out of the search index, see scripts/build_search_index.ts */
             hideFromSearch?: boolean;
+            /** Part of a project not released yet: production builds show a notice saying so */
+            unreleased?: boolean;
         }
 
         interface PageState {

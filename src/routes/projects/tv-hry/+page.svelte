@@ -1,7 +1,6 @@
 <script lang="ts">
     import Arrow from "#lib/components/Arrow.svelte";
     import Loc from "#lib/components/Loc.svelte";
-    import Notice from "#lib/components/Notice.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
     import ProjectPage from "#lib/components/project/ProjectPage.svelte";
     import { GAMES_PATH } from "./paths";
@@ -15,9 +14,6 @@
 
 <ProjectPage project={projectTvGames}>
     <PageLang cs />
-    <Notice>
-        <p><Loc cs="Pracovní verze" en="Draft" /></p>
-    </Notice>
     <p>
         <strong><Loc cs="Název projektu" en="Project name" /></strong>:
         <Loc text={projectTvGames.name} />

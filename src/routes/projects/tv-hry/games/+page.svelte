@@ -1,7 +1,6 @@
 <script lang="ts">
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
-    import Notice from "#lib/components/Notice.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
     import { loc } from "$src/lib/loc";
     import FamilyCard from "../FamilyCard.svelte";
@@ -26,9 +25,6 @@
     <PageLang cs />
     <div class="intro">
         <h2><Loc text={GAMES} /></h2>
-        <Notice>
-            <p><Loc cs="Pracovní verze" en="Draft" /></p>
-        </Notice>
         <!-- The full name of the games' comparison and its credit, as its author wrote them -->
         <p class="title">{data.sheet.title}</p>
         <p>{data.sheet.credit}</p>

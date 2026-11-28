@@ -6,6 +6,9 @@
     import "../app.css";
     import { setLocale } from "#lib/paraglide/runtime.js";
     import { page } from "$app/state";
+    import { dev } from "$app/env";
+    import Loc from "#lib/components/Loc.svelte";
+    import Notice from "#lib/components/Notice.svelte";
     import { onMount } from "svelte";
     import { invalidate } from "$app/navigation";
     import { MAGDB_ORIGIN } from "$src/lib/magdb";
@@ -36,6 +39,16 @@
 <Header menuProjects={data.menuProjects} />
 
 <main data-pagefind-ignore={page.data.hideFromSearch ? "all" : undefined}>
+    <!-- Unreleased pages are already reachable on the production site, so they say they're drafts -->
+    {#if page.data.unreleased && !dev}
+        <Notice>
+            <p>
+                <Loc
+                    cs="Pracovní verze – projekt ještě není vydaný"
+                    en="Draft – the project hasn't been released yet" />
+            </p>
+        </Notice>
+    {/if}
     {@render children?.()}
 </main>
 
