@@ -58,9 +58,17 @@ export function getListedPosts<K extends PostKind = PostKind>(
     return getPosts(kind, options).filter((post) => !streamByPartId[post.id]);
 }
 
-// Post IDs are unique across all kinds
-export function getPostsById(): Record<number, Post> {
-    return getPosts().reduce(
+// The posts which have a page: the published ones, and the unlisted ones before they're published
+export function getPostsWithPages<K extends PostKind = PostKind>(kind?: K): PostOfKind<K>[] {
+    return allPosts.filter(
+        (post): post is PostOfKind<K> =>
+            (!kind || post.kind === kind) && (post.unlisted || isPostPublished(post)),
+    );
+}
+
+// The posts which have a page, by ID. Post IDs are unique across all kinds
+export function getPostsWithPagesById(): Record<number, Post> {
+    return getPostsWithPages().reduce(
         (acc, post) => {
             acc[post.id] = post;
             return acc;

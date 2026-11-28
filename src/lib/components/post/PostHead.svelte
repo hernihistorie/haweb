@@ -16,11 +16,8 @@
     const image = $derived(postImage(post));
 </script>
 
-{#if post.published}
-    <Meta title={pageTitle} />
-{:else}
-    <Meta title={""} noindex={true} />
-{/if}
+<!-- Unpublished posts are shown in dev, or by their address when unlisted -->
+<Meta title={pageTitle} noindex={!post.published} />
 
 <svelte:head>
     <meta property="og:title" content={pageTitle} />

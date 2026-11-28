@@ -9,5 +9,5 @@ import type { Project } from "$src/types";
  */
 export function releaseData(project: Project): App.PageData {
     const unreleased = !isProjectReleased(project);
-    return { hideFromSearch: unreleased, unreleased };
+    return { hideFromSearch: unreleased, unreleased: unreleased ? "project" : undefined };
 }

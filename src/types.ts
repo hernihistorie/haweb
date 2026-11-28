@@ -120,6 +120,9 @@ interface PostBase {
     slug: string;
     image?: string;
     published?: boolean;
+    /** Has its page before it's published, reachable only by its address: it stays out of the
+     * listings, the feed and the search index, and is marked as a draft */
+    unlisted?: boolean;
     title: LocalizedString;
     date?: Temporal.PlainDate | Temporal.PlainDateTime;
     english_translation_date?: Temporal.PlainDate | Temporal.PlainDateTime;

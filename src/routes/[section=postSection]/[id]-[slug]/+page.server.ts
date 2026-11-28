@@ -1,6 +1,6 @@
-import { getListedPosts, getPosts, streamByPartId } from "$src/data/posts";
+import { getListedPosts, getPostsWithPages, streamByPartId } from "$src/data/posts";
 import { postKinds } from "#lib/posts.js";
-import { loadPost } from "#lib/server/posts.js";
+import { loadPost, postReleaseData } from "#lib/server/posts.js";
 import { dev } from "$app/env";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 import { seriesByBlogPostId } from "$src/data/series";
@@ -8,11 +8,11 @@ import type { Post } from "$src/types";
 
 // 'auto': posts that are already published at build time get prerendered (which is what
 // pagefind indexes), while posts scheduled for later are rendered on demand once their
-// publish time passes.
+// publish time passes. Unlisted posts are prerendered too, though nothing links to them.
 export const prerender = "auto";
 
 export const entries: EntryGenerator = () => {
-    return getPosts().map((post) => ({
+    return getPostsWithPages().map((post) => ({
         section: postKinds[post.kind].section,
         id: String(post.id),
         slug: post.slug,
@@ -42,6 +42,7 @@ export const load: PageServerLoad = async ({ params }) => {
             : undefined;
 
     return {
+        ...postReleaseData(post),
         post,
         series,
         older: index > 0 ? summarize(siblings[index - 1]) : undefined,

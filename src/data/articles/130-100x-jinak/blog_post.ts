@@ -6,6 +6,7 @@ import img01 from "./img/01-kolaz-screenshoty.jpg?w=1200&format=jpg&imagetools";
 
 const post: Post = {
     published: false,
+    unlisted: true,
     id: 130,
     slug: "100x-jinak",
     kind: "article",

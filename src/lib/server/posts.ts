@@ -1,9 +1,19 @@
 import { error, redirect } from "@sveltejs/kit";
 import { dev } from "$app/env";
-import { getPostsById, allPostsById } from "$src/data/posts";
+import { getPostsWithPagesById, allPostsById } from "$src/data/posts";
 import { postHref, postKinds } from "#lib/posts.js";
 import { localizeHref } from "$src/lib/paraglide/runtime";
+import { isPostPublished } from "#lib/datetime.js";
 import type { Post } from "$src/types";
+
+/**
+ * Page data for a post's pages: until it's published, an unlisted post is left out of the search
+ * index and marked as a draft.
+ */
+export function postReleaseData(post: Post): App.PageData {
+    const unpublished = !isPostPublished(post);
+    return { hideFromSearch: unpublished, unreleased: unpublished ? post.kind : undefined };
+}
 
 /**
  * Looks up the post for a `[section]/[id]-[slug]` route, or its `subpath` subpage.
@@ -13,7 +23,8 @@ export function loadPost(
     params: { section: string; id: string; slug: string },
     subpath = "",
 ): Post {
-    const lookup = dev ? allPostsById : getPostsById();
+    // Unpublished posts are only reachable in dev, unless they're unlisted
+    const lookup = dev ? allPostsById : getPostsWithPagesById();
     const post = lookup[Number(params.id)];
 
     if (!post) {

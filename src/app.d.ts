@@ -7,8 +7,9 @@ declare global {
         interface PageData {
             /** Leaves the page out of the search index, see scripts/build_search_index.ts */
             hideFromSearch?: boolean;
-            /** Part of a project not released yet: production builds show a notice saying so */
-            unreleased?: boolean;
+            /** Part of a project or a post not released yet: production builds show a notice
+             * saying so (see src/lib/components/layout/UnreleasedNotice.svelte) */
+            unreleased?: "project" | import("$src/types").PostKind;
         }
 
         interface PageState {

@@ -1,14 +1,14 @@
 import { error } from "@sveltejs/kit";
-import { getPosts } from "$src/data/posts";
+import { getPostsWithPages } from "$src/data/posts";
 import { hasSlidesViewer, postKinds } from "#lib/posts.js";
-import { loadPost } from "#lib/server/posts.js";
+import { loadPost, postReleaseData } from "#lib/server/posts.js";
 import { loadSlideText } from "#lib/server/slides.js";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const prerender = "auto";
 
 export const entries: EntryGenerator = () => {
-    return getPosts("video")
+    return getPostsWithPages("video")
         .filter((post) => hasSlidesViewer(post.talk))
         .map((post) => ({
             section: postKinds[post.kind].section,
@@ -24,5 +24,5 @@ export const load: PageServerLoad = async ({ params }) => {
         error(404, "This post has no slides");
     }
 
-    return { post, slides: post.talk.slides, slideText: await loadSlideText(post) };
+    return { ...postReleaseData(post), post, slides: post.talk.slides, slideText: await loadSlideText(post) };
 };
