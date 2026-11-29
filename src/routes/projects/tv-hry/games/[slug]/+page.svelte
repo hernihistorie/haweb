@@ -87,7 +87,7 @@
 
     <section>
         <h3><Loc cs="Vlastnosti" en="Properties" /></h3>
-        <ValueTable games={[game]} rows={data.rows} />
+        <ValueTable rows={data.rows} />
     </section>
 
     {#if game.notes.length}

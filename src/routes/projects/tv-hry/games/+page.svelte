@@ -6,10 +6,10 @@
     import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import { loc } from "$src/lib/loc";
     import FamilyCard from "../FamilyCard.svelte";
-    import GameTable from "../GameTable.svelte";
     import { SECTION_ICONS } from "../icons";
-    import Arrow from "#lib/components/Arrow.svelte";
-    import { COMPARISON_PATH, GAMES, SECTIONS, propertyHref } from "../paths";
+    import Legend from "../Legend.svelte";
+    import Matrix, { type Highlight } from "../Matrix.svelte";
+    import { GAMES, SECTIONS, propertyHref } from "../paths";
     import { projectTvGames } from "../project";
     import PropertyLabel from "../PropertyLabel.svelte";
     import TvGamesMenu from "../TvGamesMenu.svelte";
@@ -17,7 +17,12 @@
 
     const { data } = $props();
 
-    const withoutFamily = $derived(data.games.filter((game) => !game.families.length).length);
+    const games = $derived(data.matrix.rows);
+    const withoutFamily = $derived(games.filter(({ game }) => !game.families.length).length);
+
+    /** The games with a mark, picked in the legend or in the table, which stand out in it */
+    let highlight: Highlight | null = $state(null);
+    let table: HTMLElement | undefined = $state();
 </script>
 
 <Meta title={`${loc(GAMES)} – ${loc(projectTvGames.name)}`} />
@@ -39,15 +44,8 @@
         </p>
         <p>
             <Loc
-                cs="Barevné pruhy u údajů značí podobná řešení: v rámci jedné vlastnosti mají stejnou barvu hry, které ji řeší podobně."
-                en="The coloured stripes next to the values mark similar solutions: within a property, games which solve it alike share a colour." />
-        </p>
-        <p>
-            <Arrow href={`${COMPARISON_PATH}/`}>
-                <Loc
-                    cs="Srovnání všech her v jedné tabulce"
-                    en="All games compared in a single table" />
-            </Arrow>
+                cs="Barvy údajů značí podobná řešení: v rámci jedné vlastnosti mají stejnou barvu hry, které ji řeší podobně."
+                en="The colours of the values mark similar solutions: within a property, games which solve it alike share a colour." />
         </p>
     </div>
 
@@ -68,12 +66,30 @@
         </p>
     </section>
 
-    <section id="games">
+    <!-- All games against all properties: the comparison which the spreadsheet is -->
+    <section id="games" bind:this={table}>
         <h3>
             <TvIcon icon={SECTION_ICONS.games} size="0.9em" />
-            <Loc text={SECTIONS.games} /> <span class="count">{data.games.length}</span>
+            <Loc text={SECTIONS.games} /> <span class="count">{games.length}</span>
         </h3>
-        <GameTable games={data.games} />
+        <Matrix columns={data.matrix.columns} rows={games} bind:highlight />
+    </section>
+
+    <section id="legend">
+        <h3>
+            <TvIcon icon={SECTION_ICONS.legend} size="0.9em" />
+            <Loc cs="Legenda" en="Legend" />
+        </h3>
+        <p class="aside legend-note">
+            <Loc
+                cs="Značky podle vlastností, s počtem her, u kterých se vyskytují. Kliknutím na značku se hry s ní v tabulce zvýrazní."
+                en="The marks by property, with the number of games they're found in. Click a mark to highlight its games in the table." />
+        </p>
+        <Legend
+            columns={data.matrix.columns}
+            rows={games}
+            bind:highlight
+            onpick={() => table?.scrollIntoView({ behavior: "smooth", block: "start" })} />
     </section>
 
     <section id="properties">
@@ -143,6 +159,10 @@
 
     .families + .aside {
         margin-top: 1.5em;
+    }
+
+    .legend-note {
+        max-width: 800px;
     }
 
     h4 {

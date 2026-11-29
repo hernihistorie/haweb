@@ -1,16 +1,16 @@
 <script lang="ts">
-    import "../table.css";
+    import "./table.css";
     import Loc from "#lib/components/Loc.svelte";
     import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
     import type { MarkId } from "$src/data/tv-hry/marks";
-    import FlagLegend from "../FlagLegend.svelte";
-    import { propertyIcon } from "../icons";
-    import { legendMarks } from "../legend";
-    import MarkLegend from "../MarkLegend.svelte";
-    import { propertyHref } from "../paths";
-    import TvIcon from "../TvIcon.svelte";
+    import FlagLegend from "./FlagLegend.svelte";
+    import { propertyIcon } from "./icons";
+    import { legendMarks } from "./legend";
+    import MarkLegend from "./MarkLegend.svelte";
     import type { Highlight } from "./Matrix.svelte";
+    import { propertyHref } from "./paths";
+    import TvIcon from "./TvIcon.svelte";
 
     interface Props {
         columns: TvMatrixColumn[];

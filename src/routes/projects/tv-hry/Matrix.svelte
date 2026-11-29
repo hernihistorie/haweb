@@ -1,5 +1,5 @@
 <script lang="ts">
-    import "../table.css";
+    import "./table.css";
     import Loc from "#lib/components/Loc.svelte";
     import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
@@ -8,16 +8,16 @@
     import IconHighlighter from "@lucide/svelte/icons/highlighter";
     import IconX from "@lucide/svelte/icons/x";
     import { tick } from "svelte";
-    import FlagSigns from "../FlagSigns.svelte";
-    import HighlightStatus from "../HighlightStatus.svelte";
-    import { kindIcon, propertyIcon } from "../icons";
-    import Mark from "../Mark.svelte";
-    import { flagText, markText, valueText } from "../markText";
-    import { familyHref, gameHref, propertyHref } from "../paths";
-    import PropertyLabel from "../PropertyLabel.svelte";
-    import RichText from "../RichText.svelte";
-    import TvIcon from "../TvIcon.svelte";
-    import ValueMarks from "../ValueMarks.svelte";
+    import FlagSigns from "./FlagSigns.svelte";
+    import HighlightStatus from "./HighlightStatus.svelte";
+    import { kindIcon, propertyIcon } from "./icons";
+    import Mark from "./Mark.svelte";
+    import { flagText, markText, valueText } from "./markText";
+    import { familyHref, gameHref, propertyHref } from "./paths";
+    import PropertyLabel from "./PropertyLabel.svelte";
+    import RichText from "./RichText.svelte";
+    import TvIcon from "./TvIcon.svelte";
+    import ValueMarks from "./ValueMarks.svelte";
 
     /** The games with a mark in a column, which stand out from the rest */
     export type Highlight = { column: number; id: MarkId };
@@ -29,9 +29,9 @@
     }
 
     /**
-     * All games against all properties, with the values abridged into marks. A click on a value
-     * opens what the marks mean and what the author wrote; without scripts, it leads to the
-     * game's page, which has the same.
+     * Games against properties, with the values abridged into marks: all games, or the ones of
+     * a family. A click on a value opens what the marks mean and what the author wrote; without
+     * scripts, it leads to the game's page, which has the same.
      */
     let { columns, rows, highlight = $bindable(null) }: Props = $props();
 
@@ -57,13 +57,7 @@
         const { game, cells } = rows[selected.row];
         const cell = cells[selected.column];
         if (!cell) return null;
-        const from = cell.from === undefined ? undefined : rows[cell.from];
-        return {
-            game,
-            cell,
-            column: columns[selected.column],
-            from: from && { game: from.game, cell: from.cells[selected.column] },
-        };
+        return { game, cell, column: columns[selected.column] };
     });
 
     const isHighlighted = (row: TvMatrixRow): boolean =>
@@ -146,93 +140,111 @@
 
 <svelte:window onscroll={follow} onresize={follow} />
 
-{#if highlight}
-    <HighlightStatus
-        mark={highlight.id}
-        property={columns[highlight.column].short}
-        games={highlightedCount}
-        total={rows.length}
-        onclear={() => (highlight = null)} />
-{/if}
+<div class="breakout">
+    {#if highlight}
+        <HighlightStatus
+            mark={highlight.id}
+            property={columns[highlight.column].short}
+            games={highlightedCount}
+            total={rows.length}
+            onclear={() => (highlight = null)} />
+    {/if}
 
-<div class="frame" bind:this={frame} onscroll={follow}>
-    <table class="matrix">
-        <thead bind:this={heading}>
-            <tr>
-                <th class="game" rowspan="2" scope="col"><Loc cs="Hra" en="Game" /></th>
-                <th class="meta" rowspan="2" scope="col"><Loc cs="Země" en="Country" /></th>
-                <th class="meta" rowspan="2" scope="col"><Loc cs="Rok" en="Year" /></th>
-                <th class="meta" rowspan="2" scope="col"><Loc cs="Rodina" en="Family" /></th>
-                {#each groups as { group, items } (group)}
-                    <th class="group first" colspan={items.length} scope="colgroup">
-                        <Loc text={PROPERTY_GROUPS[group]} />
-                    </th>
-                {/each}
-            </tr>
-            <tr>
-                {#each columns as column, c (column.property.slug)}
-                    <th class="property" class:first={startsGroup(c)} scope="col">
-                        <a
-                            class="plain"
-                            href={propertyHref(column.property.slug)}
-                            title={column.property.name}>
-                            <span class="vertical"><Loc text={column.short} /></span>
-                            <TvIcon icon={propertyIcon(column.property.slug)} size="1.2em" />
-                        </a>
-                    </th>
-                {/each}
-            </tr>
-        </thead>
-        <tbody>
-            {#each rows as row, r (row.game.slug)}
-                {@const game = row.game}
-                {#if game.group && game.group !== rows[r - 1]?.game.group}
-                    <tr class="versions">
-                        <th colspan={LEADING + columns.length} scope="rowgroup">
-                            <span>{game.group}</span>
+    <div class="frame" bind:this={frame} onscroll={follow}>
+        <table class="matrix">
+            <thead bind:this={heading}>
+                <tr>
+                    <th class="game" rowspan="2" scope="col"><Loc cs="Hra" en="Game" /></th>
+                    <th class="meta" rowspan="2" scope="col"><Loc cs="Země" en="Country" /></th>
+                    <th class="meta" rowspan="2" scope="col"><Loc cs="Rok" en="Year" /></th>
+                    <th class="meta" rowspan="2" scope="col"><Loc cs="Rodina" en="Family" /></th>
+                    {#each groups as { group, items } (group)}
+                        <th class="group first" colspan={items.length} scope="colgroup">
+                            <Loc text={PROPERTY_GROUPS[group]} />
                         </th>
-                    </tr>
-                {/if}
-                <tr class:dim={!isHighlighted(row)}>
-                    <th class="game" class:version={game.group} scope="row">
-                        <span class="name" style:--stripe={game.color}>
-                            {#if kindIcon(game.kind)}
-                                <span class="kind" title={game.kind}>
-                                    <TvIcon icon={kindIcon(game.kind)!} />
-                                </span>
-                            {/if}
-                            <a href={gameHref(game.slug)} title={game.name}>
-                                {game.versionName ?? game.name}
-                            </a>
-                        </span>
-                    </th>
-                    <td class="meta">{game.country}</td>
-                    <td class="meta">{game.year}</td>
-                    <td class="meta family">
-                        {#each game.families as family, i (family.slug)}
-                            {#if i > 0},{" "}{/if}<a class="plain" href={familyHref(family.slug)}
-                                >{family.name}</a>
-                        {/each}
-                    </td>
-                    {#each row.cells as cell, c (c)}
-                        <td class="value" class:first={startsGroup(c)} style:--stripe={cell?.color}>
-                            {#if cell}
-                                {@const text = `${loc(columns[c].short)}: ${valueText(cell.marks, cell.flags)}`}
-                                <a
-                                    href={gameHref(game.slug)}
-                                    title={text}
-                                    aria-label={text}
-                                    aria-haspopup="dialog"
-                                    onclick={(event) => open(event, r, c)}>
-                                    <ValueMarks marks={cell.marks} flags={cell.flags} />
-                                </a>
-                            {/if}
-                        </td>
                     {/each}
                 </tr>
-            {/each}
-        </tbody>
-    </table>
+                <tr>
+                    {#each columns as column, c (column.property.slug)}
+                        <th class="property" class:first={startsGroup(c)} scope="col">
+                            <a
+                                class="plain"
+                                href={propertyHref(column.property.slug)}
+                                title={column.property.name}>
+                                <span class="vertical"><Loc text={column.short} /></span>
+                                <TvIcon icon={propertyIcon(column.property.slug)} size="1.2em" />
+                            </a>
+                        </th>
+                    {/each}
+                </tr>
+            </thead>
+            <tbody>
+                {#each rows as row, r (row.game.slug)}
+                    {@const game = row.game}
+                    {#if game.group && game.group !== rows[r - 1]?.game.group}
+                        <tr class="versions">
+                            <th colspan={LEADING + columns.length} scope="rowgroup">
+                                <span>{game.group}</span>
+                            </th>
+                        </tr>
+                    {/if}
+                    <tr class:dim={!isHighlighted(row)}>
+                        <th class="game" class:version={game.group} scope="row">
+                            <span class="name" style:--stripe={game.color}>
+                                {#if kindIcon(game.kind)}
+                                    <span class="kind" title={game.kind}>
+                                        <TvIcon icon={kindIcon(game.kind)!} />
+                                    </span>
+                                {/if}
+                                <!-- The names in full, which the column has no room for -->
+                                <a
+                                    href={gameHref(game.slug)}
+                                    title={[game.name, game.originalName]
+                                        .filter(Boolean)
+                                        .join("\n")}>
+                                    {game.versionName ?? game.name}
+                                </a>
+                            </span>
+                        </th>
+                        <td class="meta">{game.country}</td>
+                        <td class="meta">{game.year}</td>
+                        <td class="meta family">
+                            {#if game.families.length === 1 && game.familyNote}
+                                <!-- A loose membership stays worded as in the spreadsheet -->
+                                <a class="plain" href={familyHref(game.families[0].slug)}
+                                    >{game.familyNote}</a>
+                            {:else}
+                                {#each game.families as family, i (family.slug)}
+                                    {#if i > 0},{" "}{/if}<a
+                                        class="plain"
+                                        href={familyHref(family.slug)}>{family.name}</a>
+                                {/each}
+                                {#if game.familyNote}{" "}{game.familyNote}{/if}
+                            {/if}
+                        </td>
+                        {#each row.cells as cell, c (c)}
+                            <td
+                                class="value"
+                                class:first={startsGroup(c)}
+                                style:--stripe={cell?.color}>
+                                {#if cell}
+                                    {@const text = `${loc(columns[c].short)}: ${valueText(cell.marks, cell.flags)}`}
+                                    <a
+                                        href={gameHref(game.slug)}
+                                        title={text}
+                                        aria-label={text}
+                                        aria-haspopup="dialog"
+                                        onclick={(event) => open(event, r, c)}>
+                                        <ValueMarks marks={cell.marks} flags={cell.flags} />
+                                    </a>
+                                {/if}
+                            </td>
+                        {/each}
+                    </tr>
+                {/each}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <!-- One for the whole table, filled in with the value it's opened for -->
@@ -246,7 +258,7 @@
     style:left="{position.left}px"
     {ontoggle}>
     {#if details && selected}
-        {@const { game, cell, column, from } = details}
+        {@const { game, cell, column } = details}
         {@const columnIndex = selected.column}
         <header>
             <p class="of">
@@ -295,13 +307,13 @@
         <blockquote class="tv-stripe" style:--stripe={cell.color}>
             <RichText text={cell.text} />
         </blockquote>
-        {#if from?.cell}
+        {#if cell.from}
             <p class="from">
                 <Loc cs="Odkazuje na údaj hry" en="Refers to the value of" />
-                <a href={gameHref(from.game.slug)}>{from.game.name}</a>:
+                <a href={gameHref(cell.from.game.slug)}>{cell.from.game.name}</a>:
             </p>
-            <blockquote class="tv-stripe" style:--stripe={from.cell.color}>
-                <RichText text={from.cell.text} />
+            <blockquote class="tv-stripe" style:--stripe={cell.from.color}>
+                <RichText text={cell.from.text} />
             </blockquote>
         {/if}
         <p class="source">
@@ -313,6 +325,16 @@
 </div>
 
 <style>
+    /*
+     * The table is wider than the page's column, so on a wide screen it takes the room beside
+     * it, centred like the rest of the page. On a narrower one, it scrolls sideways.
+     */
+    .breakout {
+        --width: calc(100vw - 48px);
+        width: max(100%, var(--width));
+        margin-left: min(0px, (100% - var(--width)) / 2);
+    }
+
     /*
      * Where there's no mouse, the table scrolls within its own box, so that the names of the
      * games and the properties stay in sight wherever one is in it.
@@ -479,7 +501,7 @@
     }
 
     .versions th {
-        padding: 0.7em 0 0.25em;
+        padding: 0.7em 0.6em 0.25em;
         border-bottom-style: dashed;
         font-weight: 600;
         text-align: left;

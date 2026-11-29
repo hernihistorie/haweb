@@ -32,8 +32,8 @@ export type TvMatrixCell = {
     /** The value as written in the spreadsheet, and the background of its cell */
     text: RichText;
     color?: string;
-    /** The row of the game whose value this one stands for: "(totéž)" */
-    from?: number;
+    /** The game whose value this one stands for, "(totéž)", with that value as written */
+    from?: { game: TvRef; text: RichText; color?: string };
 };
 
 export type TvMatrixGame = Pick<
@@ -47,12 +47,16 @@ export type TvMatrixGame = Pick<
     | "kind"
     | "color"
     | "families"
+    | "familyNote"
 > & {
     /** Set for the versions of a game which share a heading */
     group?: string;
 };
 
 export type TvMatrixRow = { game: TvMatrixGame; cells: (TvMatrixCell | null)[] };
+
+/** Games against properties. It may be of some of the games only, as nothing in it is by row. */
+export type TvMatrix = { columns: TvMatrixColumn[]; rows: TvMatrixRow[] };
 
 /** The games which values of other games refer to, by how the spreadsheet words it */
 const REFERRED: Record<Exclude<TvReference, "previous">, (game: TvGameSummary) => boolean> = {
@@ -73,28 +77,37 @@ function readColumn(column: TvColumnDef, property: TvPropertySummary): (TvMatrix
     const values = tvGames.map((game) => tvValue(game, property));
     const read = values.map((value) => value && classify(column, plainText(value.text)));
 
+    /** A cell, and the row of the game which its value stands for */
+    type Resolved = { cell: TvMatrixCell; from?: number };
+
     /** Follows "(totéž)" of a game which itself says "(totéž)" to the game which has the value */
-    function resolve(row: number, seen: number[] = []): TvMatrixCell | null {
+    function resolve(row: number, seen: number[] = []): Resolved | null {
         const value = values[row];
         const own = read[row];
         if (!value || !own) return null;
         const cell: TvMatrixCell = { marks: own.marks, flags: own.flags, text: value.text };
         if (value.color) cell.color = value.color;
-        if (!own.ref) return cell;
+        if (!own.ref) return { cell };
 
-        const from = referredRow(own.ref, row);
-        const referred = seen.includes(from) ? null : resolve(from, [...seen, row]);
-        if (!referred) return { ...cell, marks: [["unclassified"]] };
+        const referredAt = referredRow(own.ref, row);
+        const referred = seen.includes(referredAt) ? null : resolve(referredAt, [...seen, row]);
+        if (!referred) return { cell: { ...cell, marks: [["unclassified"]] } };
+        const from = referred.from ?? referredAt;
+        const { slug, name } = tvGames[from];
+        const { text, color } = values[from]!;
         return {
-            ...cell,
-            marks: referred.marks,
-            flags: [...new Set([...referred.flags, ...own.flags])],
-            from: referred.from ?? from,
+            cell: {
+                ...cell,
+                marks: referred.cell.marks,
+                flags: [...new Set([...referred.cell.flags, ...own.flags])],
+                from: { game: { slug, name }, text, ...(color ? { color } : {}) },
+            },
+            from,
         };
     }
 
     return values.map((_, row) => {
-        const cell = resolve(row);
+        const cell = resolve(row)?.cell ?? null;
         if (cell?.marks.some(([id]) => id === "unclassified")) {
             unclassified.push(`${property.name} / ${tvGames[row].name}: ${plainText(cell.text)}`);
         }
@@ -124,7 +137,7 @@ if (unclassified.length) {
     );
 }
 
-export const tvMatrix: { columns: TvMatrixColumn[]; rows: TvMatrixRow[] } = {
+export const tvMatrix: TvMatrix = {
     columns: columns.map(({ column }) => column),
     rows: tvGames.map((game, row) => ({
         game: {
@@ -138,6 +151,7 @@ export const tvMatrix: { columns: TvMatrixColumn[]; rows: TvMatrixRow[] } = {
             kind: game.kind,
             color: game.color,
             families: game.families,
+            familyNote: game.familyNote,
         },
         cells: columns.map(({ cells }) => cells[row]),
     })),
@@ -165,10 +179,7 @@ export function tvAbridged(game: TvRef, property: TvRef): TvAbridged | null {
     const cell = cellsByProperty.get(property.slug)?.[rowsByGame.get(game.slug) ?? -1];
     if (!cell) return null;
     const abridged: TvAbridged = { marks: cell.marks, flags: cell.flags };
-    if (cell.from !== undefined) {
-        const { slug, name } = tvGames[cell.from];
-        abridged.from = { slug, name };
-    }
+    if (cell.from) abridged.from = cell.from.game;
     return abridged;
 }
 
@@ -212,6 +223,21 @@ export function tvListedProperties(games: TvGameSummary[]): TvProperty[] {
         const silent = values.filter(({ abridged }) => !abridged || onlyMark(abridged, "none"));
         return !beside.length || beside.length + silent.length < games.length;
     });
+}
+
+/** The comparison of the given games alone, with the properties listed for them */
+export function tvMatrixOf(games: TvGameSummary[]): TvMatrix {
+    const listed = new Set(tvListedProperties(games).map(({ slug }) => slug));
+    const shown = new Set(games.map(({ slug }) => slug));
+    const kept = tvMatrix.columns.flatMap(({ property }, c) =>
+        listed.has(property.slug) ? [c] : [],
+    );
+    return {
+        columns: kept.map((c) => tvMatrix.columns[c]),
+        rows: tvMatrix.rows
+            .filter(({ game }) => shown.has(game.slug))
+            .map(({ game, cells }) => ({ game, cells: kept.map((c) => cells[c]) })),
+    };
 }
 
 /** How many values the comparison couldn't abridge, which a build should have none of */

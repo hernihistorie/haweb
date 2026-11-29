@@ -11,7 +11,6 @@
 
     interface Props {
         value: TvValue | null;
-        colspan?: number;
         rowspan?: number;
         /**
          * Name what else the value belongs to in the spreadsheet, where the table doesn't show
@@ -22,7 +21,7 @@
         abridged?: AbridgedLine[];
     }
 
-    let { value, colspan, rowspan, shared, abridged = [] }: Props = $props();
+    let { value, rowspan, shared, abridged = [] }: Props = $props();
 </script>
 
 {#snippet links(refs: TvRef[], href: (slug: string) => string)}
@@ -30,7 +29,7 @@
         >{/each}
 {/snippet}
 
-<td class="tv-stripe" style:--stripe={value?.color} {colspan} {rowspan}>
+<td class="tv-stripe" style:--stripe={value?.color} {rowspan}>
     {#if value}
         {#each abridged as line, i (i)}
             <span class="abridged">

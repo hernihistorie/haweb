@@ -23,6 +23,7 @@ import IconPlay from "@lucide/svelte/icons/play";
 import IconPlug from "@lucide/svelte/icons/plug";
 import IconRadioTower from "@lucide/svelte/icons/radio-tower";
 import IconRectangleHorizontal from "@lucide/svelte/icons/rectangle-horizontal";
+import IconShapes from "@lucide/svelte/icons/shapes";
 import IconSlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
 import IconSquareSplitHorizontal from "@lucide/svelte/icons/square-split-horizontal";
 import IconStickyNote from "@lucide/svelte/icons/sticky-note";
@@ -159,4 +160,5 @@ export const SECTION_ICONS = {
     games: IconTv,
     families: IconNetwork,
     properties: IconSlidersHorizontal,
+    legend: IconShapes,
 } satisfies Record<string, TvIconSource>;

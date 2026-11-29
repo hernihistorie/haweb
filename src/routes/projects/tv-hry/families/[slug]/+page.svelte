@@ -3,13 +3,12 @@
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
     import { loc } from "$src/lib/loc";
-    import GameTable from "../../GameTable.svelte";
     import { SECTION_ICONS } from "../../icons";
+    import Matrix from "../../Matrix.svelte";
     import { gameCountLabel } from "../../paths";
     import { projectTvGames } from "../../project";
     import TvGamesMenu from "../../TvGamesMenu.svelte";
     import TvIcon from "../../TvIcon.svelte";
-    import ValueTable from "../../ValueTable.svelte";
 
     const { data } = $props();
     const family = $derived(data.family);
@@ -25,24 +24,16 @@
         <TvIcon icon={SECTION_ICONS.families} />
         <Loc cs="Rodina her" en="Game family" />
     </p>
-    <h2>{family.name}</h2>
+    <h2>
+        {family.name}
+        <span class="count"><Loc text={gameCountLabel(data.matrix.rows.length)} /></span>
+    </h2>
 
+    <!-- The same table as the comparison of all games, which the family is a part of -->
     <section>
-        <h3>
-            <Loc cs="Hry" en="Games" />
-            <span class="count"><Loc text={gameCountLabel(family.games.length)} /></span>
-        </h3>
-        <GameTable games={family.games} />
-    </section>
-
-    <section>
-        <h3><Loc cs="Srovnání" en="Comparison" /></h3>
-        <p class="aside">
-            <Loc
-                cs="Hry rodiny ve sloupcích, vlastnosti v řádcích. Sloučené buňky jsou společné pro více her či vlastností."
-                en="The family's games in columns, the properties in rows. Merged cells are shared by several games or properties." />
-        </p>
-        <ValueTable games={family.games} rows={data.rows} />
+        {#key family.slug}
+            <Matrix columns={data.matrix.columns} rows={data.matrix.rows} />
+        {/key}
     </section>
 </article>
 
@@ -61,23 +52,14 @@
         margin: 0 0 0.1em;
     }
 
-    section {
-        margin-top: 2em;
-    }
-
-    h3 {
-        margin-bottom: 0.5em;
-    }
-
     .count {
         color: var(--color-text-muted);
-        font-size: 0.6em;
+        font-size: 0.5em;
         font-weight: normal;
+        text-transform: none;
     }
 
-    .aside {
-        max-width: 800px;
-        color: var(--color-text-muted);
-        font-size: 0.9em;
+    section {
+        margin-top: 1.5em;
     }
 </style>

@@ -1,5 +1,5 @@
 import { tvFamilies, tvFamily } from "$src/data/tv-hry/games.server";
-import { tvListedProperties, tvMarkedValues } from "$src/data/tv-hry/matrix.server";
+import { tvMatrixOf } from "$src/data/tv-hry/matrix.server";
 import { error } from "@sveltejs/kit";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -11,8 +11,9 @@ export const load: PageServerLoad = ({ params }) => {
         error(404, "Game family not found");
     }
     return {
-        family,
-        // Without what isn't about any of the family's games
-        rows: tvMarkedValues(family.games, tvListedProperties(family.games)),
+        family: { slug: family.slug, name: family.name },
+        // The comparison of all games, with the family's games alone and without the properties
+        // which aren't about any of them
+        matrix: tvMatrixOf(family.games),
     };
 };

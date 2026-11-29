@@ -1,5 +1,5 @@
 /**
- * The vocabulary of the comparison of all TV games (/projects/tv-hry/comparison/), where the
+ * The vocabulary of the comparison of all TV games (/projects/tv-hry/games/), where the
  * values of the spreadsheet are abridged into marks: an icon or a few letters for each kind of
  * solution. What a value gets is decided in classify.ts, and how a mark looks in
  * src/routes/projects/tv-hry/markLooks.ts.

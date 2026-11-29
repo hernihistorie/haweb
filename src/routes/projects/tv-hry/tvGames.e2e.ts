@@ -29,7 +29,7 @@ test("the games' page lists the families, games and properties", async ({ page }
 
     // The versions of a game are listed under their common heading
     const games = page.locator("#games tbody tr");
-    await expect(games.filter({ hasText: "Elektor (NL/DE/GB) – Návod" })).toHaveClass(/group/);
+    await expect(games.filter({ hasText: /^\s*Elektor\s*$/ })).toHaveClass(/versions/);
     const version = games.filter({
         has: page.getByRole("link", { name: "tv tennis", exact: true }),
     });
@@ -70,8 +70,9 @@ test("the properties are listed by their category, as in the comparison", async 
     await expect(play.nth(11)).toHaveText(/Generátor středové sítě/);
     await expect(play.nth(12)).toHaveText("Změna směru na síti");
 
+    // A family's page has the columns of the comparison
     await page.goto("/projects/tv-hry/families/videomaster/");
-    await expect(page.locator("table.comparison tr.category")).toHaveText(categories);
+    await expect(page.locator("table.matrix thead th.group")).toHaveText(categories.slice(0, 4));
 
     // A property's page, which leads to the properties listed before and after it
     await page.goto("/projects/tv-hry/properties/zmena-smeru-na-siti/");
@@ -82,7 +83,7 @@ test("the properties are listed by their category, as in the comparison", async 
     ]);
 
     // The comparison of all games: the headings of its columns, and of its legend
-    await page.goto("/projects/tv-hry/comparison/");
+    await page.goto("/projects/tv-hry/games/");
     await expect(page.locator("table.matrix thead th.group")).toHaveText(categories.slice(0, 4));
     await expect(page.locator("#legend").getByRole("heading", { level: 4 })).toHaveText(
         categories.slice(0, 4),
@@ -105,17 +106,18 @@ test("a game without a ball leaves out what's only about games with one", async 
     await expect(properties.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
 
     // The family has a property as long as one of its games has something to say about it
+    const columns = page.locator("table.matrix thead th.property");
     await page.goto("/projects/tv-hry/families/bez-mice/");
-    await expect(properties).toHaveCount(28);
-    await expect(properties.filter({ hasText: "Volba rychlosti" })).toHaveCount(1);
-    await expect(properties.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
-    await expect(properties.filter({ hasText: "Změna směru na síti" })).toHaveCount(0);
+    await expect(columns).toHaveCount(25);
+    await expect(columns.filter({ hasText: "Volba rychlosti" })).toHaveCount(1);
+    await expect(columns.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
+    await expect(columns.filter({ hasText: "Směr na síti" })).toHaveCount(0);
 
     // The other games list all properties, also the ones which they have nothing for
     await page.goto("/projects/tv-hry/games/magnavox-odyssey/");
     await expect(properties).toHaveCount(32);
     await page.goto("/projects/tv-hry/families/osciloskop/");
-    await expect(properties).toHaveCount(32);
+    await expect(columns).toHaveCount(29);
 });
 
 test("every property has an icon of its own", async ({ page }) => {
@@ -177,35 +179,39 @@ test("merged cells of the spreadsheet stay merged, or say what they're shared wi
     );
 });
 
-test("a family's page compares its games", async ({ page }) => {
-    await page.goto("/projects/tv-hry/families/videomaster/");
-    await expect(page.getByRole("heading", { name: "Videomaster" })).toBeVisible();
+test("a family's page compares its games as the comparison of all games does", async ({ page }) => {
+    await page.goto("/projects/tv-hry/families/videomaster/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Videomaster" })).toContainText("3 hry");
     // Families are a part of the games, the only item of the project's menu
     await expect(page.getByRole("link", { name: "Hry", exact: true })).toHaveClass(/active/);
 
-    const comparison = page.locator("table.comparison");
-    await expect(comparison.locator("thead th")).toHaveText([
-        "Vlastnost",
+    // The one table of the page: a row for each game of the family, a column for each property
+    await expect(page.locator("table")).toHaveCount(1);
+    const games = page.locator("table.matrix tbody tr:not(.versions)");
+    await expect(games.locator("th.game")).toHaveText([
         "Videomaster MK III.",
         "Video Ball",
         "Syrelec Videoshoot",
     ]);
-    const power = comparison.getByRole("row", { name: /^Napájecí zdroj/ }).getByRole("cell");
-    await expect(power.locator(".rich-text")).toHaveText([
+    await expect(page.locator("table.matrix thead th.property")).toHaveCount(29);
+
+    // "(totéž)" stands for the value of the game it refers to, which the details quote
+    const power = games.nth(2).locator('td.value a[aria-label^="Napájení:"]');
+    await expect(power).toHaveAttribute("aria-label", /baterie/);
+    await power.click();
+    const details = page.getByRole("dialog");
+    await expect(details.locator("blockquote")).toHaveText([
+        "(totéž)",
         "Baterie 9V (nestabilizováno)",
-        "(totéž)",
-        "(totéž)",
     ]);
-    // What "(totéž)" stands for is shown by the marks of the comparison of all games
-    await expect(power.nth(2).locator(".value-marks .mark")).toHaveCount(2);
-    await expect(power.nth(2).locator(".value-marks .mark").first()).toHaveAttribute(
-        "title",
-        "baterie",
-    );
-    await expect(power.nth(2).getByRole("link", { name: "Videomaster MK III." })).toHaveAttribute(
+    await expect(details.getByRole("link", { name: "Videomaster MK III." })).toHaveAttribute(
         "href",
         "/projects/tv-hry/games/videomaster-mk-iii/",
     );
+
+    // The games with a mark stand out among the ones of the family
+    await details.getByRole("button", { name: "Zvýraznit hry se stejnou značkou" }).first().click();
+    await expect(page.getByRole("status")).toContainText("z 3 her");
 });
 
 test("a loose membership of a family is worded as in the spreadsheet", async ({ page }) => {
@@ -238,6 +244,10 @@ test("the paths of the lists lead to their sections of the games' page", async (
     await expect(page).toHaveURL(/\/projects\/tv-hry\/games\/#families$/);
     await page.goto("/en/projects/tv-hry/properties/");
     await expect(page).toHaveURL(/\/en\/projects\/tv-hry\/games\/#properties$/);
+    // The comparison of all games used to be a page of its own
+    await page.goto("/projects/tv-hry/comparison/");
+    await expect(page).toHaveURL(/\/projects\/tv-hry\/games\/#games$/);
+    await expect(page.getByRole("link", { name: "Srovnání", exact: true })).toHaveCount(0);
 });
 
 test("a property's games can be grouped by how they solve it", async ({ page }) => {

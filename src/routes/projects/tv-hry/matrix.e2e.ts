@@ -3,7 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 // The comparison abridges the values of the spreadsheet of the article "Televizní hry 100x
 // jinak" into marks (see src/data/tv-hry/classify.ts), so these go by what's written in it.
 
-const PATH = "/projects/tv-hry/comparison/";
+// The table of the games' page, which a family's page has a part of
+const PATH = "/projects/tv-hry/games/";
 
 const gameRow = (page: Page, name: string) =>
     page.locator("table.matrix tbody tr", {
@@ -19,8 +20,9 @@ const value = (page: Page, game: string, property: string) =>
 
 test("the comparison has a row for each game and a column for each property", async ({ page }) => {
     await page.goto(PATH);
-    await expect(page.getByRole("heading", { name: "Srovnání", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Srovnání", exact: true })).toHaveClass(/active/);
+    await expect(page.getByRole("heading", { name: /^Všechny hry/ })).toBeVisible();
+    // The only table of the games is the one which compares them
+    await expect(page.locator("table")).toHaveCount(1);
 
     await expect(page.locator("table.matrix tbody tr:not(.versions)")).toHaveCount(59);
     const properties = page.locator("table.matrix thead th.property");
@@ -189,10 +191,4 @@ test("the legend counts the games of each mark and highlights them in the table"
 
     await page.getByRole("button", { name: "Zrušit zvýraznění" }).click();
     await expect(page.locator("table.matrix tbody tr.dim")).toHaveCount(0);
-});
-
-test("the games' page links to the comparison", async ({ page }) => {
-    await page.goto("/projects/tv-hry/games/");
-    await page.getByRole("link", { name: "Srovnání všech her v jedné tabulce" }).click();
-    await expect(page).toHaveURL(/\/projects\/tv-hry\/comparison\/$/);
 });
