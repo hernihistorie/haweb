@@ -2,13 +2,7 @@
  * The comparison of all TV games at once: a row for each game and a column for each property,
  * with the values of the spreadsheet abridged into marks (see classify.ts and marks.ts).
  */
-import {
-    classify,
-    COLUMNS,
-    type TvColumnDef,
-    type TvColumnGroup,
-    type TvReference,
-} from "./classify";
+import { classify, COLUMNS, type TvColumnDef, type TvReference } from "./classify";
 import {
     summarizeProperty,
     tvGames,
@@ -25,9 +19,9 @@ import type { TvFlag, TvMark } from "./marks";
 import { plainText, type RichText } from "./richText";
 
 export type TvMatrixColumn = {
+    /** With the category which the columns are grouped by */
     property: TvPropertySummary;
     short: { cs: string; en: string };
-    group: TvColumnGroup;
 };
 
 export type TvMatrixCell = {
@@ -116,7 +110,7 @@ for (const def of COLUMNS) {
     }
     const summary = summarizeProperty(property);
     columns.push({
-        column: { property: summary, short: def.short, group: def.group },
+        column: { property: summary, short: def.short },
         cells: readColumn(def, summary),
     });
 }

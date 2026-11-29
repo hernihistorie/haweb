@@ -5,7 +5,7 @@
     import { loc } from "$src/lib/loc";
     import GameTable from "../../GameTable.svelte";
     import { SECTION_ICONS } from "../../icons";
-    import { gameCountLabel, legendHref } from "../../paths";
+    import { gameCountLabel } from "../../paths";
     import { projectTvGames } from "../../project";
     import TvGamesMenu from "../../TvGamesMenu.svelte";
     import TvIcon from "../../TvIcon.svelte";
@@ -41,10 +41,6 @@
             <Loc
                 cs="Hry rodiny ve sloupcích, vlastnosti v řádcích. Sloučené buňky jsou společné pro více her či vlastností."
                 en="The family's games in columns, the properties in rows. Merged cells are shared by several games or properties." />
-            <Loc
-                cs="Značky nad údaji jsou jejich zkratkou ze"
-                en="The marks above the values are their shorthand from the" />
-            <a href={legendHref()}><Loc cs="srovnání všech her" en="comparison of all games" /></a>.
         </p>
         <ValueTable games={family.games} rows={data.rows} />
     </section>

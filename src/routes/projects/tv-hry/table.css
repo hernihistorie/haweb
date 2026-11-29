@@ -39,3 +39,12 @@
     color: var(--color-text-muted);
     opacity: 0.6;
 }
+
+/* The heading of a category of properties (see src/data/tv-hry/groups.ts), wherever they're listed */
+.tv-category {
+    color: var(--color-text-muted);
+    font-size: 0.85em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}

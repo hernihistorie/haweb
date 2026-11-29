@@ -1,12 +1,14 @@
 <script lang="ts">
+    import "../table.css";
     import Loc from "#lib/components/Loc.svelte";
+    import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
     import type { MarkId } from "$src/data/tv-hry/marks";
     import FlagLegend from "../FlagLegend.svelte";
     import { propertyIcon } from "../icons";
     import { legendMarks } from "../legend";
     import MarkLegend from "../MarkLegend.svelte";
-    import { legendId, propertyHref } from "../paths";
+    import { propertyHref } from "../paths";
     import TvIcon from "../TvIcon.svelte";
     import type { Highlight } from "./Matrix.svelte";
 
@@ -32,6 +34,9 @@
         })),
     );
 
+    /** As in the table: the properties under the heading of their category */
+    let groups = $derived(byGroup(legend, ({ column }) => column.property.group));
+
     function pick(column: number, id: MarkId) {
         const same = highlight?.column === column && highlight.id === id;
         highlight = same ? null : { column, id };
@@ -42,23 +47,29 @@
 <!-- The signs beside the marks -->
 <FlagLegend />
 
-<div class="legend">
-    {#each legend as { column, marks }, c (column.property.slug)}
-        <!-- Where the marks of the property's values lead to from other pages -->
-        <section id={legendId(column.property.slug)}>
-            <h4>
-                <TvIcon icon={propertyIcon(column.property.slug)} />
-                <a class="plain" href={propertyHref(column.property.slug)}>
-                    <Loc text={column.short} />
-                </a>
-            </h4>
-            <MarkLegend
-                {marks}
-                active={highlight?.column === c ? highlight.id : null}
-                onpick={(id) => pick(c, id)} />
-        </section>
-    {/each}
-</div>
+{#each groups as { group, items, start } (group)}
+    <section class="group">
+        <h4 class="tv-category"><Loc text={PROPERTY_GROUPS[group]} /></h4>
+        <div class="legend">
+            {#each items as { column, marks }, i (column.property.slug)}
+                <!-- The place among all columns, which the highlighted one goes by -->
+                {@const c = start + i}
+                <section>
+                    <h5>
+                        <TvIcon icon={propertyIcon(column.property.slug)} />
+                        <a class="plain" href={propertyHref(column.property.slug)}>
+                            <Loc text={column.short} />
+                        </a>
+                    </h5>
+                    <MarkLegend
+                        {marks}
+                        active={highlight?.column === c ? highlight.id : null}
+                        onpick={(id) => pick(c, id)} />
+                </section>
+            {/each}
+        </div>
+    </section>
+{/each}
 
 <style>
     .legend {
@@ -67,14 +78,22 @@
         font-size: 0.85em;
     }
 
-    section {
-        break-inside: avoid;
-        margin-bottom: 1.4em;
-        /* Below the fixed header when jumped to */
-        scroll-margin-top: 90px;
+    .group {
+        margin-bottom: 0.6em;
     }
 
     h4 {
+        margin: 0 0 0.9em;
+        padding-bottom: 0.3em;
+        border-bottom: 2px solid var(--color-secondary);
+    }
+
+    .legend section {
+        break-inside: avoid;
+        margin-bottom: 1.4em;
+    }
+
+    h5 {
         display: flex;
         align-items: center;
         gap: 0.35em;
@@ -84,7 +103,7 @@
         font-size: 1.05em;
     }
 
-    h4 :global(.lucide-icon) {
+    h5 :global(.lucide-icon) {
         margin: 0;
         color: var(--color-text-muted);
     }

@@ -8,6 +8,7 @@
  * spreadsheet ends up as "unclassified": it's shown as such, never as something it may not be,
  * and the build lists it (see matrix.server.ts).
  */
+import type { TvPropertyGroup } from "./groups";
 import type { MarkId, TvFlag, TvMark } from "./marks";
 
 /** Another game whose value a value stands for: "(totéž)", "(kopie z Elektor 1975)" */
@@ -23,24 +24,16 @@ export type TvClassified = {
 /** Gets the value in lower case. `null` leaves it to what any property may say. */
 type Classifier = (text: string) => TvMark[] | TvClassified | null;
 
-export type TvColumnGroup = "device" | "play" | "circuit" | "errors";
-
 export type TvColumnDef = {
     /** Of the property, which comes from its name in the spreadsheet */
     slug: string;
     /** A name short enough for the heading of a narrow column */
     short: { cs: string; en: string };
-    group: TvColumnGroup;
+    /** The category of the property, also where it's listed outside the comparison */
+    group: TvPropertyGroup;
     classify: Classifier;
     /** The flags read from the wording of the values; all of them unless given */
     flags?: TvFlag[];
-};
-
-export const COLUMN_GROUPS: Record<TvColumnGroup, { cs: string; en: string }> = {
-    device: { cs: "Přístroj", en: "The device" },
-    play: { cs: "Hra očima hráče", en: "The game as played" },
-    circuit: { cs: "Technické řešení", en: "The circuit" },
-    errors: { cs: "", en: "" },
 };
 
 const mark = (id: MarkId, text?: string | number): TvMark =>

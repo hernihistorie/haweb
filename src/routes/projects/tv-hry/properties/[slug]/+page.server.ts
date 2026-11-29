@@ -21,7 +21,7 @@ export const load: PageServerLoad = ({ params }) => {
         cells: values.cells,
         // What the value of each game is abridged into, where the comparison has the property
         marks: values.marks,
-        // In the order of the spreadsheet's rows
+        // In the order the properties are listed in, by their category
         previous: index > 0 ? toRef(tvProperties[index - 1]) : undefined,
         next: index < tvProperties.length - 1 ? toRef(tvProperties[index + 1]) : undefined,
     };

@@ -17,6 +17,8 @@
 import slugify from "slugify";
 import sheet from "$src/data/articles/130-100x-jinak/src/srovnani-obvodu-tv-tenisy.ods?sheet";
 import type { OdsCell } from "$src/lib/vite/odsSheet";
+import { COLUMNS } from "./classify";
+import { PROPERTY_GROUP_ORDER, UNCOMPARED_GROUP, type TvPropertyGroup } from "./groups";
 import { plainText, toRichText, type RichText } from "./richText";
 
 const FAMILY_ROW_LABEL = "Rodina her";
@@ -77,6 +79,8 @@ export type TvFamily = TvRef & { games: TvGameSummary[] };
 export type TvPropertySummary = TvRef & {
     /** The name as written in the spreadsheet, with its asides */
     label: RichText;
+    /** The category the property is listed under (see groups.ts) */
+    group: TvPropertyGroup;
 };
 
 export type TvProperty = TvPropertySummary & {
@@ -253,6 +257,9 @@ assertUnique(
     "the game",
 );
 
+/** Where the comparison of all games has each of its properties, and in which category */
+const comparedAs = new Map(COLUMNS.map(({ slug, group }, index) => [slug, { group, index }]));
+
 const rows: Row[] = [];
 for (let row = versionRow + 1; row < sheet.rows.length; row++) {
     const label = cellAt(row, 0);
@@ -269,9 +276,26 @@ for (let row = versionRow + 1; row < sheet.rows.length; row++) {
     const slug = toSlug(name.replace(/\([^)]*\)/g, " ").replace(/\//g, " "));
     rows.push({
         row,
-        property: { slug, name, label: toRichText(label.cell), commentSharedWith: [] },
+        property: {
+            slug,
+            name,
+            label: toRichText(label.cell),
+            group: comparedAs.get(slug)?.group ?? UNCOMPARED_GROUP,
+            commentSharedWith: [],
+        },
     });
 }
+// By category, and within it as in the comparison of all games. The properties the comparison
+// leaves out stay in the order of the spreadsheet.
+const listedAt = ({ property }: Row): number[] => [
+    PROPERTY_GROUP_ORDER.indexOf(property.group),
+    comparedAs.get(property.slug)?.index ?? 0,
+];
+rows.sort((a, b) => {
+    const [groupA, indexA] = listedAt(a);
+    const [groupB, indexB] = listedAt(b);
+    return groupA - groupB || indexA - indexB;
+});
 assertUnique(
     rows.map(({ property }) => property),
     "the property",
@@ -318,13 +342,14 @@ function valueAt({ row }: Row, { column, game }: Column): { value: TvValue; key:
 /** In the order of the spreadsheet's columns */
 export const tvGames: TvGameSummary[] = columns.map(({ game }) => game);
 
-/** In the order of the spreadsheet's rows */
+/** By category (see groups.ts), rather than in the order of the spreadsheet's rows */
 export const tvProperties: TvProperty[] = rows.map(({ property }) => property);
 
-export const summarizeProperty = ({ slug, name, label }: TvProperty): TvPropertySummary => ({
+export const summarizeProperty = ({ slug, name, label, group }: TvProperty): TvPropertySummary => ({
     slug,
     name,
     label,
+    group,
 });
 
 /** In the order they first come up in the spreadsheet. Games may be in several, or in none. */
@@ -353,23 +378,28 @@ export const tvFamily = (slug: string): TvFamily | undefined =>
 /**
  * The values of the given games, as rows of properties with a cell for each game. A cell merged
  * with the one before it or above it in the spreadsheet is `null`, and the cell it's merged
- * into says how many games and properties it spans.
+ * into says how many games and properties it spans. Cells stay merged only within a category
+ * of properties, as each category is listed under a heading of its own.
  */
 export function tvValues(games: TvRef[], properties: TvRef[] = tvProperties): TvValueRow[] {
     const gameColumns = games.map(({ slug }) => columnsBySlug.get(slug)!);
     const propertyRows = properties.map(({ slug }) => rowsBySlug.get(slug)!);
     const values = propertyRows.map((row) => gameColumns.map((column) => valueAt(row, column)));
     const key = (property: number, game: number) => values[property]?.[game]?.key;
+    const groupOf = (property: number) => propertyRows[property]?.property.group;
+    /** Whether the game's value is the cell of a property listed right before or after */
+    const merged = (property: number, other: number, game: number) =>
+        groupOf(property) === groupOf(other) && key(property, game) === key(other, game);
 
     return values.map((propertyValues, p) => ({
         property: summarizeProperty(propertyRows[p].property),
         cells: propertyValues.map((found, g): TvTableCell | null => {
             if (!found) return { value: null, games: 1, properties: 1 };
-            if (key(p, g - 1) === found.key || key(p - 1, g) === found.key) return null;
+            if (key(p, g - 1) === found.key || merged(p, p - 1, g)) return null;
             let gameSpan = 1;
             let propertySpan = 1;
             while (key(p, g + gameSpan) === found.key) gameSpan++;
-            while (key(p + propertySpan, g) === found.key) propertySpan++;
+            while (merged(p, p + propertySpan, g)) propertySpan++;
             return { value: found.value, games: gameSpan, properties: propertySpan };
         }),
     }));

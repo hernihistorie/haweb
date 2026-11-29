@@ -1,7 +1,7 @@
 <script lang="ts">
     import "../table.css";
     import Loc from "#lib/components/Loc.svelte";
-    import { COLUMN_GROUPS } from "$src/data/tv-hry/classify";
+    import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
     import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
@@ -47,16 +47,10 @@
     /** The value whose details were just closed, by the very click which would open them again */
     let closed = { key: "", at: 0 };
 
-    let groups = $derived(
-        columns.reduce<{ group: TvMatrixColumn["group"]; span: number }[]>((groups, column) => {
-            const last = groups.at(-1);
-            if (last?.group === column.group) last.span++;
-            else groups.push({ group: column.group, span: 1 });
-            return groups;
-        }, []),
-    );
+    /** The categories of the properties, each a heading over its columns */
+    let groups = $derived(byGroup(columns, ({ property }) => property.group));
     const startsGroup = (column: number): boolean =>
-        columns[column].group !== columns[column - 1]?.group;
+        columns[column].property.group !== columns[column - 1]?.property.group;
 
     let details = $derived.by(() => {
         if (!selected) return null;
@@ -169,9 +163,9 @@
                 <th class="meta" rowspan="2" scope="col"><Loc cs="Země" en="Country" /></th>
                 <th class="meta" rowspan="2" scope="col"><Loc cs="Rok" en="Year" /></th>
                 <th class="meta" rowspan="2" scope="col"><Loc cs="Rodina" en="Family" /></th>
-                {#each groups as { group, span } (group)}
-                    <th class="group first" colspan={span} scope="colgroup">
-                        <Loc text={COLUMN_GROUPS[group]} />
+                {#each groups as { group, items } (group)}
+                    <th class="group first" colspan={items.length} scope="colgroup">
+                        <Loc text={PROPERTY_GROUPS[group]} />
                     </th>
                 {/each}
             </tr>

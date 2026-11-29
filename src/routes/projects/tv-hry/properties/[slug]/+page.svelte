@@ -5,6 +5,7 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
+    import { PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
     import IconArrowLeft from "@lucide/svelte/icons/arrow-left";
@@ -120,6 +121,7 @@
     <p class="kicker">
         <TvIcon icon={SECTION_ICONS.properties} />
         <Loc cs="Vlastnost" en="Property" />
+        <span>· <Loc text={PROPERTY_GROUPS[property.group]} /></span>
     </p>
     <h2 class="name">
         <TvIcon icon={propertyIcon(property.slug)} size="0.9em" />

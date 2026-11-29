@@ -6,7 +6,7 @@
     import IconArrowLeft from "@lucide/svelte/icons/arrow-left";
     import IconArrowRight from "@lucide/svelte/icons/arrow-right";
     import { kindIcon } from "../../icons";
-    import { familyHref, gameHref, legendHref } from "../../paths";
+    import { familyHref, gameHref } from "../../paths";
     import { projectTvGames } from "../../project";
     import RichText from "../../RichText.svelte";
     import TvGamesMenu from "../../TvGamesMenu.svelte";
@@ -87,12 +87,6 @@
 
     <section>
         <h3><Loc cs="Vlastnosti" en="Properties" /></h3>
-        <p class="hint">
-            <Loc
-                cs="Značky nad údaji jsou jejich zkratkou ze"
-                en="The marks above the values are their shorthand from the" />
-            <a href={legendHref()}><Loc cs="srovnání všech her" en="comparison of all games" /></a>.
-        </p>
         <ValueTable games={[game]} rows={data.rows} />
     </section>
 

@@ -40,6 +40,56 @@ test("the games' page lists the families, games and properties", async ({ page }
     await expect(page.getByRole("link", { name: "Hry", exact: true })).toHaveClass(/active/);
 });
 
+test("the properties are listed by their category, as in the comparison", async ({ page }) => {
+    const categories = [
+        "Přístroj",
+        "Hra očima hráče",
+        "Technické řešení",
+        "Chyby",
+        // What's told in whole sentences, which the comparison has no columns for
+        "Poznámky a zdroje",
+    ];
+
+    await page.goto("/projects/tv-hry/games/");
+    const list = page.locator("#properties");
+    await expect(list.getByRole("heading", { level: 4 })).toHaveText(categories);
+    await expect(list.locator("ul").nth(1).locator("li")).toHaveCount(19);
+    await expect(list.locator("ul").last().locator("li")).toHaveText([
+        "Inspirace odkud",
+        "Poznámka, další vlastnosti hry",
+        "Zdroj",
+    ]);
+
+    // A game's page, where a category is a part of the table
+    await page.goto("/projects/tv-hry/games/atari-pong/");
+    await expect(page.locator("table.tv-table tr.category")).toHaveText(categories);
+    const play = page.locator("table.tv-table tbody").nth(1).locator("tr:not(.category) th");
+    await expect(play).toHaveCount(19);
+    await expect(play.first()).toHaveText("Ovládání");
+    // The net is with the rest of the court, though the spreadsheet has it near its end
+    await expect(play.nth(11)).toHaveText(/Generátor středové sítě/);
+    await expect(play.nth(12)).toHaveText("Změna směru na síti");
+
+    await page.goto("/projects/tv-hry/families/videomaster/");
+    await expect(page.locator("table.comparison tr.category")).toHaveText(categories);
+
+    // A property's page, which leads to the properties listed before and after it
+    await page.goto("/projects/tv-hry/properties/zmena-smeru-na-siti/");
+    await expect(page.locator(".kicker")).toHaveText(/Vlastnost\s*·\s*Hra očima hráče/);
+    await expect(page.locator("nav.neighbours a")).toHaveText([
+        /Generátor středové sítě/,
+        "Mantinely",
+    ]);
+
+    // The comparison of all games: the headings of its columns, and of its legend
+    await page.goto("/projects/tv-hry/comparison/");
+    await expect(page.locator("table.matrix thead th.group")).toHaveText(categories.slice(0, 4));
+    await expect(page.locator("#legend").getByRole("heading", { level: 4 })).toHaveText(
+        categories.slice(0, 4),
+    );
+    await expect(page.locator("#legend .group").nth(2).locator("h5")).toHaveCount(7);
+});
+
 test("every property has an icon of its own", async ({ page }) => {
     await page.goto("/projects/tv-hry/games/");
     const properties = page.locator("#properties li");

@@ -2,6 +2,8 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
+    import "../table.css";
+    import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import { loc } from "$src/lib/loc";
     import FamilyCard from "../FamilyCard.svelte";
     import GameTable from "../GameTable.svelte";
@@ -79,13 +81,16 @@
             <TvIcon icon={SECTION_ICONS.properties} size="0.9em" />
             <Loc text={SECTIONS.properties} /> <span class="count">{data.properties.length}</span>
         </h3>
-        <ul class="properties">
-            {#each data.properties as property (property.slug)}
-                <li>
-                    <a href={propertyHref(property.slug)}><PropertyLabel {property} /></a>
-                </li>
-            {/each}
-        </ul>
+        {#each byGroup(data.properties, ({ group }) => group) as { group, items } (group)}
+            <h4 class="tv-category"><Loc text={PROPERTY_GROUPS[group]} /></h4>
+            <ul class="properties">
+                {#each items as property (property.slug)}
+                    <li>
+                        <a href={propertyHref(property.slug)}><PropertyLabel {property} /></a>
+                    </li>
+                {/each}
+            </ul>
+        {/each}
     </section>
 </article>
 
@@ -138,6 +143,16 @@
 
     .families + .aside {
         margin-top: 1.5em;
+    }
+
+    h4 {
+        margin: 1.6em 0 0.7em;
+        padding-bottom: 0.3em;
+        border-bottom: 2px solid var(--color-secondary);
+    }
+
+    h3 + h4 {
+        margin-top: 0;
     }
 
     .properties {
