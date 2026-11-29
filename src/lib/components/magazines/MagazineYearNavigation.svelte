@@ -1,6 +1,7 @@
 <script lang="ts">
     import { MAGDB_ORIGIN } from "$src/lib/magdb";
     import Loc from "$src/lib/components/Loc.svelte";
+    import BoldStable from "$src/lib/components/BoldStable.svelte";
     import Logo from "$src/lib/components/Logo.svelte";
     import PipeList from "$src/lib/components/PipeList.svelte";
     import type { MagazineInfo } from "$src/lib/magdb";
@@ -27,13 +28,15 @@
                 {#each years as year}
                     <li class="year" class:active={displayedYear === year}>
                         <a href={displayedYear === year ? `?` : `?year=${year}`}>
-                            {#if year === "None"}
-                                <Loc cs="zbytek" en="the rest" />
-                            {:else if year === "Speciály"}
-                                <Loc cs="speciály" en="specials" />
-                            {:else}
-                                {year}
-                            {/if}
+                            <BoldStable>
+                                {#if year === "None"}
+                                    <Loc cs="zbytek" en="the rest" />
+                                {:else if year === "Speciály"}
+                                    <Loc cs="speciály" en="specials" />
+                                {:else}
+                                    {year}
+                                {/if}
+                            </BoldStable>
                         </a>
                     </li>
                 {/each}

@@ -1,5 +1,6 @@
 <script lang="ts">
     import Loc from "#lib/components/Loc.svelte";
+    import BoldStable from "#lib/components/BoldStable.svelte";
     import ProjectMenu from "#lib/components/project/ProjectMenu.svelte";
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import { pathnameStartswith } from "$src/lib/util";
@@ -17,7 +18,7 @@
 <ProjectMenu project={projectTvGames}>
     <li>
         <a href={localizeHref(`${GAMES_PATH}/`)} class:active={isActive}>
-            <Loc text={GAMES} />
+            <BoldStable><Loc text={GAMES} /></BoldStable>
         </a>
     </li>
 </ProjectMenu>

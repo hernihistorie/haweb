@@ -1,5 +1,6 @@
 <script lang="ts">
     import Loc from "../Loc.svelte";
+    import BoldStable from "../BoldStable.svelte";
     import { localizeHref } from "#lib/paraglide/runtime.js";
     import { postKindHref, postKinds } from "$src/lib/posts";
     import type { PostKind } from "$src/types";
@@ -15,7 +16,7 @@
                 href={localizeHref(postKindHref(kind))}
                 class:active={kind === active}
                 aria-current={kind === active ? "page" : undefined}>
-                <Loc text={postKinds[kind].title} />
+                <BoldStable><Loc text={postKinds[kind].title} /></BoldStable>
             </a>
         </li>
     {/each}

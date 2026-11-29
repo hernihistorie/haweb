@@ -1,6 +1,7 @@
 <script lang="ts">
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import Loc from "#lib/components/Loc.svelte";
+    import BoldStable from "#lib/components/BoldStable.svelte";
     import { pathnameMatches, pathnameStartswith } from "$src/lib/util";
     import ProjectMenu from "#lib/components/project/ProjectMenu.svelte";
     import { projectBulanci } from "./project";
@@ -12,7 +13,7 @@
             href={localizeHref(data.url)}
             class:active={data.match ? pathnameMatches(data.url) : pathnameStartswith(data.url)}
         >
-            <Loc cs={data.cs} en={data.en} />
+            <BoldStable><Loc cs={data.cs} en={data.en} /></BoldStable>
         </a>
     </li>
 {/snippet}

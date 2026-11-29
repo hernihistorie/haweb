@@ -3,6 +3,7 @@
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import { pathnameMatches } from "$src/lib/util";
     import Loc from "../Loc.svelte";
+    import BoldStable from "../BoldStable.svelte";
 
     let { active }: { active?: "projects" | "timeline" } = $props();
 </script>
@@ -12,14 +13,14 @@
         <a
             href={localizeHref("/projects")}
             class:active={active === "projects" || pathnameMatches("/projects/")}>
-            <Loc cs="Projekty" en="Projects" />
+            <BoldStable><Loc cs="Projekty" en="Projects" /></BoldStable>
         </a>
     </li>
     <li>
         <a
             href={localizeHref("/projects/timeline")}
             class:active={active === "timeline" || pathnameMatches("/projects/timeline")}>
-            <Loc cs="Časová osa" en="Timeline" />
+            <BoldStable><Loc cs="Časová osa" en="Timeline" /></BoldStable>
         </a>
     </li>
 </ul>

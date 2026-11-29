@@ -2,6 +2,7 @@
     import { page } from "$app/state";
     import { deLocalizeUrl, localizeHref } from "#lib/paraglide/runtime.js";
     import Loc from "#lib/components/Loc.svelte";
+    import BoldStable from "#lib/components/BoldStable.svelte";
     import { INVENTORY, appPath, inventoryLoginHref } from "$src/lib/embedded";
 
     /** Sections of the collection, by their path within rhinventory */
@@ -33,7 +34,7 @@
                     class:active={isActive(item.path)}
                     aria-current={isActive(item.path) ? "page" : undefined}
                 >
-                    <Loc cs={item.cs} en={item.en} />
+                    <BoldStable><Loc cs={item.cs} en={item.en} /></BoldStable>
                 </a>
             </li>
         {/each}

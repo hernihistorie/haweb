@@ -2,6 +2,7 @@
     import { slide } from "svelte/transition";
 
     import Loc from "#lib/components/Loc.svelte";
+    import BoldStable from "#lib/components/BoldStable.svelte";
     import BurgerMenu from "$src/lib/components/layout/BurgerMenu.svelte";
     import LanguageSwitcher from "./LanguageSwitcher.svelte";
     import SocialMediaLinks from "./SocialMediaLinks/SocialMediaLinks.svelte";
@@ -163,7 +164,11 @@
                                     currentExpandedMenu?.url == menuItem.url ? null : menuItem)}
                             tabindex="0"
                         >
-                            <Loc text="{loc(menuItem.name)}  {isExpanded(menuItem) ? '▴' : '▾'}" />
+                            <BoldStable>
+                                <Loc
+                                    text="{loc(menuItem.name)}  {isExpanded(menuItem) ? '▴' : '▾'}"
+                                />
+                            </BoldStable>
                         </button>
                         {#if isExpanded(menuItem)}
                             <ul class="dropdown" transition:slide>
@@ -191,7 +196,7 @@
                             onclick={resetExpandedMenu}
                             class:active={isActive(menuItem)}
                         >
-                            <Loc text={menuItem.name} />
+                            <BoldStable><Loc text={menuItem.name} /></BoldStable>
                         </a>
                     </li>
                 {/if}
