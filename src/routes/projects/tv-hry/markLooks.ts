@@ -295,6 +295,26 @@ const wallsAllGoals: CustomIcon = [
     ["path", { d: "M3 15v4h18v-4" }],
 ];
 
+/** A pixel: a square a little bigger than the lines are thick, so that it holds its own */
+const PIXEL = { "stroke-width": "2.8", "stroke-linecap": "square" };
+
+/** The digit eight in the 3×5 pixels of a bitmap font, beside the one of seven segments */
+const bitmapDigit: CustomIcon = [
+    ["path", { d: "M8 4h.01", ...PIXEL }],
+    ["path", { d: "M12 4h.01", ...PIXEL }],
+    ["path", { d: "M16 4h.01", ...PIXEL }],
+    ["path", { d: "M8 8h.01", ...PIXEL }],
+    ["path", { d: "M16 8h.01", ...PIXEL }],
+    ["path", { d: "M8 12h.01", ...PIXEL }],
+    ["path", { d: "M12 12h.01", ...PIXEL }],
+    ["path", { d: "M16 12h.01", ...PIXEL }],
+    ["path", { d: "M8 16h.01", ...PIXEL }],
+    ["path", { d: "M16 16h.01", ...PIXEL }],
+    ["path", { d: "M8 20h.01", ...PIXEL }],
+    ["path", { d: "M12 20h.01", ...PIXEL }],
+    ["path", { d: "M16 20h.01", ...PIXEL }],
+];
+
 /** A light-emitting diode */
 const led: CustomIcon = [
     ["path", { d: "M8 15V9a4 4 0 0 1 8 0v6" }],
@@ -429,7 +449,7 @@ export const MARK_LOOKS: Record<MarkId, MarkLook> = {
     maxScore: { count: true },
     mechanical: { icon: IconTally },
     sevenSegment: { icon: sevenSegment },
-    bitmap: { letters: "3×5" },
+    bitmap: { icon: bitmapDigit },
     leds: { icon: led },
     nixie: { icon: nixie },
     bars: { icon: bars },

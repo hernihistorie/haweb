@@ -19,7 +19,6 @@ const GLYPHS: Record<string, { width: number; paths: string[] }> = {
     "4": { width: 8, paths: ["M6 20V4L0 15h8"] },
     "5": { width: 8, paths: ["M7.5 4h-6L0 11h3.5a4.5 4.5 0 0 1 0 9H0"] },
     "7": { width: 8, paths: ["M0 4h8L3 20"] },
-    "×": { width: 6, paths: ["m0 9 6 6", "m6 9-6 6"] },
 };
 
 /** Between glyphs, which leaves a line's width of room between their lines */
@@ -34,7 +33,7 @@ export type Lettering = {
     glyphs: { x: number; paths: string[] }[];
 };
 
-/** Lays out a text of the glyphs above: "TTL", "74121", "3×5" */
+/** Lays out a text of the glyphs above: "TTL", "74121" */
 export function letter(text: string): Lettering {
     const glyphs = [...text].map((char) => {
         const glyph = GLYPHS[char];

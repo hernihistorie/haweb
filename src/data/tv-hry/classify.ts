@@ -516,8 +516,10 @@ const errors: Classifier = (text) => {
 };
 
 /**
- * The columns of the comparison, in the order of the spreadsheet's rows. Properties told in
- * whole sentences (the game's inspiration, notes and sources) are left to the games' pages.
+ * The columns of the comparison, in the order of the spreadsheet's rows, but for the net: how
+ * it's drawn comes before what it does to the ball, rather than among the circuits. Properties
+ * told in whole sentences (the game's inspiration, notes and sources) are left to the games'
+ * pages.
  */
 export const COLUMNS: TvColumnDef[] = [
     {
@@ -592,6 +594,12 @@ export const COLUMNS: TvColumnDef[] = [
         short: { cs: "Odraz nahoře/dole", en: "Top/bottom bounce" },
         group: "play",
         classify: topBottom,
+    },
+    {
+        slug: "generator-stredove-site-cary",
+        short: { cs: "Středová síť", en: "Net" },
+        group: "play",
+        classify: net,
     },
     {
         slug: "zmena-smeru-na-siti",
@@ -676,12 +684,6 @@ export const COLUMNS: TvColumnDef[] = [
         short: { cs: "Napájení", en: "Power" },
         group: "circuit",
         classify: power,
-    },
-    {
-        slug: "generator-stredove-site-cary",
-        short: { cs: "Středová síť", en: "Net" },
-        group: "circuit",
-        classify: net,
     },
     {
         slug: "orientacni-pocty-chyb",
