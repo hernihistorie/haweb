@@ -5,17 +5,22 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
+    import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
     import IconArrowLeft from "@lucide/svelte/icons/arrow-left";
     import IconArrowRight from "@lucide/svelte/icons/arrow-right";
     import IconGroup from "@lucide/svelte/icons/group";
     import IconListOrdered from "@lucide/svelte/icons/list-ordered";
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import { abridgedLines, solutionKey, solutionRank } from "../../abridged";
+    import FlagLegend from "../../FlagLegend.svelte";
     import GameName from "../../GameName.svelte";
+    import HighlightStatus from "../../HighlightStatus.svelte";
     import { SECTION_ICONS, propertyIcon } from "../../icons";
+    import { hasMark, legendFlags, legendMarks } from "../../legend";
+    import MarkLegend from "../../MarkLegend.svelte";
     import { markText } from "../../markText";
-    import { gameCountLabel, legendHref, propertyHref } from "../../paths";
+    import { gameCountLabel, propertyHref } from "../../paths";
     import { projectTvGames } from "../../project";
     import RichText from "../../RichText.svelte";
     import TvGamesMenu from "../../TvGamesMenu.svelte";
@@ -41,6 +46,34 @@
         if (grouped) url.searchParams.set("order", "solution");
         else url.searchParams.delete("order");
         goto(url, { replace: true, reset: false, state: page.state });
+    }
+
+    /** What the marks of the property mean, as in the legend of the comparison of all games */
+    const legend = $derived(legendMarks(data.marks));
+    const flags = $derived(legendFlags(data.marks));
+
+    // The mark picked in the legend, whose games stand out from the rest. It's of the property
+    // it was picked for: the page stays the same component when another property is opened.
+    let picked = $state<{ property: string; id: MarkId } | null>(null);
+    const highlight = $derived(picked?.property === property.slug ? picked.id : null);
+    const isHighlighted = (game: number): boolean =>
+        !highlight || hasMark(data.marks[game], highlight);
+    const highlightedCount = $derived(data.games.filter((_, i) => isHighlighted(i)).length);
+
+    let gamesSection: HTMLElement | undefined = $state();
+
+    async function pick(id: MarkId) {
+        if (highlight === id) {
+            picked = null;
+            return;
+        }
+        picked = { property: property.slug, id };
+        // The table follows the legend, so it's only scrolled to where a long legend, or a small
+        // screen, leaves it out of sight
+        await tick();
+        if (gamesSection && gamesSection.getBoundingClientRect().top > window.innerHeight * 0.6) {
+            gamesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
     }
 
     /** The value of each game, also where its cell is merged with the one of the game before */
@@ -108,7 +141,17 @@
         </section>
     {/if}
 
-    <section>
+    {#if abridged}
+        <section id="legend">
+            <h3><Loc cs="Legenda" en="Legend" /></h3>
+            <FlagLegend {flags} />
+            <div class="legend">
+                <MarkLegend marks={legend} active={highlight} onpick={pick} />
+            </div>
+        </section>
+    {/if}
+
+    <section bind:this={gamesSection} class="games">
         <div class="heading">
             <h3><Loc cs="Hry" en="Games" /></h3>
             {#if abridged}
@@ -133,15 +176,12 @@
                 </div>
             {/if}
         </div>
-        {#if abridged}
-            <p class="aside marks-note">
-                <Loc
-                    cs="Značky nad údaji jsou jejich zkratkou ze"
-                    en="The marks above the values are their shorthand from the" />
-                <a href={legendHref(property.slug)}
-                    ><Loc cs="srovnání všech her" en="comparison of all games" /></a
-                >.
-            </p>
+        {#if highlight}
+            <HighlightStatus
+                mark={highlight}
+                games={highlightedCount}
+                total={data.games.length}
+                onclear={() => (picked = null)} />
         {/if}
         <div class="tv-table-wrapper">
             <table class="tv-table">
@@ -154,7 +194,7 @@
                 {#if grouped}
                     {#each groups.solutions as { marks, games } (solutionKey(marks))}
                         <tbody>
-                            <tr class="solution">
+                            <tr class="solution" class:dim={!isHighlighted(games[0])}>
                                 <th colspan="2" scope="rowgroup">
                                     <ValueMarks marks={marks.marks} sample />
                                     <span class="means"
@@ -166,7 +206,7 @@
                                 </th>
                             </tr>
                             {#each games as i (data.games[i].slug)}
-                                <tr>
+                                <tr class:dim={!isHighlighted(i)}>
                                     <th scope="row"><GameName game={data.games[i]} /></th>
                                     <ValueCell
                                         value={values[i]?.value ?? null}
@@ -179,7 +219,7 @@
                     {/each}
                     {#if groups.without.length}
                         <tbody>
-                            <tr class="solution">
+                            <tr class="solution" class:dim={!!highlight}>
                                 <th colspan="2" scope="rowgroup">
                                     <span class="means"><Loc cs="Bez údaje" en="No value" /></span>
                                     <span class="count">
@@ -188,7 +228,7 @@
                                 </th>
                             </tr>
                             {#each groups.without as i (data.games[i].slug)}
-                                <tr>
+                                <tr class:dim={!!highlight}>
                                     <th scope="row"><GameName game={data.games[i]} /></th>
                                     <ValueCell value={null} />
                                 </tr>
@@ -199,7 +239,7 @@
                     <tbody>
                         {#each data.games as game, i (game.slug)}
                             {@const cell = data.cells[i]}
-                            <tr>
+                            <tr class:dim={!isHighlighted(i)}>
                                 <th scope="row"><GameName {game} /></th>
                                 <!-- A value merged across several games in the spreadsheet spans their rows -->
                                 {#if cell}
@@ -269,8 +309,20 @@
         margin-top: 2em;
     }
 
+    .games {
+        /* Below the fixed header when scrolled to */
+        scroll-margin-top: 90px;
+    }
+
     h3 {
         margin-bottom: 0.5em;
+    }
+
+    /* As in the comparison of all games (Legend.svelte) */
+    .legend {
+        columns: 19em;
+        column-gap: 2em;
+        font-size: 0.85em;
     }
 
     .aside {
@@ -338,6 +390,12 @@
 
     tbody th {
         width: 40%;
+    }
+
+    /* The games without the mark picked in the legend, as in the comparison (Matrix.svelte) */
+    .dim > th,
+    .dim > :global(td) {
+        opacity: 0.22;
     }
 
     .neighbours {

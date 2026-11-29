@@ -3,12 +3,13 @@
     import Loc from "#lib/components/Loc.svelte";
     import { COLUMN_GROUPS } from "$src/data/tv-hry/classify";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
-    import { MARKS, type MarkId } from "$src/data/tv-hry/marks";
+    import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
     import IconHighlighter from "@lucide/svelte/icons/highlighter";
     import IconX from "@lucide/svelte/icons/x";
     import { tick } from "svelte";
     import FlagSigns from "../FlagSigns.svelte";
+    import HighlightStatus from "../HighlightStatus.svelte";
     import { kindIcon, propertyIcon } from "../icons";
     import Mark from "../Mark.svelte";
     import { flagText, markText, valueText } from "../markText";
@@ -146,22 +147,12 @@
 <svelte:window onresize={follow} />
 
 {#if highlight}
-    {@const column = columns[highlight.column]}
-    <p class="highlight" role="status">
-        <IconHighlighter size="1em" />
-        <span>
-            <Loc text={column.short} />:
-            <strong
-                ><Mark mark={[highlight.id]} sample /> <Loc text={MARKS[highlight.id]} /></strong>
-            –
-            <Loc
-                cs="zvýrazněno {highlightedCount} z {rows.length} her"
-                en="{highlightedCount} of {rows.length} games highlighted" />
-        </span>
-        <button type="button" class="link" onclick={() => (highlight = null)}>
-            <Loc cs="Zrušit zvýraznění" en="Clear the highlight" />
-        </button>
-    </p>
+    <HighlightStatus
+        mark={highlight.id}
+        property={columns[highlight.column].short}
+        games={highlightedCount}
+        total={rows.length}
+        onclear={() => (highlight = null)} />
 {/if}
 
 <div class="scroller" bind:this={scroller} onscroll={follow}>
@@ -322,23 +313,6 @@
 </div>
 
 <style>
-    .highlight {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.2em 0.6em;
-        margin: 0 0 0.6em;
-        font-size: 0.9em;
-    }
-
-    .highlight :global(.lucide-icon) {
-        margin: 0;
-    }
-
-    .highlight strong {
-        font-weight: 600;
-    }
-
     /*
      * The table scrolls within its own box, so that the names of the games and the properties
      * stay in sight wherever one is in it.

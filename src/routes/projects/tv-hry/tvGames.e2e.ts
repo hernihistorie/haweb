@@ -143,7 +143,7 @@ test("a property's page has the author's commentary and a value for each game", 
     await expect(page.getByRole("heading", { name: "Počítání skóre" })).toBeVisible();
     await expect(page.getByText("Gól zpravidla nastává kolizí míče")).toBeVisible();
     // The commentary is in a cell merged across three properties
-    await expect(page.locator(".aside:not(.marks-note)").getByRole("link")).toHaveText([
+    await expect(page.locator(".aside").getByRole("link")).toHaveText([
         "Zobrazení skóre",
         "Skrývání skóre",
     ]);
@@ -191,4 +191,47 @@ test("a property's games can be grouped by how they solve it", async ({ page }) 
     // A property told in whole sentences has no marks to group its games by
     await page.goto("/projects/tv-hry/properties/inspirace-odkud/");
     await expect(page.getByRole("button", { name: "Podle řešení" })).toHaveCount(0);
+});
+
+test("a property's legend counts the games of each mark and highlights them", async ({ page }) => {
+    await page.goto("/projects/tv-hry/properties/zvuk/", { waitUntil: "networkidle" });
+    const legend = page.locator("#legend");
+    const marks = legend.getByRole("button");
+    // As in the legend of the comparison, the most common mark first
+    await expect(marks).toHaveCount(6);
+    await expect(marks.first()).toHaveText(/není\s*28×/);
+    // Only the signs found in the property's values are explained
+    await expect(legend.getByText("jen v rozšíření či s doplňky")).toBeVisible();
+    await expect(legend.getByText(/^nejisté/)).toHaveCount(0);
+
+    const clicks = legend.getByRole("button", { name: /cvakání/ });
+    await expect(clicks).toContainText("8×");
+    await clicks.click();
+    await expect(clicks).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status")).toContainText("zvýrazněno 8 z 59 her");
+    const rows = page.locator("table.tv-table tbody tr");
+    await expect(rows.and(page.locator(".dim"))).toHaveCount(51);
+    await expect(rows.filter({ hasText: "ping-o-tronic" })).not.toHaveClass(/dim/);
+    await expect(rows.filter({ hasText: "Atari Pong" })).toHaveClass(/dim/);
+
+    // The games stay highlighted when they're grouped by their solution
+    await page.getByRole("button", { name: "Podle řešení" }).click();
+    await expect(page.locator("tr.solution")).toHaveCount(7);
+    await expect(page.locator("table.tv-table tbody tr:not(.solution):not(.dim)")).toHaveCount(8);
+
+    await page.getByRole("button", { name: "Zrušit zvýraznění" }).click();
+    await expect(page.locator("table.tv-table .dim")).toHaveCount(0);
+    await expect(clicks).toHaveAttribute("aria-pressed", "false");
+
+    // The mark picked for a property isn't carried over to the next one
+    await marks.first().click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.locator("nav.neighbours a").last().click();
+    await expect(page).not.toHaveURL(/\/properties\/zvuk\//);
+    await expect(page.locator("#legend")).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
+
+    // A property told in whole sentences has no marks to explain
+    await page.goto("/projects/tv-hry/properties/inspirace-odkud/");
+    await expect(page.locator("#legend")).toHaveCount(0);
 });
