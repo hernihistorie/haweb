@@ -1,4 +1,5 @@
-import { tvFamilies, tvFamily, tvValues } from "$src/data/tv-hry/games.server";
+import { tvFamilies, tvFamily } from "$src/data/tv-hry/games.server";
+import { tvMarkedValues } from "$src/data/tv-hry/matrix.server";
 import { error } from "@sveltejs/kit";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -11,6 +12,6 @@ export const load: PageServerLoad = ({ params }) => {
     }
     return {
         family,
-        rows: tvValues(family.games),
+        rows: tvMarkedValues(family.games),
     };
 };

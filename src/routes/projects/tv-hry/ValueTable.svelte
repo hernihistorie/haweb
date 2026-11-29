@@ -2,6 +2,8 @@
     import "./table.css";
     import Loc from "#lib/components/Loc.svelte";
     import type { TvGameSummary, TvValueRow } from "$src/data/tv-hry/games.server";
+    import type { TvAbridged } from "$src/data/tv-hry/matrix.server";
+    import { abridgedLines } from "./abridged";
     import GameName from "./GameName.svelte";
     import { propertyHref } from "./paths";
     import PropertyLabel from "./PropertyLabel.svelte";
@@ -10,7 +12,8 @@
     interface Props {
         /** The games compared, a column each. A single game gets no heading. */
         games: TvGameSummary[];
-        rows: TvValueRow[];
+        /** With the marks each value is abridged into, where they're to be shown */
+        rows: (TvValueRow & { marks?: (TvAbridged | null)[] })[];
     }
 
     let { games, rows }: Props = $props();
@@ -31,7 +34,7 @@
             </thead>
         {/if}
         <tbody>
-            {#each rows as { property, cells } (property.slug)}
+            {#each rows as { property, cells }, r (property.slug)}
                 <tr>
                     <th scope="row">
                         <a class="plain" href={propertyHref(property.slug)}>
@@ -44,7 +47,14 @@
                                 value={cell.value}
                                 colspan={cell.games}
                                 rowspan={cell.properties}
-                                shared={single ? "games" : undefined} />
+                                shared={single ? "games" : undefined}
+                                abridged={abridgedLines(
+                                    // A cell merged across properties has the marks of each
+                                    rows.slice(r, r + cell.properties).map((row) => ({
+                                        property: row.property,
+                                        abridged: row.marks?.[i],
+                                    })),
+                                )} />
                         {/if}
                     {/each}
                 </tr>

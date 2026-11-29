@@ -62,6 +62,21 @@ test("a game's page has its values as formatted in the spreadsheet", async ({ pa
     await expect(controls).toHaveAttribute("style", /--stripe: ?#e327ff/);
     await expect(controls.locator(".bold")).toHaveText("Na přístroji");
 
+    // The marks the value is abridged into in the comparison of all games
+    await expect(controls.locator(".value-marks .mark")).toHaveCount(3);
+    await expect(controls.locator(".value-marks .mark").first()).toHaveAttribute(
+        "title",
+        "ovládání přímo na přístroji",
+    );
+    // ...which a value that's but a number goes without
+    const players = page.getByRole("row", { name: /^Počet hráčů/ }).getByRole("cell");
+    await expect(players).toHaveText("2");
+    await expect(players.locator(".value-marks")).toHaveCount(0);
+
+    // A cell merged across two properties has their marks once, where they're the same
+    const sync = page.locator("td[rowspan='2']", { hasText: "Krystalový oscilátor" });
+    await expect(sync.locator(".value-marks")).toHaveCount(1);
+
     // Links of the spreadsheet stay links
     const source = page.getByRole("row", { name: /^Zdroj https/ }).getByRole("cell");
     await expect(source.getByRole("link")).toHaveAttribute(
@@ -97,9 +112,22 @@ test("a family's page compares its games", async ({ page }) => {
         "Video Ball",
         "Syrelec Videoshoot",
     ]);
-    await expect(
-        comparison.getByRole("row", { name: /^Napájecí zdroj/ }).getByRole("cell"),
-    ).toHaveText(["Baterie 9V (nestabilizováno)", "(totéž)", "(totéž)"]);
+    const power = comparison.getByRole("row", { name: /^Napájecí zdroj/ }).getByRole("cell");
+    await expect(power.locator(".rich-text")).toHaveText([
+        "Baterie 9V (nestabilizováno)",
+        "(totéž)",
+        "(totéž)",
+    ]);
+    // What "(totéž)" stands for is shown by the marks of the comparison of all games
+    await expect(power.nth(2).locator(".value-marks .mark")).toHaveCount(2);
+    await expect(power.nth(2).locator(".value-marks .mark").first()).toHaveAttribute(
+        "title",
+        "baterie",
+    );
+    await expect(power.nth(2).getByRole("link", { name: "Videomaster MK III." })).toHaveAttribute(
+        "href",
+        "/projects/tv-hry/games/videomaster-mk-iii/",
+    );
 });
 
 test("a loose membership of a family is worded as in the spreadsheet", async ({ page }) => {
@@ -115,7 +143,7 @@ test("a property's page has the author's commentary and a value for each game", 
     await expect(page.getByRole("heading", { name: "Počítání skóre" })).toBeVisible();
     await expect(page.getByText("Gól zpravidla nastává kolizí míče")).toBeVisible();
     // The commentary is in a cell merged across three properties
-    await expect(page.locator(".aside").getByRole("link")).toHaveText([
+    await expect(page.locator(".aside:not(.marks-note)").getByRole("link")).toHaveText([
         "Zobrazení skóre",
         "Skrývání skóre",
     ]);
@@ -132,4 +160,35 @@ test("the paths of the lists lead to their sections of the games' page", async (
     await expect(page).toHaveURL(/\/projects\/tv-hry\/games\/#families$/);
     await page.goto("/en/projects/tv-hry/properties/");
     await expect(page).toHaveURL(/\/en\/projects\/tv-hry\/games\/#properties$/);
+});
+
+test("a property's games can be grouped by how they solve it", async ({ page }) => {
+    await page.goto("/projects/tv-hry/properties/zvuk/", { waitUntil: "networkidle" });
+    const rows = page.locator("table.tv-table tbody tr");
+    await expect(rows).toHaveCount(59);
+    await expect(rows.first()).toContainText("Brown Box");
+
+    await page.getByRole("button", { name: "Podle řešení" }).click();
+    await expect(page).toHaveURL(/\?order=solution$/);
+    const groups = page.locator("tr.solution");
+    await expect(groups).toHaveCount(7);
+    // The most common solution first, and the games without a sound last
+    await expect(groups.first()).toHaveText(/tóny\s*19 her/);
+    await expect(groups.last()).toHaveText(/není\s*28 her/);
+    await expect(rows.nth(1)).toContainText("Atari Pong");
+    await expect(page.locator("table.tv-table tbody tr:not(.solution)")).toHaveCount(59);
+
+    // The choice stays with the address
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: "Podle řešení" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+    );
+    await page.getByRole("button", { name: "Jako v přehledu" }).click();
+    await expect(groups).toHaveCount(0);
+    await expect(page).toHaveURL(/\/properties\/zvuk\/$/);
+
+    // A property told in whole sentences has no marks to group its games by
+    await page.goto("/projects/tv-hry/properties/inspirace-odkud/");
+    await expect(page.getByRole("button", { name: "Podle řešení" })).toHaveCount(0);
 });

@@ -1,0 +1,144 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The comparison abridges the values of the spreadsheet of the article "Televizní hry 100x
+// jinak" into marks (see src/data/tv-hry/classify.ts), so these go by what's written in it.
+
+const PATH = "/projects/tv-hry/comparison/";
+
+const gameRow = (page: Page, name: string) =>
+    page.locator("table.matrix tbody tr", {
+        has: page.locator("th.game").getByRole("link", { name, exact: true }),
+    });
+
+/** Opens the comparison and waits for its scripts, without which a value is but a link */
+const openHydrated = (page: Page) => page.goto(PATH, { waitUntil: "networkidle" });
+
+/** The value of a game, which says in words what its marks stand for */
+const value = (page: Page, game: string, property: string) =>
+    gameRow(page, game).locator(`td.value a[aria-label^="${property}:"]`);
+
+test("the comparison has a row for each game and a column for each property", async ({ page }) => {
+    await page.goto(PATH);
+    await expect(page.getByRole("heading", { name: "Srovnání", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Srovnání", exact: true })).toHaveClass(/active/);
+
+    await expect(page.locator("table.matrix tbody tr:not(.versions)")).toHaveCount(59);
+    const properties = page.locator("table.matrix thead th.property");
+    await expect(properties).toHaveCount(29);
+    await expect(properties.first()).toHaveText("Technologie");
+    // The property's name as written in the spreadsheet, and its page
+    await expect(properties.getByRole("link", { name: "Zvuk" })).toHaveAttribute(
+        "href",
+        "/projects/tv-hry/properties/zvuk/",
+    );
+
+    // The versions of a game are listed under their common heading
+    await expect(page.locator("tr.versions").first()).toHaveText("TV Football & other games");
+});
+
+test("every value of the spreadsheet is abridged into marks", async ({ page }) => {
+    await page.goto(PATH);
+    // What a value is shown as when classify.ts can't read it, e.g. after it's reworded
+    await expect(page.locator("table.matrix .lucide-circle-dashed")).toHaveCount(0);
+    await expect(page.locator('td.value a[aria-label*="nezařazeno"]')).toHaveCount(0);
+
+    await expect(value(page, "Atari Pong", "Zvuk")).toHaveAttribute("aria-label", "Zvuk: tóny: 3");
+    await expect(value(page, "Atari Pong", "Ovládání")).toHaveAttribute(
+        "aria-label",
+        "Ovládání: ovládání přímo na přístroji, potenciometr, start hry mincí",
+    );
+    await expect(value(page, "Atari Pong", "Ovládání").locator("svg")).toHaveCount(3);
+    await expect(value(page, "Atari Pong", "Počet hráčů")).toHaveText("2");
+    // The colour of the value's cell in the spreadsheet
+    await expect(value(page, "Atari Pong", "Technologie").locator("..")).toHaveAttribute(
+        "style",
+        /--stripe: ?#e327ff/,
+    );
+    // What goes by an abbreviation is lettered rather than drawn
+    await expect(value(page, "Atari Pong", "Technologie").locator("svg")).toHaveCount(2);
+    await expect(value(page, "Atari Pong", "Technologie")).toHaveAttribute(
+        "aria-label",
+        "Technologie: digitálně: čítače hodinových impulsů, logika TTL",
+    );
+});
+
+test("what the marks leave out of a value is flagged", async ({ page }) => {
+    await page.goto(PATH);
+    // "Dle místa na pálce, 8 segmentů (…), s chybou"
+    await expect(value(page, "Atari Pong", "Odraz od pálky")).toHaveAttribute(
+        "aria-label",
+        /podle místa dopadu na pálce \(s chybou či nefunkční\)/,
+    );
+    await expect(value(page, "Atari Pong", "Odraz od pálky").locator(".bug")).toBeVisible();
+    // "Jen v rozšíření: 3 tóny (…)"
+    await expect(value(page, "Tele-Tennis", "Zvuk").locator(".flags")).toHaveText("+");
+    // "1 deska ?"
+    await expect(value(page, "TV Tag", "Konstrukce").locator(".flags")).toHaveText("?");
+    // An aside on a value isn't about the value: "Zvuk není. (Doplněk VM5 údajně měl zvuk…)"
+    await expect(value(page, "Videomaster MK III.", "Zvuk")).toHaveAttribute(
+        "aria-label",
+        "Zvuk: není",
+    );
+});
+
+test("a value's details have the author's text, also of the game it refers to", async ({
+    page,
+}) => {
+    await openHydrated(page);
+    const details = page.getByRole("dialog");
+    await expect(details).toBeHidden();
+
+    // "(totéž)" stands for the value of the game before it in the spreadsheet
+    const serve = value(page, "Il ping pong sulla tivù", "Podání míče");
+    await expect(serve).toHaveAttribute(
+        "aria-label",
+        "Podání míče: tlačítko zviditelní skrytý míč na čáře",
+    );
+    await serve.click();
+    await expect(details).toBeVisible();
+    await expect(details.getByRole("link", { name: "Il ping pong sulla tivù" })).toHaveAttribute(
+        "href",
+        "/projects/tv-hry/games/il-ping-pong-sulla-tivu/",
+    );
+    await expect(details.locator("blockquote")).toHaveText([
+        "(totéž)",
+        /^Tlačítkem z čáry \(zviditelní míč až při kolizi se správnou čárou\)/,
+    ]);
+    await expect(details.getByRole("link", { name: "Tele-Tennis" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(details).toBeHidden();
+
+    // The details of another value replace the ones which are open
+    await value(page, "Atari Pong", "Zvuk").click();
+    await expect(details.locator("blockquote")).toHaveText(/^3 tóny digitálně/);
+    await value(page, "Atari Pong", "Počet hráčů").click();
+    await expect(details.locator("blockquote")).toHaveText("2");
+});
+
+test("the legend counts the games of each mark and highlights them in the table", async ({
+    page,
+}) => {
+    await openHydrated(page);
+    const sound = page.locator("#legend section", {
+        has: page.getByRole("heading", { name: "Zvuk" }),
+    });
+    const clicks = sound.getByRole("button", { name: /cvakání/ });
+    await expect(clicks).toContainText("8×");
+
+    await clicks.click();
+    await expect(clicks).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status")).toContainText("zvýrazněno 8 z 59 her");
+    await expect(page.locator("table.matrix tbody tr.dim")).toHaveCount(51);
+    await expect(gameRow(page, "ping-o-tronic")).not.toHaveClass(/dim/);
+    await expect(gameRow(page, "Atari Pong")).toHaveClass(/dim/);
+
+    await page.getByRole("button", { name: "Zrušit zvýraznění" }).click();
+    await expect(page.locator("table.matrix tbody tr.dim")).toHaveCount(0);
+});
+
+test("the games' page links to the comparison", async ({ page }) => {
+    await page.goto("/projects/tv-hry/games/");
+    await page.getByRole("link", { name: "Srovnání všech her v jedné tabulce" }).click();
+    await expect(page).toHaveURL(/\/projects\/tv-hry\/comparison\/$/);
+});

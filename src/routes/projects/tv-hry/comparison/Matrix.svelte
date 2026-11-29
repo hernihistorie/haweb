@@ -1,0 +1,662 @@
+<script lang="ts">
+    import "../table.css";
+    import Loc from "#lib/components/Loc.svelte";
+    import { COLUMN_GROUPS } from "$src/data/tv-hry/classify";
+    import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
+    import { MARKS, type MarkId } from "$src/data/tv-hry/marks";
+    import { loc } from "$src/lib/loc";
+    import IconHighlighter from "@lucide/svelte/icons/highlighter";
+    import IconX from "@lucide/svelte/icons/x";
+    import { tick } from "svelte";
+    import FlagSigns from "../FlagSigns.svelte";
+    import { kindIcon, propertyIcon } from "../icons";
+    import Mark from "../Mark.svelte";
+    import { flagText, markText, valueText } from "../markText";
+    import { familyHref, gameHref, propertyHref } from "../paths";
+    import PropertyLabel from "../PropertyLabel.svelte";
+    import RichText from "../RichText.svelte";
+    import TvIcon from "../TvIcon.svelte";
+    import ValueMarks from "../ValueMarks.svelte";
+
+    /** The games with a mark in a column, which stand out from the rest */
+    export type Highlight = { column: number; id: MarkId };
+
+    interface Props {
+        columns: TvMatrixColumn[];
+        rows: TvMatrixRow[];
+        highlight?: Highlight | null;
+    }
+
+    /**
+     * All games against all properties, with the values abridged into marks. A click on a value
+     * opens what the marks mean and what the author wrote; without scripts, it leads to the
+     * game's page, which has the same.
+     */
+    let { columns, rows, highlight = $bindable(null) }: Props = $props();
+
+    /** The columns before the properties: the game, its country, year and family */
+    const LEADING = 4;
+
+    let scroller: HTMLDivElement | undefined = $state();
+    let popover: HTMLDivElement | undefined = $state();
+    let selected: { row: number; column: number } | null = $state(null);
+    let position = $state({ top: 0, left: 0 });
+    let anchor: HTMLElement | undefined;
+    /** The value whose details were just closed, by the very click which would open them again */
+    let closed = { key: "", at: 0 };
+
+    let groups = $derived(
+        columns.reduce<{ group: TvMatrixColumn["group"]; span: number }[]>((groups, column) => {
+            const last = groups.at(-1);
+            if (last?.group === column.group) last.span++;
+            else groups.push({ group: column.group, span: 1 });
+            return groups;
+        }, []),
+    );
+    const startsGroup = (column: number): boolean =>
+        columns[column].group !== columns[column - 1]?.group;
+
+    let details = $derived.by(() => {
+        if (!selected) return null;
+        const { game, cells } = rows[selected.row];
+        const cell = cells[selected.column];
+        if (!cell) return null;
+        const from = cell.from === undefined ? undefined : rows[cell.from];
+        return {
+            game,
+            cell,
+            column: columns[selected.column],
+            from: from && { game: from.game, cell: from.cells[selected.column] },
+        };
+    });
+
+    const isHighlighted = (row: TvMatrixRow): boolean =>
+        !highlight || !!row.cells[highlight.column]?.marks.some(([id]) => id === highlight!.id);
+    let highlightedCount = $derived(rows.filter(isHighlighted).length);
+
+    function toggleHighlight(column: number, id: MarkId) {
+        highlight = highlight?.column === column && highlight.id === id ? null : { column, id };
+    }
+
+    const isOpen = (): boolean => !!popover?.matches(":popover-open");
+
+    function hide() {
+        if (isOpen()) popover!.hidePopover();
+    }
+
+    /** Beside the value: below it, or above it where there's no room below */
+    function place() {
+        if (!anchor || !popover) return;
+        const cell = anchor.getBoundingClientRect();
+        const { offsetWidth: width, offsetHeight: height } = popover;
+        const margin = 8;
+        const gap = 6;
+        const left = Math.max(
+            margin,
+            Math.min(
+                cell.left + cell.width / 2 - width / 2,
+                document.documentElement.clientWidth - width - margin,
+            ),
+        );
+        const fitsBelow = cell.bottom + gap + height <= window.innerHeight - margin;
+        const fitsAbove = cell.top - gap - height >= margin;
+        const top = fitsBelow || !fitsAbove ? cell.bottom + gap : cell.top - gap - height;
+        // The details scroll along with the page
+        position = { top: top + window.scrollY, left: left + window.scrollX };
+    }
+
+    /** Keeps the details by their value as the table scrolls, until the value is out of sight */
+    function follow() {
+        if (!isOpen() || !anchor || !scroller) return;
+        const cell = anchor.getBoundingClientRect();
+        const box = scroller.getBoundingClientRect();
+        const inSight =
+            cell.bottom > box.top &&
+            cell.top < box.bottom &&
+            cell.right > box.left &&
+            cell.left < box.right;
+        if (inSight) place();
+        else hide();
+    }
+
+    async function open(event: MouseEvent, row: number, column: number) {
+        // Left to the browser: opening the game's page in a new tab
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const key = `${row}:${column}`;
+        if (closed.key === key && performance.now() - closed.at < 400) return;
+
+        hide();
+        anchor = event.currentTarget as HTMLElement;
+        selected = { row, column };
+        await tick();
+        if (!popover) return;
+        // Naming the value as the source brings the focus back to it afterwards
+        (popover.showPopover as (options?: { source: HTMLElement }) => void)({ source: anchor });
+        place();
+    }
+
+    function ontoggle(event: ToggleEvent) {
+        if (event.newState === "closed" && selected) {
+            closed = { key: `${selected.row}:${selected.column}`, at: performance.now() };
+        }
+    }
+</script>
+
+<svelte:window onresize={follow} />
+
+{#if highlight}
+    {@const column = columns[highlight.column]}
+    <p class="highlight" role="status">
+        <IconHighlighter size="1em" />
+        <span>
+            <Loc text={column.short} />:
+            <strong
+                ><Mark mark={[highlight.id]} sample /> <Loc text={MARKS[highlight.id]} /></strong>
+            –
+            <Loc
+                cs="zvýrazněno {highlightedCount} z {rows.length} her"
+                en="{highlightedCount} of {rows.length} games highlighted" />
+        </span>
+        <button type="button" class="link" onclick={() => (highlight = null)}>
+            <Loc cs="Zrušit zvýraznění" en="Clear the highlight" />
+        </button>
+    </p>
+{/if}
+
+<div class="scroller" bind:this={scroller} onscroll={follow}>
+    <table class="matrix">
+        <thead>
+            <tr>
+                <th class="game" rowspan="2" scope="col"><Loc cs="Hra" en="Game" /></th>
+                <th class="meta" rowspan="2" scope="col"><Loc cs="Země" en="Country" /></th>
+                <th class="meta" rowspan="2" scope="col"><Loc cs="Rok" en="Year" /></th>
+                <th class="meta" rowspan="2" scope="col"><Loc cs="Rodina" en="Family" /></th>
+                {#each groups as { group, span } (group)}
+                    <th class="group first" colspan={span} scope="colgroup">
+                        <Loc text={COLUMN_GROUPS[group]} />
+                    </th>
+                {/each}
+            </tr>
+            <tr>
+                {#each columns as column, c (column.property.slug)}
+                    <th class="property" class:first={startsGroup(c)} scope="col">
+                        <a
+                            class="plain"
+                            href={propertyHref(column.property.slug)}
+                            title={column.property.name}>
+                            <span class="vertical"><Loc text={column.short} /></span>
+                            <TvIcon icon={propertyIcon(column.property.slug)} size="1.2em" />
+                        </a>
+                    </th>
+                {/each}
+            </tr>
+        </thead>
+        <tbody>
+            {#each rows as row, r (row.game.slug)}
+                {@const game = row.game}
+                {#if game.group && game.group !== rows[r - 1]?.game.group}
+                    <tr class="versions">
+                        <th colspan={LEADING + columns.length} scope="rowgroup">
+                            <span>{game.group}</span>
+                        </th>
+                    </tr>
+                {/if}
+                <tr class:dim={!isHighlighted(row)}>
+                    <th class="game" class:version={game.group} scope="row">
+                        <span class="name" style:--stripe={game.color}>
+                            {#if kindIcon(game.kind)}
+                                <span class="kind" title={game.kind}>
+                                    <TvIcon icon={kindIcon(game.kind)!} />
+                                </span>
+                            {/if}
+                            <a href={gameHref(game.slug)} title={game.name}>
+                                {game.versionName ?? game.name}
+                            </a>
+                        </span>
+                    </th>
+                    <td class="meta">{game.country}</td>
+                    <td class="meta">{game.year}</td>
+                    <td class="meta family">
+                        {#each game.families as family, i (family.slug)}
+                            {#if i > 0},{" "}{/if}<a class="plain" href={familyHref(family.slug)}
+                                >{family.name}</a>
+                        {/each}
+                    </td>
+                    {#each row.cells as cell, c (c)}
+                        <td class="value" class:first={startsGroup(c)} style:--stripe={cell?.color}>
+                            {#if cell}
+                                {@const text = `${loc(columns[c].short)}: ${valueText(cell.marks, cell.flags)}`}
+                                <a
+                                    href={gameHref(game.slug)}
+                                    title={text}
+                                    aria-label={text}
+                                    aria-haspopup="dialog"
+                                    onclick={(event) => open(event, r, c)}>
+                                    <ValueMarks marks={cell.marks} flags={cell.flags} />
+                                </a>
+                            {/if}
+                        </td>
+                    {/each}
+                </tr>
+            {/each}
+        </tbody>
+    </table>
+</div>
+
+<!-- One for the whole table, filled in with the value it's opened for -->
+<div
+    class="details"
+    popover="auto"
+    role="dialog"
+    aria-label={loc({ cs: "Údaj hry", en: "A value of a game" })}
+    bind:this={popover}
+    style:top="{position.top}px"
+    style:left="{position.left}px"
+    {ontoggle}>
+    {#if details && selected}
+        {@const { game, cell, column, from } = details}
+        {@const columnIndex = selected.column}
+        <header>
+            <p class="of">
+                <a class="plain" href={propertyHref(column.property.slug)}>
+                    <PropertyLabel property={column.property} />
+                </a>
+            </p>
+            <button
+                type="button"
+                class="close"
+                aria-label={loc({ cs: "Zavřít", en: "Close" })}
+                onclick={hide}>
+                <IconX size="1.1em" />
+            </button>
+        </header>
+        <p class="game-name"><a href={gameHref(game.slug)}>{game.name}</a></p>
+
+        <ul class="marks">
+            {#each cell.marks as mark, m (m)}
+                {@const active = highlight?.column === columnIndex && highlight.id === mark[0]}
+                <li>
+                    <span class="look"><Mark {mark} /></span>
+                    <span>{markText(mark)}</span>
+                    <button
+                        type="button"
+                        class="pick"
+                        class:active
+                        aria-pressed={active}
+                        title={loc({
+                            cs: "Zvýraznit hry se stejnou značkou",
+                            en: "Highlight the games with the same mark",
+                        })}
+                        onclick={() => toggleHighlight(columnIndex, mark[0])}>
+                        <IconHighlighter size="1em" />
+                    </button>
+                </li>
+            {/each}
+            {#each cell.flags as flag (flag)}
+                <li class="flag">
+                    <span class="look"><FlagSigns flags={[flag]} /></span>
+                    <span>{flagText(flag)}</span>
+                </li>
+            {/each}
+        </ul>
+
+        <blockquote class="tv-stripe" style:--stripe={cell.color}>
+            <RichText text={cell.text} />
+        </blockquote>
+        {#if from?.cell}
+            <p class="from">
+                <Loc cs="Odkazuje na údaj hry" en="Refers to the value of" />
+                <a href={gameHref(from.game.slug)}>{from.game.name}</a>:
+            </p>
+            <blockquote class="tv-stripe" style:--stripe={from.cell.color}>
+                <RichText text={from.cell.text} />
+            </blockquote>
+        {/if}
+        <p class="source">
+            <Loc
+                cs="Značky jsou zkratkou; platí text autora přehledu."
+                en="The marks are a shorthand; the text of the overview's author is what counts." />
+        </p>
+    {/if}
+</div>
+
+<style>
+    .highlight {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2em 0.6em;
+        margin: 0 0 0.6em;
+        font-size: 0.9em;
+    }
+
+    .highlight :global(.lucide-icon) {
+        margin: 0;
+    }
+
+    .highlight strong {
+        font-weight: 600;
+    }
+
+    /*
+     * The table scrolls within its own box, so that the names of the games and the properties
+     * stay in sight wherever one is in it.
+     */
+    .scroller {
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
+        overflow: auto;
+        border: 1px solid var(--color-secondary-transparent);
+        overscroll-behavior-x: contain;
+    }
+
+    .matrix {
+        --line: var(--color-secondary-transparent);
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.72em;
+    }
+
+    th,
+    td {
+        padding: 0.25em 0.35em;
+        border-bottom: 1px solid var(--line);
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+    }
+
+    thead th {
+        background: var(--color-bg);
+        vertical-align: bottom;
+    }
+
+    thead tr:last-child th,
+    thead th[rowspan] {
+        border-bottom: 2px solid var(--color-secondary);
+    }
+
+    .group {
+        padding: 0.4em 0.6em;
+        color: var(--color-text-muted);
+        font-size: 0.9em;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-align: left;
+    }
+
+    /* Where the properties of the game as played give way to the ones of its circuit */
+    .first {
+        border-left: 2px solid var(--color-secondary);
+    }
+
+    .property {
+        padding: 0.4em 0.1em;
+        font-weight: normal;
+    }
+
+    .property a {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4em;
+        text-decoration: none;
+    }
+
+    .property :global(.lucide-icon) {
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+
+    /* Read from the bottom up, like the spine of a book */
+    .vertical {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        line-height: 1.1;
+    }
+
+    .game {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        max-width: 15em;
+        padding: 0;
+        border-right: 1px solid var(--color-secondary);
+        background: var(--color-bg);
+        text-align: left;
+    }
+
+    thead .game {
+        z-index: 4;
+        padding: 0.3em 0.6em;
+    }
+
+    .name {
+        display: flex;
+        align-items: center;
+        gap: 0.35em;
+        padding: 0.3em 0.5em;
+        /* The colour of the game's kind in the spreadsheet, as in the lists of games */
+        border-left: 5px solid var(--stripe, transparent);
+        background: color-mix(in srgb, var(--stripe, transparent) 13%, transparent);
+    }
+
+    .version .name {
+        padding-left: 1.4em;
+    }
+
+    .name a {
+        overflow: hidden;
+        font-weight: 600;
+        text-overflow: ellipsis;
+    }
+
+    .kind {
+        display: inline-flex;
+        color: var(--color-text-muted);
+    }
+
+    .kind :global(.lucide-icon) {
+        margin: 0;
+    }
+
+    .meta {
+        color: var(--color-text-muted);
+        font-size: 0.9em;
+        text-align: left;
+    }
+
+    thead .meta {
+        color: inherit;
+    }
+
+    .family {
+        max-width: 9em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .versions th {
+        padding: 0.7em 0 0.25em;
+        border-bottom-style: dashed;
+        font-weight: 600;
+        text-align: left;
+    }
+
+    /* The heading of a game's versions stays in sight when the table is scrolled sideways */
+    .versions span {
+        position: sticky;
+        left: 0.6em;
+    }
+
+    /*
+     * The background of the value's cell in the spreadsheet: within a property, games which
+     * solve it alike share a colour.
+     */
+    .value {
+        padding: 0;
+        background: color-mix(in srgb, var(--stripe, transparent) 22%, transparent);
+    }
+
+    .value a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3em;
+        min-width: 1.9em;
+        min-height: 2.1em;
+        padding: 0.15em 0.25em;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .value a:hover,
+    .value a:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+
+    tbody tr:hover > .value,
+    tbody tr:hover > .meta {
+        background-image: linear-gradient(
+            color-mix(in srgb, var(--color-secondary) 16%, transparent) 0 100%
+        );
+    }
+
+    .dim > .value,
+    .dim > .meta,
+    .dim .name {
+        opacity: 0.22;
+    }
+
+    /* On a phone, the names of the games leave most of the screen to their values */
+    @media (max-width: 600px) {
+        .game {
+            max-width: 9.5em;
+        }
+
+        .kind {
+            display: none;
+        }
+    }
+
+    .details {
+        position: absolute;
+        inset: auto;
+        box-sizing: border-box;
+        width: min(28em, calc(100vw - 16px));
+        max-height: min(32em, calc(100vh - 16px));
+        margin: 0;
+        padding: 0.8em 1em;
+        overflow: auto;
+        border: 1px solid var(--color-secondary);
+        border-radius: 4px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+        font-size: 0.85em;
+    }
+
+    .details header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.8em;
+    }
+
+    .details p {
+        margin: 0;
+    }
+
+    .of {
+        color: var(--color-text-muted);
+    }
+
+    .close,
+    .pick {
+        display: inline-flex;
+        flex: none;
+        margin: 0;
+        padding: 0.2em;
+        border: 0;
+        border-radius: 3px;
+        background: none;
+        color: var(--color-text-muted);
+        font-size: 1em;
+        cursor: pointer;
+    }
+
+    .close {
+        margin: -0.2em -0.3em 0 0;
+    }
+
+    .close:hover,
+    .pick:hover {
+        color: var(--color-primary);
+    }
+
+    .pick.active {
+        background: var(--color-primary);
+        color: var(--color-primary-contrast);
+    }
+
+    .details :global(button .lucide-icon) {
+        margin: 0;
+    }
+
+    .game-name {
+        font-size: 1.15em;
+        font-weight: 600;
+    }
+
+    .marks {
+        display: grid;
+        gap: 0.3em;
+        margin: 0.7em 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .marks li {
+        display: grid;
+        grid-template-columns: 3.4em minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5em;
+    }
+
+    .look {
+        display: inline-flex;
+        justify-content: center;
+        font-size: 1.1em;
+    }
+
+    .flag {
+        color: var(--color-text-muted);
+    }
+
+    blockquote {
+        margin: 0.5em 0 0;
+        padding: 0.45em 0.7em;
+        font-style: normal;
+    }
+
+    .from {
+        margin-top: 0.7em !important;
+        color: var(--color-text-muted);
+        font-size: 0.9em;
+    }
+
+    .source {
+        margin-top: 0.8em !important;
+        color: var(--color-text-muted);
+        font-size: 0.85em;
+    }
+</style>

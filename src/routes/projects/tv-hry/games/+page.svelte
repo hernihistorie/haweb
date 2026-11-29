@@ -6,7 +6,8 @@
     import FamilyCard from "../FamilyCard.svelte";
     import GameTable from "../GameTable.svelte";
     import { SECTION_ICONS } from "../icons";
-    import { GAMES, SECTIONS, propertyHref } from "../paths";
+    import Arrow from "#lib/components/Arrow.svelte";
+    import { COMPARISON_PATH, GAMES, SECTIONS, propertyHref } from "../paths";
     import { projectTvGames } from "../project";
     import PropertyLabel from "../PropertyLabel.svelte";
     import TvGamesMenu from "../TvGamesMenu.svelte";
@@ -38,6 +39,13 @@
             <Loc
                 cs="Barevné pruhy u údajů značí podobná řešení: v rámci jedné vlastnosti mají stejnou barvu hry, které ji řeší podobně."
                 en="The coloured stripes next to the values mark similar solutions: within a property, games which solve it alike share a colour." />
+        </p>
+        <p>
+            <Arrow href={`${COMPARISON_PATH}/`}>
+                <Loc
+                    cs="Srovnání všech her v jedné tabulce"
+                    en="All games compared in a single table" />
+            </Arrow>
         </p>
     </div>
 

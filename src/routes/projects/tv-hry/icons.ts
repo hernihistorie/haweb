@@ -66,7 +66,7 @@ const netDeflection: CustomIcon = [
 ];
 
 /** A ball hitting a paddle */
-const collision: CustomIcon = [
+export const collision: CustomIcon = [
     ["path", { d: "M5 4v16" }],
     ["circle", { cx: "10.5", cy: "12", r: "3.5" }],
     ["path", { d: "m17 8 2-2" }],
@@ -83,7 +83,7 @@ const score: CustomIcon = [
 ];
 
 /** A digit of a seven-segment display */
-const sevenSegment: CustomIcon = [
+export const sevenSegment: CustomIcon = [
     ["path", { d: "M9 4h6" }],
     ["path", { d: "M9 12h6" }],
     ["path", { d: "M9 20h6" }],

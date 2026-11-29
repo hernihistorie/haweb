@@ -375,6 +375,13 @@ export function tvValues(games: TvRef[], properties: TvRef[] = tvProperties): Tv
     }));
 }
 
+/** The value a game has for a property, whether or not its cell is merged with others */
+export function tvValue(game: TvRef, property: TvRef): TvValue | null {
+    const row = rowsBySlug.get(property.slug);
+    const column = columnsBySlug.get(game.slug);
+    return (row && column && valueAt(row, column)?.value) ?? null;
+}
+
 /** The games before and after a game in the spreadsheet, which some of its values refer to */
 export function tvNeighbours(slug: string): { previous?: TvRef; next?: TvRef } {
     const index = tvGames.findIndex((game) => game.slug === slug);

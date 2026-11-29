@@ -76,6 +76,8 @@ An OpenDocument spreadsheet (`.ods`) kept in the repository can be imported with
 
 The games of the TV hry project (`/projects/tv-hry/games/`), with the pages of each game, game family and property, are made this way from the spreadsheet of the article _Televizní hry 100x jinak_, `src/data/articles/130-100x-jinak/src/srovnani-obvodu-tv-tenisy.ods`: `src/data/tv-hry/games.server.ts` turns its columns into games, its rows into properties and its "Rodina her" row into game families. To update the pages, replace the file. Games and properties are found by the row and column labels rather than by their position, and the build fails if those are missing or if two games end up with the same address.
 
+The comparison of all games at once (`/projects/tv-hry/comparison/`) abridges the values of the spreadsheet into marks: icons and abbreviations with a legend. `src/data/tv-hry/classify.ts` reads the wording of each property's values to tell which marks they get (the marks themselves are listed in `marks.ts`, their looks in `src/routes/projects/tv-hry/markLooks.ts`). A value worded in a way it doesn't know, as may come with a newer spreadsheet, is shown as "not classified yet" and listed in a warning when the site is built or the page is first opened in development, so that it can be given its marks in `classify.ts`.
+
 ## Contributing
 
 If you think you can improve our website, feel free to open an issue or discuss matters with us on the [RetroHerna + Herní archiv Discord server](https://discord.gg/9jajeqZ).

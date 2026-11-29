@@ -1,4 +1,5 @@
-import { tvGame, tvGames, tvNeighbours, tvValues } from "$src/data/tv-hry/games.server";
+import { tvGame, tvGames, tvNeighbours } from "$src/data/tv-hry/games.server";
+import { tvMarkedValues } from "$src/data/tv-hry/matrix.server";
 import { error } from "@sveltejs/kit";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -11,7 +12,7 @@ export const load: PageServerLoad = ({ params }) => {
     }
     return {
         game,
-        rows: tvValues([game]),
+        rows: tvMarkedValues([game]),
         // The other versions of the game, which share its heading in the spreadsheet
         versions: tvGames
             .filter((other) => game.group && other.group?.name === game.group.name)
