@@ -77,10 +77,10 @@
 
     /*
      * The table is wider than the page's column, so on a wide screen it takes the room beside
-     * it, centred like the rest of the page.
+     * it, centred like the rest of the page. On a narrower one, it scrolls sideways.
      */
     .table {
-        --width: min(100vw - 48px, 1960px);
+        --width: calc(100vw - 48px);
         width: max(100%, var(--width));
         margin-left: min(0px, (100% - var(--width)) / 2);
     }

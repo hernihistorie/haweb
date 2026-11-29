@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The comparison abridges the values of the spreadsheet of the article "Televizní hry 100x
 // jinak" into marks (see src/data/tv-hry/classify.ts), so these go by what's written in it.
@@ -34,6 +34,60 @@ test("the comparison has a row for each game and a column for each property", as
 
     // The versions of a game are listed under their common heading
     await expect(page.locator("tr.versions").first()).toHaveText("TV Football & other games");
+});
+
+/** How far something is from the top of the window, and from its left */
+const place = (locator: Locator) =>
+    locator.evaluate((element) => {
+        const { top, left } = element.getBoundingClientRect();
+        return { top: Math.round(top), left: Math.round(left) };
+    });
+
+test("with a mouse, the table is shown whole and the page scrolls along it", async ({ page }) => {
+    await openHydrated(page);
+    const frame = page.locator(".frame");
+    expect(await frame.evaluate((frame) => frame.scrollHeight - frame.clientHeight)).toBe(0);
+    expect(await frame.evaluate((frame) => frame.scrollWidth - frame.clientWidth)).toBe(0);
+
+    // The heading and the names of the games stay in sight, down the page and sideways
+    const heading = page.locator("table.matrix thead");
+    const last = page.locator("table.matrix tbody tr").last();
+    expect((await place(heading)).top).toBeGreaterThan(100);
+    await expect(last).not.toBeInViewport();
+    await last.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(600, 0));
+    expect(await page.evaluate(() => window.scrollX)).toBeGreaterThanOrEqual(600);
+    await expect.poll(() => place(heading)).toMatchObject({ top: 0 });
+    await expect.poll(() => place(last.locator("th.game"))).toMatchObject({ left: 0 });
+    await expect(last).toBeInViewport();
+    await expect(heading.getByRole("link", { name: "Zvuk" })).toBeInViewport();
+
+    // The heading leaves with the table
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(heading).not.toBeInViewport();
+});
+
+test.describe("on a touch screen", () => {
+    test.use({ viewport: { width: 412, height: 840 }, hasTouch: true, isMobile: true });
+
+    test("the table scrolls within its own box", async ({ page }) => {
+        await openHydrated(page);
+        // The page is no wider than the screen, which it would otherwise be shrunk to fit
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+        ).toBe(0);
+        const frame = page.locator(".frame");
+        expect(await frame.evaluate((frame) => frame.clientHeight)).toBeLessThan(840);
+
+        await frame.scrollIntoViewIfNeeded();
+        await frame.evaluate((frame) => frame.scrollTo(600, 1500));
+        const box = await place(frame);
+        const heading = page.locator("table.matrix thead");
+        const game = page.locator("table.matrix tbody th.game").last();
+        // Within the border of the box
+        await expect.poll(() => place(heading)).toMatchObject({ top: box.top + 1 });
+        await expect.poll(() => place(game)).toMatchObject({ left: box.left + 1 });
+    });
 });
 
 test("every value of the spreadsheet is abridged into marks", async ({ page }) => {

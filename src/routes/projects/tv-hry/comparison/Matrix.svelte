@@ -38,7 +38,8 @@
     /** The columns before the properties: the game, its country, year and family */
     const LEADING = 4;
 
-    let scroller: HTMLDivElement | undefined = $state();
+    let frame: HTMLDivElement | undefined = $state();
+    let heading: HTMLTableSectionElement | undefined = $state();
     let popover: HTMLDivElement | undefined = $state();
     let selected: { row: number; column: number } | null = $state(null);
     let position = $state({ top: 0, left: 0 });
@@ -106,16 +107,21 @@
         position = { top: top + window.scrollY, left: left + window.scrollX };
     }
 
-    /** Keeps the details by their value as the table scrolls, until the value is out of sight */
+    /**
+     * Keeps the details by their value as the table scrolls, until the value is out of sight:
+     * off the window or the table's box, or under the heading or the names of the games.
+     */
     function follow() {
-        if (!isOpen() || !anchor || !scroller) return;
+        if (!isOpen() || !anchor || !frame || !heading) return;
         const cell = anchor.getBoundingClientRect();
-        const box = scroller.getBoundingClientRect();
+        const box = frame.getBoundingClientRect();
+        const top = heading.getBoundingClientRect().bottom;
+        const left = heading.rows[0].cells[0].getBoundingClientRect().right;
         const inSight =
-            cell.bottom > box.top &&
-            cell.top < box.bottom &&
-            cell.right > box.left &&
-            cell.left < box.right;
+            cell.bottom > top &&
+            cell.top < Math.min(box.bottom, window.innerHeight) &&
+            cell.right > left &&
+            cell.left < Math.min(box.right, document.documentElement.clientWidth);
         if (inSight) place();
         else hide();
     }
@@ -144,7 +150,7 @@
     }
 </script>
 
-<svelte:window onresize={follow} />
+<svelte:window onscroll={follow} onresize={follow} />
 
 {#if highlight}
     <HighlightStatus
@@ -155,9 +161,9 @@
         onclear={() => (highlight = null)} />
 {/if}
 
-<div class="scroller" bind:this={scroller} onscroll={follow}>
+<div class="frame" bind:this={frame} onscroll={follow}>
     <table class="matrix">
-        <thead>
+        <thead bind:this={heading}>
             <tr>
                 <th class="game" rowspan="2" scope="col"><Loc cs="Hra" en="Game" /></th>
                 <th class="meta" rowspan="2" scope="col"><Loc cs="Země" en="Country" /></th>
@@ -314,15 +320,35 @@
 
 <style>
     /*
-     * The table scrolls within its own box, so that the names of the games and the properties
-     * stay in sight wherever one is in it.
+     * Where there's no mouse, the table scrolls within its own box, so that the names of the
+     * games and the properties stay in sight wherever one is in it.
      */
-    .scroller {
+    .frame {
         max-height: calc(100vh - 110px);
         max-height: calc(100dvh - 110px);
         overflow: auto;
         border: 1px solid var(--color-secondary-transparent);
         overscroll-behavior-x: contain;
+    }
+
+    /*
+     * With a mouse, the table is shown whole and it's the page which scrolls along it: down,
+     * and on a screen narrower than the table also sideways. The heading and the names of the
+     * games then stick to the window, which they wouldn't in a box that scrolls. A phone lets
+     * such a page be moved about without what sticks to the window following, hence the box.
+     */
+    @media (hover: hover) and (pointer: fine) {
+        .frame {
+            width: max-content;
+            max-height: none;
+            margin: 0 auto;
+            overflow: visible;
+        }
+
+        /* The website hides what's wider than the window, which here is most of the table */
+        :global(body:has(table.matrix)) {
+            overflow-x: visible;
+        }
     }
 
     .matrix {
