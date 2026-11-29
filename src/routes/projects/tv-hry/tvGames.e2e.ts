@@ -90,6 +90,34 @@ test("the properties are listed by their category, as in the comparison", async 
     await expect(page.locator("#legend .group").nth(2).locator("h5")).toHaveCount(7);
 });
 
+test("a game without a ball leaves out what's only about games with one", async ({ page }) => {
+    const properties = page.locator("table.tv-table").last().locator("tbody tr:not(.category) th");
+
+    // "není – jiný princip hry"
+    await page.goto("/projects/tv-hry/games/tv-tag/");
+    await expect(properties).toHaveCount(25);
+    await expect(properties.filter({ hasText: "Ovládání" })).toHaveCount(1);
+    await expect(properties.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
+    await expect(properties.filter({ hasText: "Volba rychlosti" })).toHaveCount(0);
+    // A game of the family keeps what it does have: "Přepínačem 3 stupně rychlosti"
+    await page.goto("/projects/tv-hry/games/m-a-ovechkin-skachki-dostihy/");
+    await expect(properties.filter({ hasText: "Volba rychlosti" })).toHaveCount(1);
+    await expect(properties.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
+
+    // The family has a property as long as one of its games has something to say about it
+    await page.goto("/projects/tv-hry/families/bez-mice/");
+    await expect(properties).toHaveCount(28);
+    await expect(properties.filter({ hasText: "Volba rychlosti" })).toHaveCount(1);
+    await expect(properties.filter({ hasText: "Odraz od pálky" })).toHaveCount(0);
+    await expect(properties.filter({ hasText: "Změna směru na síti" })).toHaveCount(0);
+
+    // The other games list all properties, also the ones which they have nothing for
+    await page.goto("/projects/tv-hry/games/magnavox-odyssey/");
+    await expect(properties).toHaveCount(32);
+    await page.goto("/projects/tv-hry/families/osciloskop/");
+    await expect(properties).toHaveCount(32);
+});
+
 test("every property has an icon of its own", async ({ page }) => {
     await page.goto("/projects/tv-hry/games/");
     const properties = page.locator("#properties li");

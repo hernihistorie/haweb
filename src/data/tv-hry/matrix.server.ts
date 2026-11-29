@@ -5,17 +5,19 @@
 import { classify, COLUMNS, type TvColumnDef, type TvReference } from "./classify";
 import {
     summarizeProperty,
+    tvFamilies,
     tvGames,
     tvProperties,
     tvProperty,
     tvValue,
     tvValues,
     type TvGameSummary,
+    type TvProperty,
     type TvPropertySummary,
     type TvRef,
     type TvValueRow,
 } from "./games.server";
-import type { TvFlag, TvMark } from "./marks";
+import type { MarkId, TvFlag, TvMark } from "./marks";
 import { plainText, type RichText } from "./richText";
 
 export type TvMatrixColumn = {
@@ -178,6 +180,38 @@ export function tvMarkedValues(
         ...row,
         marks: games.map((game) => tvAbridged(game, row.property)),
     }));
+}
+
+/** The family of the games which aren't played with a ball, as the spreadsheet names it */
+const BALLLESS_FAMILY = "bez-mice";
+if (!tvFamilies.some(({ slug }) => slug === BALLLESS_FAMILY)) {
+    // Renamed in the spreadsheet, so its games list all properties until it's renamed here too
+    console.warn(`TV games: there's no family "${BALLLESS_FAMILY}" to leave properties out of`);
+}
+
+const onlyMark = (abridged: TvAbridged | null, id: MarkId): boolean =>
+    !!abridged?.marks.length && abridged.marks.every((mark) => mark[0] === id);
+
+/**
+ * The properties to list for the given games. Most properties are about a game of bat and
+ * ball, so for a game without a ball, the ones the author says aren't about such a game are
+ * left out: "není – jiný princip hry". Where several games are listed, a property is left out
+ * only if none of them has anything else to say about it.
+ */
+export function tvListedProperties(games: TvGameSummary[]): TvProperty[] {
+    const ballless = (game: TvGameSummary) =>
+        game.families.some(({ slug }) => slug === BALLLESS_FAMILY);
+    return tvProperties.filter((property) => {
+        const values = games.map((game) => ({
+            abridged: tvAbridged(game, property),
+            ballless: ballless(game),
+        }));
+        const beside = values.filter(
+            ({ abridged, ballless }) => ballless && onlyMark(abridged, "na"),
+        );
+        const silent = values.filter(({ abridged }) => !abridged || onlyMark(abridged, "none"));
+        return !beside.length || beside.length + silent.length < games.length;
+    });
 }
 
 /** How many values the comparison couldn't abridge, which a build should have none of */
