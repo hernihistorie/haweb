@@ -176,7 +176,7 @@ test("the legend counts the games of each mark and highlights them in the table"
     page,
 }) => {
     await openHydrated(page);
-    const sound = page.locator("#legend section", {
+    const sound = page.locator("#properties section", {
         has: page.getByRole("heading", { name: "Zvuk" }),
     });
     const clicks = sound.getByRole("button", { name: /cvakání/ });

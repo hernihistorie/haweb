@@ -51,14 +51,32 @@ test("the properties are listed by their category, as in the comparison", async 
     ];
 
     await page.goto("/projects/tv-hry/games/");
+    // The list of the properties is also the legend of the table above it
     const list = page.locator("#properties");
+    await expect(list.getByRole("heading", { level: 3 })).toHaveText(/Vlastnosti\s*32/);
     await expect(list.getByRole("heading", { level: 4 })).toHaveText(categories);
-    await expect(list.locator("ul").nth(1).locator("li")).toHaveCount(19);
-    await expect(list.locator("ul").last().locator("li")).toHaveText([
+    await expect(page.locator("table.matrix thead th.group")).toHaveText(categories.slice(0, 4));
+    const listed = list.locator(".group").nth(1).getByRole("heading", { level: 5 });
+    await expect(listed).toHaveCount(19);
+    // By the name of its column, with the name in full on its page
+    await expect(listed.getByRole("link", { name: "Podání míče" })).toHaveAttribute(
+        "title",
+        "Podání míče (nebo jiná startovací akce)",
+    );
+    await expect(list.locator(".group").nth(1).getByRole("button").first()).toContainText("×");
+    // What the table has no columns for has no marks to explain
+    const notes = list.locator(".group").last();
+    await expect(notes.getByRole("heading", { level: 5 })).toHaveText([
         "Inspirace odkud",
         "Poznámka, další vlastnosti hry",
         "Zdroj",
     ]);
+    await expect(notes.getByRole("button")).toHaveCount(0);
+    await expect(notes.getByRole("link", { name: "Zdroj" })).toHaveAttribute(
+        "href",
+        "/projects/tv-hry/properties/zdroj/",
+    );
+    await expect(page.getByRole("heading", { name: "Legenda" })).toHaveCount(0);
 
     // A game's page, where a category is a part of the table
     await page.goto("/projects/tv-hry/games/atari-pong/");
@@ -81,14 +99,6 @@ test("the properties are listed by their category, as in the comparison", async 
         /Generátor středové sítě/,
         "Mantinely",
     ]);
-
-    // The comparison of all games: the headings of its columns, and of its legend
-    await page.goto("/projects/tv-hry/games/");
-    await expect(page.locator("table.matrix thead th.group")).toHaveText(categories.slice(0, 4));
-    await expect(page.locator("#legend").getByRole("heading", { level: 4 })).toHaveText(
-        categories.slice(0, 4),
-    );
-    await expect(page.locator("#legend .group").nth(2).locator("h5")).toHaveCount(7);
 });
 
 test("a game without a ball leaves out what's only about games with one", async ({ page }) => {
@@ -122,8 +132,9 @@ test("a game without a ball leaves out what's only about games with one", async 
 
 test("every property has an icon of its own", async ({ page }) => {
     await page.goto("/projects/tv-hry/games/");
-    const properties = page.locator("#properties li");
-    await expect(properties.locator("svg")).toHaveCount(await properties.count());
+    const properties = page.locator("#properties h5");
+    await expect(properties).toHaveCount(32);
+    await expect(properties.locator("svg")).toHaveCount(32);
     // The icon a property gets until it's given one in icons.ts, e.g. after it's renamed
     await expect(properties.locator(".lucide-tag")).toHaveCount(0);
 });

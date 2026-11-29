@@ -1,12 +1,13 @@
 <script lang="ts">
     import "./table.css";
     import Loc from "#lib/components/Loc.svelte";
+    import type { TvPropertySummary } from "$src/data/tv-hry/games.server";
     import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { TvMatrixColumn, TvMatrixRow } from "$src/data/tv-hry/matrix.server";
     import type { MarkId } from "$src/data/tv-hry/marks";
     import FlagLegend from "./FlagLegend.svelte";
     import { propertyIcon } from "./icons";
-    import { legendMarks } from "./legend";
+    import { legendMarks, type LegendMark } from "./legend";
     import MarkLegend from "./MarkLegend.svelte";
     import type { Highlight } from "./Matrix.svelte";
     import { propertyHref } from "./paths";
@@ -15,27 +16,45 @@
     interface Props {
         columns: TvMatrixColumn[];
         rows: TvMatrixRow[];
+        /** The properties which the table has no columns for, so they have no marks either */
+        others?: TvPropertySummary[];
         highlight?: Highlight | null;
         /** Called when a mark is picked to highlight its games */
         onpick?: () => void;
     }
 
     /**
-     * What the marks of the comparison mean, by the property they're used for, with the number
-     * of games which have them. Picking one highlights those games in the table.
+     * The properties of the games, and what the marks of the comparison mean for each of them,
+     * with the number of games which have them. Picking a mark highlights those games in the
+     * table.
      */
-    let { columns, rows, highlight = $bindable(null), onpick }: Props = $props();
+    let { columns, rows, others = [], highlight = $bindable(null), onpick }: Props = $props();
 
-    /** The marks of each column, the most common first */
-    let legend = $derived(
-        columns.map((column, c) => ({
+    /** A property, by the name it has in the table, with its marks: the most common first */
+    type Entry = {
+        property: TvPropertySummary;
+        name: { cs: string; en: string };
+        marks: LegendMark[];
+        /** Where the property is among the columns of the table, if it's there */
+        column?: number;
+    };
+
+    let entries = $derived<Entry[]>([
+        ...columns.map(({ property, short }, column) => ({
+            property,
+            name: short,
+            marks: legendMarks(rows.map(({ cells }) => cells[column])),
             column,
-            marks: legendMarks(rows.map(({ cells }) => cells[c])),
         })),
-    );
+        ...others.map((property) => ({
+            property,
+            name: { cs: property.name, en: property.name },
+            marks: [],
+        })),
+    ]);
 
     /** As in the table: the properties under the heading of their category */
-    let groups = $derived(byGroup(legend, ({ column }) => column.property.group));
+    let groups = $derived(byGroup(entries, ({ property }) => property.group));
 
     function pick(column: number, id: MarkId) {
         const same = highlight?.column === column && highlight.id === id;
@@ -47,24 +66,25 @@
 <!-- The signs beside the marks -->
 <FlagLegend />
 
-{#each groups as { group, items, start } (group)}
+{#each groups as { group, items } (group)}
     <section class="group">
         <h4 class="tv-category"><Loc text={PROPERTY_GROUPS[group]} /></h4>
         <div class="legend">
-            {#each items as { column, marks }, i (column.property.slug)}
-                <!-- The place among all columns, which the highlighted one goes by -->
-                {@const c = start + i}
+            {#each items as { property, name, marks, column } (property.slug)}
                 <section>
                     <h5>
-                        <TvIcon icon={propertyIcon(column.property.slug)} />
-                        <a class="plain" href={propertyHref(column.property.slug)}>
-                            <Loc text={column.short} />
+                        <TvIcon icon={propertyIcon(property.slug)} />
+                        <!-- The name in full, as written in the spreadsheet, is on its page -->
+                        <a class="plain" href={propertyHref(property.slug)} title={property.name}>
+                            <Loc text={name} />
                         </a>
                     </h5>
-                    <MarkLegend
-                        {marks}
-                        active={highlight?.column === c ? highlight.id : null}
-                        onpick={(id) => pick(c, id)} />
+                    {#if column !== undefined}
+                        <MarkLegend
+                            {marks}
+                            active={highlight?.column === column ? highlight.id : null}
+                            onpick={(id) => pick(column, id)} />
+                    {/if}
                 </section>
             {/each}
         </div>

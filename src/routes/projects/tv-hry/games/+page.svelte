@@ -2,16 +2,13 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
-    import "../table.css";
-    import { byGroup, PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import { loc } from "$src/lib/loc";
     import FamilyCard from "../FamilyCard.svelte";
     import { SECTION_ICONS } from "../icons";
     import Legend from "../Legend.svelte";
     import Matrix, { type Highlight } from "../Matrix.svelte";
-    import { GAMES, SECTIONS, propertyHref } from "../paths";
+    import { GAMES, SECTIONS } from "../paths";
     import { projectTvGames } from "../project";
-    import PropertyLabel from "../PropertyLabel.svelte";
     import TvGamesMenu from "../TvGamesMenu.svelte";
     import TvIcon from "../TvIcon.svelte";
 
@@ -19,6 +16,13 @@
 
     const games = $derived(data.matrix.rows);
     const withoutFamily = $derived(games.filter(({ game }) => !game.families.length).length);
+
+    /** The properties told in whole sentences, which the table has no columns for */
+    const others = $derived(
+        data.properties.filter(
+            ({ slug }) => !data.matrix.columns.some(({ property }) => property.slug === slug),
+        ),
+    );
 
     /** The games with a mark, picked in the legend or in the table, which stand out in it */
     let highlight: Highlight | null = $state(null);
@@ -75,10 +79,11 @@
         <Matrix columns={data.matrix.columns} rows={games} bind:highlight />
     </section>
 
-    <section id="legend">
+    <!-- The properties, with what the marks of each of them mean in the table -->
+    <section id="properties">
         <h3>
-            <TvIcon icon={SECTION_ICONS.legend} size="0.9em" />
-            <Loc cs="Legenda" en="Legend" />
+            <TvIcon icon={SECTION_ICONS.properties} size="0.9em" />
+            <Loc text={SECTIONS.properties} /> <span class="count">{data.properties.length}</span>
         </h3>
         <p class="aside legend-note">
             <Loc
@@ -88,25 +93,9 @@
         <Legend
             columns={data.matrix.columns}
             rows={games}
+            {others}
             bind:highlight
             onpick={() => table?.scrollIntoView({ behavior: "smooth", block: "start" })} />
-    </section>
-
-    <section id="properties">
-        <h3>
-            <TvIcon icon={SECTION_ICONS.properties} size="0.9em" />
-            <Loc text={SECTIONS.properties} /> <span class="count">{data.properties.length}</span>
-        </h3>
-        {#each byGroup(data.properties, ({ group }) => group) as { group, items } (group)}
-            <h4 class="tv-category"><Loc text={PROPERTY_GROUPS[group]} /></h4>
-            <ul class="properties">
-                {#each items as property (property.slug)}
-                    <li>
-                        <a href={propertyHref(property.slug)}><PropertyLabel {property} /></a>
-                    </li>
-                {/each}
-            </ul>
-        {/each}
     </section>
 </article>
 
@@ -163,33 +152,5 @@
 
     .legend-note {
         max-width: 800px;
-    }
-
-    h4 {
-        margin: 1.6em 0 0.7em;
-        padding-bottom: 0.3em;
-        border-bottom: 2px solid var(--color-secondary);
-    }
-
-    h3 + h4 {
-        margin-top: 0;
-    }
-
-    .properties {
-        columns: 22em;
-        column-gap: 2.5em;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .properties li {
-        break-inside: avoid;
-        margin-bottom: 0.35em;
-    }
-
-    /* The icons of the list take the colour of its links */
-    .properties :global(.lucide-icon) {
-        color: inherit;
     }
 </style>
