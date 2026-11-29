@@ -13,7 +13,9 @@ ssh -t hhbox.hernihistorie.cz "
         git reset --hard origin/$DEPLOY_BRANCH &&
         ./update_submodules.sh &&
         docker image prune -f --filter label=project=haweb &&
-        docker build --label project=haweb -t haweb .
+        docker build --label project=haweb -t haweb . &&
+        (docker builder prune -f --filter type=regular --filter until=1h ||
+            echo Could not prune the build cache, deploying anyway)
     ' &&
     sudo systemctl restart haweb.service
     echo Done!
