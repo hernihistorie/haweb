@@ -6,6 +6,7 @@
     import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
     import IconHighlighter from "@lucide/svelte/icons/highlighter";
+    import IconTable2 from "@lucide/svelte/icons/table-2";
     import IconX from "@lucide/svelte/icons/x";
     import { tick } from "svelte";
     import FlagSigns from "./FlagSigns.svelte";
@@ -51,6 +52,18 @@
     let groups = $derived(byGroup(columns, ({ property }) => property.group));
     const startsGroup = (column: number): boolean =>
         columns[column].property.group !== columns[column - 1]?.property.group;
+
+    /**
+     * A narrow screen has no room to compare the games on, so there the table is but the list
+     * of them until their properties are asked for. Each game and property has a page of its
+     * own, which a narrow screen is enough for.
+     */
+    let withProperties = $state(false);
+
+    function toggleProperties() {
+        withProperties = !withProperties;
+        frame?.scrollTo({ top: 0, left: 0 });
+    }
 
     let details = $derived.by(() => {
         if (!selected) return null;
@@ -140,7 +153,24 @@
 
 <svelte:window onscroll={follow} onresize={follow} />
 
-<div class="breakout">
+<div class="breakout" class:list={!withProperties}>
+    <!-- Shown on a narrow screen only -->
+    <button
+        type="button"
+        class="switch"
+        class:active={withProperties}
+        aria-pressed={withProperties}
+        onclick={toggleProperties}>
+        <IconTable2 size="1em" />
+        <span>
+            {#if withProperties}
+                <Loc cs="Skrýt vlastnosti" en="Hide the properties" />
+            {:else}
+                <Loc cs="Zobrazit vlastnosti" en="Show the properties" />
+            {/if}
+        </span>
+    </button>
+
     {#if highlight}
         <HighlightStatus
             mark={highlight.id}
@@ -189,8 +219,8 @@
                         </tr>
                     {/if}
                     <tr class:dim={!isHighlighted(row)}>
-                        <th class="game" scope="row">
-                            <span class="name" style:--stripe={game.color}>
+                        <th class="game" scope="row" style:--stripe={game.color}>
+                            <span class="name">
                                 {#if kindIcon(game.kind)}
                                     <span class="kind" title={game.kind} data-tip>
                                         <TvIcon icon={kindIcon(game.kind)!} />
@@ -206,8 +236,9 @@
                                 </a>
                             </span>
                         </th>
-                        <td class="meta">{game.country}</td>
-                        <td class="meta">{game.year}</td>
+                        <!-- What may be broken where there's no room for it: "NL/DE/GB", "1975-1976?" -->
+                        <td class="meta">{game.country?.replaceAll("/", "/\u200b")}</td>
+                        <td class="meta">{game.year?.replace("-", "-\u200b")}</td>
                         <td class="meta family">
                             {#if game.families.length === 1 && game.familyNote}
                                 <!-- A loose membership stays worded as in the spreadsheet -->
@@ -372,6 +403,10 @@
         :global(body:has(table.matrix)) {
             overflow-x: visible;
         }
+    }
+
+    .switch {
+        display: none;
     }
 
     .matrix {
@@ -562,7 +597,90 @@
         opacity: 0.22;
     }
 
-    /* On a phone, the names of the games leave most of the screen to their values */
+    /*
+     * On a narrow screen, the table is the list of the games unless their properties are asked
+     * for: the names in full, with the columns which say what kind of a game each of them is.
+     * It's as long as the games and as wide as the page, so there's no box for it to scroll in.
+     */
+    @media (max-width: 700px) {
+        .switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4em;
+            margin: 0 0 0.6em;
+            font-size: 1rem;
+        }
+
+        .switch :global(.lucide-icon) {
+            margin: 0;
+        }
+
+        .list .frame {
+            width: auto;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .list .matrix {
+            width: 100%;
+            font-size: 0.8em;
+        }
+
+        .list :is(.group, .property, .value) {
+            display: none;
+        }
+
+        .list :is(th, td) {
+            padding: 0.35em 0.3em;
+            vertical-align: top;
+        }
+
+        .list .game {
+            position: static;
+            max-width: none;
+            padding: 0;
+            border-right: 0;
+        }
+
+        .list thead .game {
+            padding: 0.35em 0.6em;
+        }
+
+        .list tbody :is(th, td, .name) {
+            white-space: normal;
+        }
+
+        /* The colour of the game is of the whole height of its row, whatever takes the most lines */
+        .list tbody .game {
+            border-left: 5px solid var(--stripe, transparent);
+            background: color-mix(in srgb, var(--stripe, transparent) 13%, transparent);
+        }
+
+        .list .name {
+            border-left: 0;
+            background: none;
+        }
+
+        .list .name {
+            align-items: baseline;
+            height: 100%;
+        }
+
+        .list .name a {
+            overflow: visible;
+        }
+
+        .list .kind {
+            display: inline-flex;
+        }
+
+        .list .family {
+            max-width: none;
+            overflow: visible;
+        }
+    }
+
+    /* With the properties, the names of the games leave most of the screen to their values */
     @media (max-width: 600px) {
         .game {
             max-width: 9.5em;

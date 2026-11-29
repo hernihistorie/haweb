@@ -74,26 +74,83 @@ test("with a mouse, the table is shown whole and the page scrolls along it", asy
     await expect(heading).not.toBeInViewport();
 });
 
-test.describe("on a touch screen", () => {
-    test.use({ viewport: { width: 412, height: 840 }, hasTouch: true, isMobile: true });
+/** The table in a box of its own, where the heading and the names of the games stay in sight */
+async function expectBox(page: Page, height: number) {
+    const frame = page.locator(".frame");
+    expect(await frame.evaluate((frame) => frame.clientHeight)).toBeLessThan(height);
+    await frame.scrollIntoViewIfNeeded();
+    await frame.evaluate((frame) => frame.scrollTo(600, 1500));
+    const box = await place(frame);
+    const heading = page.locator("table.matrix thead");
+    const game = page.locator("table.matrix tbody th.game").last();
+    // Within the border of the box
+    await expect.poll(() => place(heading)).toMatchObject({ top: box.top + 1 });
+    await expect.poll(() => place(game)).toMatchObject({ left: box.left + 1 });
+}
+
+/** The page is no wider than the screen, which it would otherwise be shrunk to fit */
+const expectFit = async (page: Page) =>
+    expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBe(0);
+
+test.describe("on a tablet", () => {
+    test.use({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
 
     test("the table scrolls within its own box", async ({ page }) => {
         await openHydrated(page);
-        // The page is no wider than the screen, which it would otherwise be shrunk to fit
-        expect(
-            await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-        ).toBe(0);
-        const frame = page.locator(".frame");
-        expect(await frame.evaluate((frame) => frame.clientHeight)).toBeLessThan(840);
+        await expectFit(page);
+        await expect(page.getByRole("button", { name: "Zobrazit vlastnosti" })).toBeHidden();
+        await expect(page.locator("table.matrix thead th.property:visible")).toHaveCount(29);
+        await expectBox(page, 768);
+    });
+});
 
-        await frame.scrollIntoViewIfNeeded();
-        await frame.evaluate((frame) => frame.scrollTo(600, 1500));
-        const box = await place(frame);
-        const heading = page.locator("table.matrix thead");
-        const game = page.locator("table.matrix tbody th.game").last();
-        // Within the border of the box
-        await expect.poll(() => place(heading)).toMatchObject({ top: box.top + 1 });
-        await expect.poll(() => place(game)).toMatchObject({ left: box.left + 1 });
+test.describe("on a phone", () => {
+    test.use({ viewport: { width: 412, height: 840 }, hasTouch: true, isMobile: true });
+
+    test("the table is the list of the games until their properties are asked for", async ({
+        page,
+    }) => {
+        await openHydrated(page);
+        await expectFit(page);
+
+        // As long as the games and as wide as the page, with the names in full
+        const frame = page.locator(".frame");
+        expect(await frame.evaluate((frame) => frame.scrollWidth - frame.clientWidth)).toBe(0);
+        expect(await frame.evaluate((frame) => frame.clientHeight)).toBeGreaterThan(840);
+        await expect(page.locator("table.matrix thead th:visible")).toHaveText([
+            "Hra",
+            "Země",
+            "Rok",
+            "Rodina",
+        ]);
+        await expect(page.locator("table.matrix td.value:visible")).toHaveCount(0);
+        const name = gameRow(page, "Brown Box (prototyp #7, Sanders Associates) +předchůdci");
+        await expect(name.locator("td.meta")).toHaveText(["USA", "1968", "Odyssey"]);
+        expect(
+            await name.locator("th.game a").evaluate((a) => a.scrollWidth - a.clientWidth),
+        ).toBeLessThanOrEqual(0);
+
+        // A mark picked in the legend has its games stand out in the list too
+        await page
+            .locator("#properties")
+            .getByRole("button", { name: /cvakání/ })
+            .tap();
+        await expect(page.getByRole("status")).toContainText("zvýrazněno 8 z 59 her");
+        await expect(gameRow(page, "Atari Pong")).toHaveClass(/dim/);
+        await page.getByRole("button", { name: "Zrušit zvýraznění" }).tap();
+
+        // The properties, as on a tablet
+        await page.getByRole("button", { name: "Zobrazit vlastnosti" }).tap();
+        await expect(page.locator("table.matrix thead th.property:visible")).toHaveCount(29);
+        await expect(value(page, "Atari Pong", "Zvuk")).toBeVisible();
+        await expectFit(page);
+        await expectBox(page, 840);
+
+        await page.getByRole("button", { name: "Skrýt vlastnosti" }).tap();
+        await expect(page.locator("table.matrix td.value:visible")).toHaveCount(0);
+        await expectFit(page);
     });
 });
 
