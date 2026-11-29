@@ -24,7 +24,7 @@ test("the comparison has a row for each game and a column for each property", as
     // The only table of the games is the one which compares them
     await expect(page.locator("table")).toHaveCount(1);
 
-    await expect(page.locator("table.matrix tbody tr:not(.versions)")).toHaveCount(59);
+    await expect(page.locator("table.matrix tbody tr:not(.versions, .gap)")).toHaveCount(59);
     const properties = page.locator("table.matrix thead th.property");
     await expect(properties).toHaveCount(29);
     await expect(properties.first()).toHaveText("Technologie");
@@ -34,8 +34,13 @@ test("the comparison has a row for each game and a column for each property", as
         "/projects/tv-hry/properties/zvuk/",
     );
 
-    // The versions of a game are listed under their common heading
+    // The versions of a game are listed under their common heading, and set apart from the
+    // games after them
     await expect(page.locator("tr.versions").first()).toHaveText("TV Football & other games");
+    const after = (game: string) => gameRow(page, game).locator("xpath=following-sibling::tr[1]");
+    await expect(after("simple game (Tennis)")).not.toHaveClass(/gap/);
+    await expect(after("Football")).toHaveClass(/gap/);
+    await expect(after("Electronic Hockey")).not.toHaveClass(/gap/);
 });
 
 /** How far something is from the top of the window, and from its left */

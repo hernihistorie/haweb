@@ -189,7 +189,7 @@
                         </tr>
                     {/if}
                     <tr class:dim={!isHighlighted(row)}>
-                        <th class="game" class:version={game.group} scope="row">
+                        <th class="game" scope="row">
                             <span class="name" style:--stripe={game.color}>
                                 {#if kindIcon(game.kind)}
                                     <span class="kind" title={game.kind}>
@@ -241,6 +241,12 @@
                             </td>
                         {/each}
                     </tr>
+                    {#if game.group && rows[r + 1] && !rows[r + 1].game.group}
+                        <!-- Where the versions of a game end, as their heading says where they start -->
+                        <tr class="gap" aria-hidden="true">
+                            <td colspan={LEADING + columns.length}></td>
+                        </tr>
+                    {/if}
                 {/each}
             </tbody>
         </table>
@@ -465,10 +471,6 @@
         background: color-mix(in srgb, var(--stripe, transparent) 13%, transparent);
     }
 
-    .version .name {
-        padding-left: 1.4em;
-    }
-
     .name a {
         overflow: hidden;
         font-weight: 600;
@@ -505,6 +507,12 @@
         border-bottom-style: dashed;
         font-weight: 600;
         text-align: left;
+    }
+
+    /* The games after the versions of a game are set apart from them, being no part of them */
+    .gap td {
+        height: 0.7em;
+        padding: 0;
     }
 
     /* The heading of a game's versions stays in sight when the table is scrolled sideways */

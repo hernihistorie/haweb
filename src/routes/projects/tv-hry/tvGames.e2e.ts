@@ -198,7 +198,7 @@ test("a family's page compares its games as the comparison of all games does", a
 
     // The one table of the page: a row for each game of the family, a column for each property
     await expect(page.locator("table")).toHaveCount(1);
-    const games = page.locator("table.matrix tbody tr:not(.versions)");
+    const games = page.locator("table.matrix tbody tr:not(.versions, .gap)");
     await expect(games.locator("th.game")).toHaveText([
         "Videomaster MK III.",
         "Video Ball",
