@@ -76,6 +76,8 @@
         return { scale, width: viewportWidth / scale, height: viewportHeight / scale };
     });
 
+    const id = $props.id();
+
     const frameSrc = $derived(waybackFrameUrl(url, timestamp));
     /** The usual snapshot page, with the Wayback Machine's toolbar */
     const snapshotHref = $derived(waybackUrl(url, timestamp));
@@ -204,10 +206,20 @@
                     </p>
                 {/if}
             {:else}
-                <button class="overlay play" onclick={play} {@attach focusIf("play")}>
+                <button
+                    class="overlay play"
+                    onclick={play}
+                    aria-describedby="{id}-warning"
+                    {@attach focusIf("play")}>
                     <span class="play-label">
                         <IconPlay size="1.1em" />
                         <Loc cs="Otevřít archivovanou kopii" en="Browse the archived copy" />
+                    </span>
+                    <!-- Hidden from the button's name, read as its description instead -->
+                    <span class="play-warning" id="{id}-warning" aria-hidden="true">
+                        ⓘ <Loc
+                            cs="Správnou funkčnost stránky nelze zaručit"
+                            en="The page may not work correctly" />
                     </span>
                 </button>
             {/if}
@@ -287,6 +299,8 @@
     }
 
     .play {
+        flex-direction: column;
+        gap: 1.25em;
         cursor: pointer;
         background: #0000;
         transition: background 0.2s;
@@ -305,6 +319,7 @@
         border-radius: 999px;
         border: 2px solid #fffc;
         background: #000b;
+        font-size: 1.3em;
         font-weight: 600;
         box-shadow: 0 2px 8px #0006;
     }
@@ -312,6 +327,14 @@
     .play:hover .play-label,
     .play:focus-visible .play-label {
         background: #000;
+    }
+
+    .play-warning {
+        padding: 0.25em 0.8em;
+        border-radius: 999px;
+        background: #000b;
+        font-size: 1.05em;
+        text-shadow: 0 1px 2px #000;
     }
 
     .play-label :global(.lucide-icon) {
