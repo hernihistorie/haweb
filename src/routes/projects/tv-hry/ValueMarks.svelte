@@ -7,7 +7,10 @@
     interface Props {
         marks: TvMark[];
         flags?: TvFlag[];
-        /** Say what each mark means when it's pointed at, where nothing around them does */
+        /**
+         * Say what each mark means in a tooltip (see Tips.svelte), where nothing around them
+         * does: neither a label beside them, nor a tooltip of all of them at once.
+         */
         titles?: boolean;
         /** Leave out the counts, where the marks stand for all values of their kind */
         sample?: boolean;
@@ -19,8 +22,10 @@
 
 <span class="value-marks">
     {#each marks as mark, m (m)}
-        <span class="mark" title={titles ? markText(mark) : undefined}
-            ><Mark {mark} {sample} /></span>
+        <span
+            class="mark"
+            title={titles ? markText(sample ? [mark[0]] : mark) : undefined}
+            data-tip={titles ? "" : undefined}><Mark {mark} {sample} /></span>
     {/each}
     <FlagSigns {flags} {titles} />
 </span>

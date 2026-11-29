@@ -6,7 +6,7 @@
 
     interface Props {
         flags: TvFlag[];
-        /** Say what each sign means when it's pointed at, where nothing around it does */
+        /** Say what each sign means in a tooltip (see Tips.svelte), where nothing beside it does */
         titles?: boolean;
     }
 
@@ -17,7 +17,10 @@
 {#if flags.length}
     <span class="flags" aria-hidden="true">
         {#each flags as flag (flag)}
-            <span class:bug={flag === "bug"} title={titles ? flagText(flag) : undefined}>
+            <span
+                class:bug={flag === "bug"}
+                title={titles ? flagText(flag) : undefined}
+                data-tip={titles ? "" : undefined}>
                 {#if flag === "bug"}
                     <TvIcon icon={FLAG_BUG_ICON} size="0.95em" />
                 {:else}

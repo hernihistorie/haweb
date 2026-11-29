@@ -198,7 +198,7 @@
                         <tbody>
                             <tr class="solution" class:dim={!isHighlighted(games[0])}>
                                 <th colspan="2" scope="rowgroup">
-                                    <ValueMarks marks={marks.marks} sample />
+                                    <ValueMarks marks={marks.marks} titles sample />
                                     <span class="means"
                                         >{marks.marks
                                             .map(([id]) => markText([id]))

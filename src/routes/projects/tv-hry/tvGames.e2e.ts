@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 // The pages are made from the spreadsheet of the article "Televizní hry 100x jinak"
 // (see src/data/tv-hry/games.server.ts), so these go by what's written in it.
@@ -155,10 +155,19 @@ test("a game's page has its values as formatted in the spreadsheet", async ({ pa
 
     // The marks the value is abridged into in the comparison of all games
     await expect(controls.locator(".value-marks .mark")).toHaveCount(3);
-    await expect(controls.locator(".value-marks .mark").first()).toHaveAttribute(
-        "title",
-        "ovládání přímo na přístroji",
-    );
+    const mark = controls.locator(".value-marks .mark").first();
+    await expect(mark).toHaveAttribute("title", "ovládání přímo na přístroji");
+    // ...each of which says what it means in a tooltip, kept open by a click or a tap
+    await page.waitForLoadState("networkidle");
+    await mark.click();
+    await page.mouse.move(5, 5);
+    await expect(page.getByRole("tooltip")).toHaveText("ovládání přímo na přístroji");
+    // Above the mark, not over the text which the mark is the shorthand of
+    const edge = (locator: Locator, side: "top" | "bottom") =>
+        locator.evaluate((element, side) => element.getBoundingClientRect()[side], side);
+    expect(await edge(page.getByRole("tooltip"), "bottom")).toBeLessThan(await edge(mark, "top"));
+    await page.getByRole("heading", { name: "Atari Pong" }).click();
+    await expect(page.getByRole("tooltip")).toBeHidden();
     // ...which a value that's but a number goes without
     const players = page.getByRole("row", { name: /^Počet hráčů/ }).getByRole("cell");
     await expect(players).toHaveText("2");

@@ -142,6 +142,47 @@ test("what the marks leave out of a value is flagged", async ({ page }) => {
     );
 });
 
+test("a value says what its marks mean in a tooltip", async ({ page }) => {
+    await openHydrated(page);
+    const tooltip = page.getByRole("tooltip");
+    const controls = value(page, "Atari Pong", "Ovládání");
+    const meaning = "Ovládání: ovládání přímo na přístroji, potenciometr, start hry mincí";
+    // Without scripts, the browser shows it
+    await expect(controls).toHaveAttribute("title", meaning);
+
+    // One tooltip for the value, whichever of its marks is pointed at
+    await controls.locator(".mark").nth(1).hover();
+    await expect(tooltip).toHaveText(meaning);
+    await expect(controls).not.toHaveAttribute("title");
+    await controls.locator(".mark").nth(2).hover();
+    await expect(tooltip).toHaveText(meaning);
+    await expect(controls.locator("[data-tip]")).toHaveCount(0);
+    // ...with what the signs beside the marks say
+    await value(page, "Atari Pong", "Odraz od pálky").locator(".bug").hover();
+    await expect(tooltip).toHaveText(/^Odraz od pálky: .+ \(s chybou či nefunkční\)$/);
+    await page.mouse.move(5, 5);
+    await expect(tooltip).toBeHidden();
+
+    // Also for a value reached by the keyboard
+    await controls.focus();
+    await page.keyboard.press("Tab");
+    await expect(tooltip).toHaveText(/^Podání míče: automaticky, s prodlevou/);
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+
+    // The marks of the legend have their meaning written beside them
+    await page.locator("#properties .entry .look").first().hover();
+    await expect(page.locator("#properties .entry [data-tip]")).toHaveCount(0);
+    await expect(tooltip).toBeHidden();
+
+    // The tooltip gives way to the details of a value
+    await controls.hover();
+    await expect(tooltip).toBeVisible();
+    await controls.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(tooltip).toBeHidden();
+});
+
 test("a value's details have the author's text, also of the game it refers to", async ({
     page,
 }) => {

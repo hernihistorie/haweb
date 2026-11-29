@@ -34,7 +34,7 @@
         {#each abridged as line, i (i)}
             <span class="abridged">
                 {#if line.property}
-                    <span class="of" title={line.property.name}>
+                    <span class="of" title={line.property.name} data-tip>
                         <TvIcon icon={propertyIcon(line.property.slug)} />
                     </span>
                 {/if}

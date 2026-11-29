@@ -192,7 +192,7 @@
                         <th class="game" scope="row">
                             <span class="name" style:--stripe={game.color}>
                                 {#if kindIcon(game.kind)}
-                                    <span class="kind" title={game.kind}>
+                                    <span class="kind" title={game.kind} data-tip>
                                         <TvIcon icon={kindIcon(game.kind)!} />
                                     </span>
                                 {/if}
@@ -232,6 +232,7 @@
                                     <a
                                         href={gameHref(game.slug)}
                                         title={text}
+                                        data-tip
                                         aria-label={text}
                                         aria-haspopup="dialog"
                                         onclick={(event) => open(event, r, c)}>
