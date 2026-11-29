@@ -1,5 +1,6 @@
 <script lang="ts">
     import BulanciMenu from "../BulanciMenu.svelte";
+    import BulanciOg from "../BulanciOg.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import WebList from "./WebList.svelte";
@@ -11,6 +12,12 @@
     title={{
         cs: "Fanouškovské weby - Bulánci",
         en: "Fan websites - Bulánci",
+    }} />
+<BulanciOg
+    title={{ cs: "Fanouškovské weby – Bulánci", en: "Fan websites – Bulánci" }}
+    description={{
+        cs: `Přehled ${data.webCount} archivovaných fanouškovských webů o hře Bulánci z let 2001–2012.`,
+        en: `An overview of ${data.webCount} archived fan websites about Bulánci from 2001–2012.`,
     }} />
 
 <BulanciMenu />

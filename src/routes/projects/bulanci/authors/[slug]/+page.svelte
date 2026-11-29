@@ -1,15 +1,15 @@
 <script lang="ts">
-    import { page } from "$app/state";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import { loc } from "$src/lib/loc";
-    import { getLocale, localizeHref } from "$src/lib/paraglide/runtime";
+    import { localizeHref } from "$src/lib/paraglide/runtime";
     import IconGlobe from "@lucide/svelte/icons/globe";
     import IconMap from "@lucide/svelte/icons/map";
     import IconMic from "@lucide/svelte/icons/mic";
     import IconUser from "@lucide/svelte/icons/user";
     import IconUsers from "@lucide/svelte/icons/users";
     import BulanciMenu from "../../BulanciMenu.svelte";
+    import BulanciOg from "../../BulanciOg.svelte";
     import BulanciWebLink from "../../BulanciWebLink.svelte";
     import MapList from "../../maps/MapList.svelte";
     import {
@@ -39,18 +39,7 @@
 
 <Meta title={{ cs: `${author.name} – Bulánci`, en: `${author.name} – Bulánci` }} />
 
-<svelte:head>
-    <meta property="og:title" content={author.name} />
-    <meta property="og:type" content="profile" />
-    <meta property="og:description" content={ogDescription} />
-    {#if ogImage}
-        <meta
-            property="og:image"
-            content={new URL(ogImage, page.url.origin).href}
-            data-pagefind-meta="image[content]" />
-    {/if}
-    <meta property="og:locale" content={getLocale()} />
-</svelte:head>
+<BulanciOg title={author.name} type="profile" description={ogDescription} image={ogImage} />
 
 <BulanciMenu />
 

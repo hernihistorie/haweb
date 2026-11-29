@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { page } from "$app/state";
     import InfoTip from "#lib/components/InfoTip.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
@@ -16,6 +15,7 @@
     import IconUser from "@lucide/svelte/icons/user";
     import IconUsers from "@lucide/svelte/icons/users";
     import BulanciMenu from "../../BulanciMenu.svelte";
+    import BulanciOg from "../../BulanciOg.svelte";
     import MapList from "../../maps/MapList.svelte";
     import {
         authorHref,
@@ -56,18 +56,7 @@
 
 <Meta title={{ cs: `${name} – Weby o Buláncích`, en: `${name} – Bulánci fan websites` }} />
 
-<svelte:head>
-    <meta property="og:title" content={name} />
-    <meta property="og:type" content="website" />
-    <meta property="og:description" content={ogDescription} />
-    {#if web.screenshot}
-        <meta
-            property="og:image"
-            content={new URL(web.screenshot.large, page.url.origin).href}
-            data-pagefind-meta="image[content]" />
-    {/if}
-    <meta property="og:locale" content={getLocale()} />
-</svelte:head>
+<BulanciOg title={name} description={ogDescription} image={web.screenshot?.large} />
 
 {#snippet yearSource(year: BulanciWebYear)}
     <span class="muted">({loc(YEAR_SOURCE_LABELS[year.source])})</span>

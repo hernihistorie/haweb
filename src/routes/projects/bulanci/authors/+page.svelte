@@ -1,5 +1,6 @@
 <script lang="ts">
     import BulanciMenu from "../BulanciMenu.svelte";
+    import BulanciOg from "../BulanciOg.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import AuthorList from "./AuthorList.svelte";
@@ -13,6 +14,12 @@
     title={{
         cs: "Autoři a kolektivy - Bulánci",
         en: "Creators and Collectives - Bulánci",
+    }} />
+<BulanciOg
+    title={{ cs: "Autoři a kolektivy – Bulánci", en: "Creators and Collectives – Bulánci" }}
+    description={{
+        cs: "Téměř 200 fanoušků a klanů, kteří vytvářeli mapy do hry Bulánci nebo o ní provozovali weby.",
+        en: "Nearly 200 fans and clans who created maps for Bulánci or ran websites about the game.",
     }} />
 
 <BulanciMenu />

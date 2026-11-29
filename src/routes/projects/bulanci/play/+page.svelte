@@ -9,6 +9,7 @@
     import { onMount, tick, untrack } from "svelte";
     import BulanciControls from "../BulanciControls.svelte";
     import BulanciMenu from "../BulanciMenu.svelte";
+    import BulanciOg from "../BulanciOg.svelte";
     import KeyboardNote from "../KeyboardNote.svelte";
     import BulanciPlayer from "../maps/BulanciPlayer.svelte";
     import MapGallery from "../maps/MapGallery.svelte";
@@ -46,6 +47,12 @@
 </script>
 
 <Meta title={{ cs: "Hrát – Bulánci", en: "Play – Bulánci" }} />
+<BulanciOg
+    title={{ cs: "Zahrajte si Bulánky", en: "Play Bulánci" }}
+    description={{
+        cs: "Zahrajte si Bulánky v prohlížeči, s původními úrovněmi i fanouškovskými mapami.",
+        en: "Play Bulánci in your browser, with the original levels or fan-made maps.",
+    }} />
 
 <BulanciMenu />
 

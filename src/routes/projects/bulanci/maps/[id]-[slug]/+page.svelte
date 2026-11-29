@@ -24,6 +24,7 @@
     import { replaceState } from "$app/navigation";
     import { onMount, tick } from "svelte";
     import BulanciMenu from "../../BulanciMenu.svelte";
+    import BulanciOg from "../../BulanciOg.svelte";
     import BulanciControls from "../../BulanciControls.svelte";
     import BulanciWebLink from "../../BulanciWebLink.svelte";
     import KeyboardNote from "../../KeyboardNote.svelte";
@@ -105,19 +106,10 @@
 
 <Meta title={{ cs: `${map.name} – Mapy Bulánků`, en: `${map.name} – Bulánci maps` }} />
 
-<svelte:head>
-    <meta property="og:title" content={map.name} />
-    <meta property="og:type" content="website" />
-    <meta property="og:description" content={ogDescription} />
-    {#if map.screenshot && !map.nsfw}
-        <meta
-            property="og:image"
-            content={new URL(map.screenshot.large, page.url.origin).href}
-            data-pagefind-meta="image[content]"
-        />
-    {/if}
-    <meta property="og:locale" content={getLocale()} />
-</svelte:head>
+<BulanciOg
+    title={map.name}
+    description={ogDescription}
+    image={map.nsfw ? undefined : map.screenshot?.large} />
 
 {#snippet inCzech()}
     {#if getLocale() !== "cs"}<span class="in-czech">(in Czech)</span>{/if}

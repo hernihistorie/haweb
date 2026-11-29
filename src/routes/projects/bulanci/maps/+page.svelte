@@ -1,5 +1,6 @@
 <script lang="ts">
     import BulanciMenu from "../BulanciMenu.svelte";
+    import BulanciOg from "../BulanciOg.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import MapList from "./MapList.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
@@ -13,6 +14,12 @@
         en: "Fan maps - Bulánci",
     }}
 />
+<BulanciOg
+    title={{ cs: "Fanouškovské mapy – Bulánci", en: "Fan maps – Bulánci" }}
+    description={{
+        cs: "Archiv přibližně 750 fanouškovských map do hry Bulánci od více než 160 autorů z let 2006–2021.",
+        en: "An archive of approximately 750 fan-made maps for Bulánci by more than 160 authors, from 2006–2021.",
+    }} />
 
 <BulanciMenu />
 <Loc>
