@@ -32,7 +32,13 @@
             Tento archiv obsahuje přibližně <b>750 map</b> od více než <b>160 autorů</b>, které se
             šířily po internetu v letech 2006 až 2021. Mapy byly distribuovány především
             prostřednictvím fanouškovských webů a cloudových úložišť, jako jsou Edisk, Webshare nebo
-            Ulož.to.
+            Ulož.to. Mapy byly získány primárně z Ulož.to, webů archivovaných na 
+            <a href="https://archive.org/">Internet Archive</a> a od fanoušků Jiřího Chovance a Martina Madejewského.
+        </p>
+        <p>
+            Tento projekt vznikl s požehnáním <a href="http://bulanci.cz/"
+                >původních autorů hry <i>Bulánci</i></a
+                >.
         </p>
     {/snippet}
     {#snippet en()}
@@ -51,7 +57,13 @@
         <p>
             This archive contains approximately <b>750 maps</b> by more than <b>160 authors</b> that circulated
             online between 2006 and 2021. The maps were distributed primarily through fan websites and
-            cloud storage services such as Edisk, Webshare, and Ulož.to.
+            cloud storage services such as Edisk, Webshare, and Ulož.to. The maps were obtained mainly from Ulož.to, 
+            websites archived on the <a href="https://archive.org/">Internet Archive</a>, and from fans Jiří Chovanec and Martin Madejewsky.
+        </p>
+        <p>
+            This project has the blessing of the <a href="http://bulanci.cz/"
+                >original creators of <i>Bulánci</i></a
+            >.
         </p>
     {/snippet}
 </Loc>

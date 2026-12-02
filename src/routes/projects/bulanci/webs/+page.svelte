@@ -41,6 +41,11 @@
             tématu věnovaly pouze okrajově. Ty ukazují, že šíření map prostřednictvím vlastních
             webových stránek nebylo výsadou pouze nejzapálenějších fanoušků.
         </p>
+        <p>
+            Tento projekt vznikl s požehnáním <a href="http://bulanci.cz/"
+                    >původních autorů hry <i>Bulánci</i></a
+                >.
+        </p>
     {/snippet}
     {#snippet en()}
         <h2>Fan websites</h2>
@@ -69,6 +74,11 @@
             also includes several personal websites and blogs that only touched on the game as a
             secondary topic. These demonstrate that distributing maps through a personal website was
             not limited to the most dedicated creators.
+        </p>
+        <p>
+            This project has the blessing of the <a href="http://bulanci.cz/"
+                >original creators of <i>Bulánci</i></a
+            >.
         </p>
     {/snippet}
 </Loc>
