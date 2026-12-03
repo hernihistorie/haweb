@@ -131,11 +131,13 @@
     </p>
 
     <h3><Loc cs="Články a přednášky" en="Articles and Lectures" /></h3>
-    <p>
-        TODO: sem dát <a href="https://dspace.cuni.cz/handle/20.500.11956/212593"
-            >bakalářskou práci</a
-        >
-    </p>
+    <ul>
+        <li>
+            <Loc
+                cs="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Hraní, sdílení, vzpomínání: Fanouškovské a komunitní aktivity kolem digitální hry Bulánci</i></a>, bakalářská práce, 2026"
+                en="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Playing, Sharing, Remembering: Fan and Community Activities around the Digital Game Bulánci</i></a>, bachelor's thesis, 2026 (in Czech)" />
+        </li>
+    </ul>
 
     <h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
     <p>
