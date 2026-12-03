@@ -10,8 +10,14 @@
 
 <style>
     ul {
+        /*
+         * Space on each side of a pipe: squeezes on narrower screens to delay
+         * wrapping, from 27px at 650px wide down to 10px at 530px
+         */
+        --gap: clamp(10px, 14vw - 64px, 27px);
+
         margin: auto;
-        margin-left: -27px; /* Offset the padding of first item on each line */
+        margin-left: calc(-1 * var(--gap)); /* Offset the padding of first item on each line */
         padding: 0;
         list-style: none;
         display: flex;
@@ -22,14 +28,14 @@
     }
 
     ul > :global(li) {
-        padding: 0 27px 0 27px;
+        padding: 0 var(--gap);
     }
 
     ul > :global(li::before) {
         content: "";
         border-left: 1px solid var(--color-secondary);
-        padding-right: 27px;
-        margin-left: -28px; /* Pull pipe back to overlap with left padding */
+        padding-right: var(--gap);
+        margin-left: calc(-1 * var(--gap) - 1px); /* Pull pipe back to overlap with left padding */
         line-height: 1em;
     }
 
