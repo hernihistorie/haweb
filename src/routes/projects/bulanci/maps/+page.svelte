@@ -19,7 +19,8 @@
     description={{
         cs: "Archiv přibližně 750 fanouškovských map do hry Bulánci od více než 160 autorů z let 2006–2021.",
         en: "An archive of approximately 750 fan-made maps for Bulánci by more than 160 authors, from 2006–2021.",
-    }} />
+    }}
+/>
 
 <BulanciMenu />
 <Loc>
@@ -39,13 +40,14 @@
             Tento archiv obsahuje přibližně <b>750 map</b> od více než <b>160 autorů</b>, které se
             šířily po internetu v letech 2006 až 2021. Mapy byly distribuovány především
             prostřednictvím fanouškovských webů a cloudových úložišť, jako jsou Edisk, Webshare nebo
-            Ulož.to. Mapy byly získány primárně z Ulož.to, webů archivovaných na 
-            <a href="https://archive.org/">Internet Archive</a> a od fanoušků Jiřího Chovance a Martina Madejewského.
+            Ulož.to. Mapy byly získány primárně z Ulož.to, webů archivovaných na
+            <a href="https://archive.org/">Internet Archive</a> a od fanoušků Jiřího Chovance a Martina
+            Madejewského.
         </p>
         <p>
             Tento projekt vznikl s požehnáním <a href="http://bulanci.cz/"
                 >původních autorů hry <i>Bulánci</i></a
-                >.
+            >.
         </p>
     {/snippet}
     {#snippet en()}
@@ -62,10 +64,12 @@
             >, Bachelor's thesis, Rudolf Jan Suchý, 2026)
         </p>
         <p>
-            This archive contains approximately <b>750 maps</b> by more than <b>160 authors</b> that circulated
-            online between 2006 and 2021. The maps were distributed primarily through fan websites and
-            cloud storage services such as Edisk, Webshare, and Ulož.to. The maps were obtained mainly from Ulož.to, 
-            websites archived on the <a href="https://archive.org/">Internet Archive</a>, and from fans Jiří Chovanec and Martin Madejewsky.
+            This archive contains approximately <b>750 maps</b> by more than <b>160 authors</b> that
+            circulated online between 2006 and 2021. The maps were distributed primarily through fan
+            websites and cloud storage services such as Edisk, Webshare, and Ulož.to. The maps were
+            obtained mainly from Ulož.to, websites archived on the
+            <a href="https://archive.org/">Internet Archive</a>, and from fans Jiří Chovanec and
+            Martin Madejewsky.
         </p>
         <p>
             This project has the blessing of the <a href="http://bulanci.cz/"
@@ -75,6 +79,14 @@
     {/snippet}
 </Loc>
 <MapList maps={data.bulanciMaps} />
+
+<h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
+<p>
+    <Loc
+        cs="Fanouškovské mapy je možné hrát pouze ve verzi <i>Bulánků</i> 1.80 a 1.82. Pro jejich přídání do hry stačí zkopírovat mapy do stejné složky, ve které se nachází soubor <code>bulanci.exe</code>."
+        en="Fan maps can only be played in versions <i>Bulánci</i> 1.80 and 1.82. To add them to the game, simply copy the maps to the same folder where the <code>bulanci.exe</code> file is located."
+    />
+</p>
 
 <style>
 </style>

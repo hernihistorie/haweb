@@ -25,9 +25,14 @@
 
     const { data } = $props();
 
-    const fanInterviews = [chovanecInterview, kukalInterview, madejewskyInterview, pokornyInterview];
+    const fanInterviews = [
+        chovanecInterview,
+        kukalInterview,
+        madejewskyInterview,
+        pokornyInterview,
+    ];
     const authorInterviews = [hurnikovaInterview, kopeckyInterview];
-    
+
     const websHref = $derived(localizeHref(`${WEBS_PATH}/`));
 </script>
 
@@ -75,7 +80,7 @@
                 začala pořádat internetové zápasy, zakládat herní klany a vytvářet webové stránky i vlastní
                 obsah do hry.
             </p>
- 
+
             <p>
                 Tento archivní projekt mapuje právě internetové aktivity spojené s touto kultovní
                 českou hrou. Naleznete v něm rozhovory se čtyřmi fanoušky vedené metodou orální
@@ -145,17 +150,10 @@
         <li>
             <Loc
                 cs="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Hraní, sdílení, vzpomínání: Fanouškovské a komunitní aktivity kolem digitální hry Bulánci</i></a>, bakalářská práce, 2026"
-                en="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Playing, Sharing, Remembering: Fan and Community Activities around the Digital Game Bulánci</i></a>, bachelor's thesis, 2026 (in Czech)" />
+                en="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Playing, Sharing, Remembering: Fan and Community Activities around the Digital Game Bulánci</i></a>, bachelor's thesis, 2026 (in Czech)"
+            />
         </li>
     </ul>
-
-    <h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
-    <p>
-        <Loc
-            cs="Fanouškovské mapy je možné hrát pouze ve verzi <i>Bulánků</i> 1.80 a 1.82. Pro jejich přídání do hry stačí zkopírovat mapy do stejné složky, ve které se nachází soubor <code>bulanci.exe</code>."
-            en="Fan maps can only be played in versions <i>Bulánci</i> 1.80 and 1.82. To add them to the game, simply copy the maps to the same folder where the <code>bulanci.exe</code> file is located."
-        />
-    </p>
 
     <h3><Loc cs="Rozhovory" en="Interviews" /></h3>
     <h4><Loc cs="Fanoušci" en="Fans" /></h4>
