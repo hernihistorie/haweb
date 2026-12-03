@@ -11,7 +11,7 @@ export const TK: Person = {
     name: "Tomáš Kukal",
     shortname: "TK",
     color: "darkblue",
-    birth_year: "1994",
+    birth_year: "1992",
     gender: "M",
     bio: {
         cs: "Tomáš Kukal, známý také pod přezdívkou Bimbis a narozený v roce 1992, byl jedním z prominentních členů bulánčí komunity na internetu. Ke hře se pravděpodobně dostal prostřednictvím školy a později spolu se svými kamarády kolem ní založil Klan svobodných bulánků. V rámci klanu vytvářel mapy, které následně distribuoval prostřednictvím svého osobního i klanového blogu.",
@@ -35,9 +35,9 @@ export const data: InterviewData = {
     // audio_duration: 7266, // duration must be correct
     narrator: TK,
     interview: {
-        date: Temporal.PlainDate.from("2026-07-19"),
-        length: "00:21:37",
-        place: {cs: "Online", en: "Online"},
+        date: Temporal.PlainDate.from("2026-07-21"),
+        length: "00:38:41",
+        place: {cs: "Centrum Krakov", en: "Centrum Krakov"},
         languages: [czech],
         interviewer: RS,
         transcriber: {name: 'Hana Procházková'},
