@@ -15,8 +15,18 @@
     import ActionButton from "#lib/components/ActionButton.svelte";
     import IconPlay from "@lucide/svelte/icons/play";
     import Figure from "$src/lib/components/Figure.svelte";
+    import InterviewBox from "$src/lib/components/interviews/InterviewBox.svelte";
+    import { data as chovanecInterview } from "$src/routes/interviews/jiri-chovanec/interview";
+    import { data as kukalInterview } from "$src/routes/interviews/tomas-kukal/interview";
+    import { data as madejewskyInterview } from "$src/routes/interviews/martin-madejewsky/interview";
+    import { data as pokornyInterview } from "$src/routes/interviews/jan-pokorny/interview";
+    import { data as hurnikovaInterview } from "$src/routes/interviews/kamila-hurnikova/interview";
+    import { data as kopeckyInterview } from "$src/routes/interviews/lubor-kopecky/interview";
 
     const { data } = $props();
+
+    const fanInterviews = [chovanecInterview, kukalInterview, madejewskyInterview, pokornyInterview];
+    const authorInterviews = [hurnikovaInterview, kopeckyInterview];
     
     const websHref = $derived(localizeHref(`${WEBS_PATH}/`));
 </script>
@@ -148,10 +158,14 @@
     </p>
 
     <h3><Loc cs="Rozhovory" en="Interviews" /></h3>
-    <p>
-        TODO: sem přidat rozhovory s fanoušky a autory (Hurníková a Kopecký)? určitě bych tyhle dvě
-        věci nějak vizuálně rozdělil (textem nebo čárou)
-    </p>
+    <h4><Loc cs="Fanoušci" en="Fans" /></h4>
+    {#each fanInterviews as interview (interview.slug)}
+        <InterviewBox data={interview} />
+    {/each}
+    <h4><Loc cs="Autoři hry" en="The game's creators" /></h4>
+    {#each authorInterviews as interview (interview.slug)}
+        <InterviewBox data={interview} />
+    {/each}
 
     <h3><Loc cs="Fanouškovské mapy" en="Fan maps" /></h3>
     <p>

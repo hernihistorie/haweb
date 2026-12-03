@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { czech } from "$src/data/languages";
+import { projectBulanci } from "$src/routes/projects/bulanci/project";
 import type { InterviewData, Person } from "$src/types";
 import { RS, VS } from "../persons";
 
@@ -37,7 +38,7 @@ export const data: InterviewData = {
         interviewer: RS,
         length: "1:46:51",
         languages: [czech],
-        project: { name: "Porevoluční videoherní scéna – Sleep Team" },
+        project: projectBulanci,
         informed_agreement: true,
         transcriber: { name: "Alžběta Krejčí" },
         // redaction: RS,

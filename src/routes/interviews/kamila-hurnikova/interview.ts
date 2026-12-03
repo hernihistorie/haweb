@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { czech } from "$src/data/languages";
+import { projectBulanci } from "$src/routes/projects/bulanci/project";
 import type { InterviewData } from "$src/types";
 import { RS, VS } from "../persons";
 
@@ -29,7 +30,7 @@ export const data: InterviewData = {
         interviewers: [RS, VS],
         length: "3:08:08",
         languages: [czech],
-        project: { name: "Porevoluční videoherní scéna – Sleep Team" },
+        project: projectBulanci,
         informed_agreement: true,
         transcriber: { name: "Matúš Nagy, Rudolf Jan Suchý" },
         // redaction: RS,
