@@ -35,6 +35,11 @@
             nebo provozovali weby věnované hře. Slouží především jako rozcestník k další tvorbě
             těchto fanoušků.
         </p>
+        <p>
+            Tento projekt vznikl s požehnáním <a href="http://bulanci.cz/"
+                    >původních autorů hry <i>Bulánci</i></a
+                >.
+        </p>
     {/snippet}
     {#snippet en()}
         <h2>Creators and Collectives</h2>
@@ -45,6 +50,11 @@
             or collaborated on making maps for the game. This page presents nearly 200 fans and fan groups
             who created maps or ran websites dedicated to the game. It primarily serves as a directory
             leading to their other work.
+        </p>
+        <p>
+            This project has the blessing of the <a href="http://bulanci.cz/"
+                >original creators of <i>Bulánci</i></a
+            >.
         </p>
     {/snippet}
 </Loc>

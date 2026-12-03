@@ -14,9 +14,10 @@
     import Arrow from "#lib/components/Arrow.svelte";
     import ActionButton from "#lib/components/ActionButton.svelte";
     import IconPlay from "@lucide/svelte/icons/play";
+    import Figure from "$src/lib/components/Figure.svelte";
 
     const { data } = $props();
-
+    
     const websHref = $derived(localizeHref(`${WEBS_PATH}/`));
 </script>
 
@@ -64,7 +65,7 @@
                 začala pořádat internetové zápasy, zakládat herní klany a vytvářet webové stránky i vlastní
                 obsah do hry.
             </p>
-
+ 
             <p>
                 Tento archivní projekt mapuje právě internetové aktivity spojené s touto kultovní
                 českou hrou. Naleznete v něm rozhovory se čtyřmi fanoušky vedené metodou orální
@@ -73,7 +74,7 @@
             </p>
 
             <p>
-                Tento projekt vzniká s požehnáním <a href="http://bulanci.cz/"
+                Tento projekt vznikl s požehnáním <a href="http://bulanci.cz/"
                     >původních autorů hry <i>Bulánci</i></a
                 >.
             </p>
@@ -129,20 +130,28 @@
         </ActionButton>
     </p>
 
-    <h3>Články a přednášky</h3>
+    <h3><Loc cs="Články a přednášky" en="Articles and Lectures" /></h3>
     <p>
         TODO: sem dát <a href="https://dspace.cuni.cz/handle/20.500.11956/212593"
             >bakalářskou práci</a
         >
     </p>
 
-    <h3>Rozhovory</h3>
+    <h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
+    <p>
+        <Loc
+            cs="Fanouškovské mapy je možné hrát pouze ve verzi <i>Bulánků</i> 1.80 a 1.82. Pro jejich přídání do hry stačí zkopírovat mapy do stejné složky, ve které se nachází soubor <code>bulanci.exe</code>."
+            en="Fan maps can only be played in versions <i>Bulánci</i> 1.80 and 1.82. To add them to the game, simply copy the maps to the same folder where the <code>bulanci.exe</code> file is located."
+        />
+    </p>
+
+    <h3><Loc cs="Rozhovory" en="Interviews" /></h3>
     <p>
         TODO: sem přidat rozhovory s fanoušky a autory (Hurníková a Kopecký)? určitě bych tyhle dvě
         věci nějak vizuálně rozdělil (textem nebo čárou)
     </p>
 
-    <h3>Fanouškovské mapy</h3>
+    <h3><Loc cs="Fanouškovské mapy" en="Fan maps" /></h3>
     <p>
         <Loc
             cs="Vytvořili jsme archiv více než 750 fanouškovských map, které byly sdíleny na webu. Zde je ukázka nejrozšířenějších map."
