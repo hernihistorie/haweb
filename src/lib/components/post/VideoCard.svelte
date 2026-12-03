@@ -1,5 +1,7 @@
 <script lang="ts">
     import Capsule from "../Capsule.svelte";
+    import CardBadge from "../CardBadge.svelte";
+    import MediaCard from "../MediaCard.svelte";
     import BulletPoint from "../BulletPoint.svelte";
     import Loc from "../Loc.svelte";
     import ListVideoIcon from "@lucide/svelte/icons/list-video";
@@ -17,9 +19,7 @@
     import type { PostOfKind } from "$src/types";
 
     /**
-     * A video thumbnail with the title below, in the style of YouTube.
-     * Compact cards have the title beside the thumbnail, for sidebars.
-     * Large compact cards have bigger text, for listing videos in page content.
+     * A video thumbnail with the title below, see `MediaCard` for the layouts.
      * Playlist cards leave out what all parts of a stream have in common,
      * and large ones show the description instead.
      */
@@ -48,97 +48,92 @@
     const unpublished = $derived(!isPostPublished(post));
 </script>
 
-<a {href} class="video-card" class:compact class:large aria-current={current ? "true" : undefined}>
-    <div class="thumbnail">
-        {#if image}
-            <img src={image} alt="" loading="lazy" decoding="async" />
-        {/if}
-        {#if stream}
-            {@const count = stream.parts.length}
-            <span class="badge">
-                <ListVideoIcon size={14} />
-                <Loc
-                    cs={`${count} ${czechPlural(count, "video", "videa", "videí")}`}
-                    en={`${count} ${englishPlural(count, "video", "videos")}`} />
-                <BulletPoint />
-                {formatTotalDuration(streamDuration(stream))}
-            </span>
-        {:else if video?.youtubeId}
-            <!-- Playlist thumbnails are too small to have their text covered -->
-            {#if !playlist}
-                <span class="play"><PlayIcon fill="currentColor" /></span>
-            {/if}
-            {#if duration}
-                <span class="badge">{formatVideoDuration(duration)}</span>
-            {/if}
-        {:else if image}
-            <!-- e.g. a slide standing in for the recording -->
-            <span class="badge">
-                <VideoOffIcon size={14} />
-                <Loc cs="Záznam chybí" en="Recording missing" />
-            </span>
-        {:else}
-            <div class="missing">
-                <VideoOffIcon />
-                <Loc cs="Záznam chybí" en="Recording missing" />
-            </div>
-        {/if}
-    </div>
-    <div class="text">
-        <h3><Loc text={post.title} /></h3>
-        {#if unpublished}
-            <Capsule><Loc cs="nepublikováno" en="unpublished" /></Capsule>
-        {/if}
+{#snippet thumbnail()}
+    {#if image}
+        <img src={image} alt="" loading="lazy" decoding="async" />
+    {/if}
+    {#if stream}
+        {@const count = stream.parts.length}
+        <CardBadge>
+            <ListVideoIcon size={14} />
+            <Loc
+                cs={`${count} ${czechPlural(count, "video", "videa", "videí")}`}
+                en={`${count} ${englishPlural(count, "video", "videos")}`} />
+            <BulletPoint />
+            {formatTotalDuration(streamDuration(stream))}
+        </CardBadge>
+    {:else if video?.youtubeId}
+        <!-- Playlist thumbnails are too small to have their text covered -->
         {#if !playlist}
-            <div class="meta">
-                {#if stream}
-                    <div><Loc cs="Záznam streamu" en="Stream recording" /></div>
-                {:else if event}
-                    <div>
-                        <Loc cs="Přednáška" en="Talk" />
-                        <BulletPoint />
-                        <Loc text={event.shortName ?? event.name} />
-                    </div>
-                {/if}
-                <div>
-                    {#if !post.author.isDefault}
-                        <span class="author"><Loc text={post.author.name} /></span>
-                    {/if}
-                    {#if post.date}
-                        <!-- Keep the bullet with the date when the line wraps -->
-                        <span class="date">
-                            {#if !post.author.isDefault}<BulletPoint />{/if}
-                            <time datetime={post.date.toString()}>{formatPostDate(post.date)}</time>
-                        </span>
-                    {/if}
-                </div>
-            </div>
-        {:else if large && post.description_html}
-            <div class="meta"><Loc text={post.description_html} /></div>
+            <span class="play"><PlayIcon fill="currentColor" /></span>
         {/if}
-    </div>
-</a>
+        {#if duration}
+            <CardBadge>{formatVideoDuration(duration)}</CardBadge>
+        {/if}
+    {:else if image}
+        <!-- e.g. a slide standing in for the recording -->
+        <CardBadge>
+            <VideoOffIcon size={14} />
+            <Loc cs="Záznam chybí" en="Recording missing" />
+        </CardBadge>
+    {:else}
+        <div class="missing">
+            <VideoOffIcon />
+            <Loc cs="Záznam chybí" en="Recording missing" />
+        </div>
+    {/if}
+{/snippet}
+
+{#snippet tag()}
+    {#if unpublished}
+        <Capsule><Loc cs="nepublikováno" en="unpublished" /></Capsule>
+    {/if}
+{/snippet}
+
+{#snippet meta()}
+    {#if !playlist}
+        {#if stream}
+            <div><Loc cs="Záznam streamu" en="Stream recording" /></div>
+        {:else if event}
+            <div>
+                <Loc cs="Přednáška" en="Talk" />
+                <BulletPoint />
+                <Loc text={event.shortName ?? event.name} />
+            </div>
+        {/if}
+        <div>
+            {#if !post.author.isDefault}
+                <span class="author"><Loc text={post.author.name} /></span>
+            {/if}
+            {#if post.date}
+                <!-- Keep the bullet with the date when the line wraps -->
+                <span class="date">
+                    {#if !post.author.isDefault}<BulletPoint />{/if}
+                    <time datetime={post.date.toString()}>{formatPostDate(post.date)}</time>
+                </span>
+            {/if}
+        </div>
+    {:else}
+        <Loc text={post.description_html} />
+    {/if}
+{/snippet}
+
+<MediaCard
+    {href}
+    title={post.title}
+    {compact}
+    {large}
+    {current}
+    {thumbnail}
+    {tag}
+    meta={!playlist || (large && post.description_html) ? meta : undefined} />
 
 <style>
-    .video-card {
-        display: block;
-        color: var(--color-text);
-        text-decoration: none;
-    }
-
-    .thumbnail {
-        position: relative;
-        display: block;
-    }
-
-    .thumbnail img,
-    .missing {
+    img {
         display: block;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        height: 100%;
         object-fit: cover;
-        border-radius: 12px;
-        background: var(--color-secondary-transparent);
     }
 
     .missing {
@@ -147,28 +142,13 @@
         align-items: center;
         justify-content: center;
         gap: 0.3em;
+        height: 100%;
         color: var(--color-text-muted);
         font-size: 0.9em;
         font-weight: bold;
     }
 
-    .badge {
-        position: absolute;
-        right: 6px;
-        bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 6px;
-        border-radius: 4px;
-        background: rgb(0 0 0 / 0.8);
-        color: white;
-        font-size: 0.8em;
-        font-weight: bold;
-    }
-
-    .missing :global(.lucide-icon),
-    .badge :global(.lucide-icon) {
+    .missing :global(.lucide-icon) {
         margin: 0;
     }
 
@@ -192,115 +172,36 @@
         margin: 0 0 0 0.15em;
     }
 
-    h3 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        font-size: 18px;
-        line-height: 1.3;
-        margin: 0.6em 0 0.3em;
-    }
-
-    .video-card:hover h3 {
-        color: var(--color-primary);
-    }
-
-    .text > :global(.capsule) {
-        margin-bottom: 0.3em;
-    }
-
-    .compact {
-        display: grid;
-        grid-template-columns: 168px minmax(0, 1fr);
-        gap: 8px;
-        align-items: start;
-    }
-
-    .compact .thumbnail img,
-    .compact .missing {
-        border-radius: 8px;
-    }
-
-    .compact .missing,
-    .compact .badge {
+    :global(.media-card.compact) .missing {
         font-size: 0.7em;
     }
 
-    .compact .badge {
-        right: 4px;
-        bottom: 4px;
-    }
-
-    .compact .missing :global(svg) {
+    :global(.media-card.compact) .missing :global(svg) {
         width: 18px;
         height: 18px;
     }
 
-    .compact .play {
+    :global(.media-card.compact) .play {
         width: 28px;
         height: 28px;
     }
 
-    .compact .play :global(svg) {
+    :global(.media-card.compact) .play :global(svg) {
         width: 14px;
         height: 14px;
     }
 
-    .compact h3 {
-        font-size: 15px;
-        margin: 0 0 0.2em;
-    }
-
-    .compact .meta {
-        font-size: 0.8em;
-    }
-
-    /* Sized so the text is about as tall as the thumbnail */
-    .compact.large {
-        gap: 12px;
-    }
-
-    .compact.large h3 {
-        font-size: 22px;
-        margin-bottom: 0.4em;
-    }
-
-    .compact.large .meta {
-        font-size: 1em;
-    }
-
-    /* Too narrow for the text beside the thumbnail, so stack them like a regular card */
+    /* Stacked like a regular card, see MediaCard */
     @media screen and (max-width: 600px) {
-        .compact.large {
-            display: block;
-        }
-
-        .compact.large .thumbnail img,
-        .compact.large .missing {
-            border-radius: 12px;
-        }
-
-        .compact.large .play {
+        :global(.media-card.compact.large) .play {
             width: 3em;
             height: 3em;
         }
 
-        .compact.large .play :global(svg) {
+        :global(.media-card.compact.large) .play :global(svg) {
             width: 24px;
             height: 24px;
         }
-
-        .compact.large h3 {
-            margin-top: 0.6em;
-        }
-    }
-
-    .meta {
-        color: var(--color-text-muted);
-        font-size: 0.9em;
-        line-height: 1.4;
     }
 
     .author {

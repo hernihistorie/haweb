@@ -163,6 +163,28 @@ export type Post = NewsPost | ArticlePost | VideoPost | StreamPost;
 
 export type PostOfKind<K extends PostKind> = Extract<Post, { kind: K }>;
 
+/** See `publicationKinds` in `src/lib/publications.ts` */
+export type PublicationKind = "bachelors-thesis";
+
+/** A work published elsewhere, which we link to */
+export interface Publication {
+    /** Also its directory under `src/data/publications/`, and its address once it has a page */
+    slug: string;
+    kind: PublicationKind;
+    title: LocalizedString;
+    /** For citations in running text */
+    shortTitle?: LocalizedString;
+    authors: Author[];
+    /** Where it was published or submitted */
+    institution?: LocalizedString;
+    date: Temporal.PlainDate;
+    url: string;
+    language: Language;
+    pages?: number;
+    /** The first page */
+    cover: PlaceholderPicture;
+}
+
 export interface PostSeries {
     slug: SeriesSlug;
     title: LocalizedString;

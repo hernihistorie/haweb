@@ -15,6 +15,8 @@
     import ActionButton from "#lib/components/ActionButton.svelte";
     import IconPlay from "@lucide/svelte/icons/play";
     import Figure from "$src/lib/components/Figure.svelte";
+    import PublicationCard from "$src/lib/components/publication/PublicationCard.svelte";
+    import thesis from "$src/data/publications/hrani-sdileni-vzpominani/publication";
     import InterviewBox from "$src/lib/components/interviews/InterviewBox.svelte";
     import { data as chovanecInterview } from "$src/routes/interviews/jiri-chovanec/interview";
     import { data as kukalInterview } from "$src/routes/interviews/tomas-kukal/interview";
@@ -146,14 +148,9 @@
     </p>
 
     <h3><Loc cs="Články a přednášky" en="Articles and Lectures" /></h3>
-    <ul>
-        <li>
-            <Loc
-                cs="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Hraní, sdílení, vzpomínání: Fanouškovské a komunitní aktivity kolem digitální hry Bulánci</i></a>, bakalářská práce, 2026"
-                en="Rudolf Jan Suchý: <a href='https://dspace.cuni.cz/handle/20.500.11956/212593'><i>Playing, Sharing, Remembering: Fan and Community Activities around the Digital Game Bulánci</i></a>, bachelor's thesis, 2026 (in Czech)"
-            />
-        </li>
-    </ul>
+    <div class="publications">
+        <PublicationCard publication={thesis} compact large />
+    </div>
 
     <h3><Loc cs="Rozhovory" en="Interviews" /></h3>
     <h4><Loc cs="Fanoušci" en="Fans" /></h4>
@@ -237,6 +234,13 @@
 
     .web-network:hover {
         border-color: var(--color-primary);
+    }
+
+    .publications {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 1em 0;
     }
 
     .featured-authors {

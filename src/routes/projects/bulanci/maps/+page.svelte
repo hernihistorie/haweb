@@ -4,6 +4,7 @@
     import Loc from "#lib/components/Loc.svelte";
     import MapList from "./MapList.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import thesis from "$src/data/publications/hrani-sdileni-vzpominani/publication";
 
     const { data } = $props();
 </script>
@@ -32,9 +33,8 @@
             nové hráče. S rostoucí dostupností nástrojů pro tvorbu vlastních webových stránek se na
             internetu začaly ve větší míře šířit fanouškovské mapy. <i>Bulánci</i> tak získali druhý
             dech, který jim vydržel přibližně do roku 2012, kdy začalo množství nově zveřejňovaných
-            map postupně klesat. (<a href="https://dspace.cuni.cz/handle/20.500.11956/212593"
-                ><i>Hraní, sdílení, vzpomínání</i></a
-            >, Bakalářská práce, Rudolf Jan Suchý, 2026)
+            map postupně klesat. (<a href={thesis.url}><i><Loc text={thesis.shortTitle} /></i></a>, Bakalářská práce, Rudolf Jan Suchý,
+            {thesis.date.year})
         </p>
         <p>
             Tento archiv obsahuje přibližně <b>750 map</b> od více než <b>160 autorů</b>, které se
@@ -59,9 +59,8 @@
             personal websites became increasingly accessible, fan-made maps began to spread more
             widely across the internet. This gave <i>Bulánci</i>
             a second wind, which lasted until around 2012, when the number of newly published maps gradually
-            began to decline. (<a href="https://dspace.cuni.cz/handle/20.500.11956/212593"
-                ><i>Playing, Sharing, Remembering</i></a
-            >, Bachelor's thesis, Rudolf Jan Suchý, 2026)
+            began to decline. (<a href={thesis.url}><i><Loc text={thesis.shortTitle} /></i></a>, Bachelor's thesis, Rudolf Jan Suchý,
+            {thesis.date.year})
         </p>
         <p>
             This archive contains approximately <b>750 maps</b> by more than <b>160 authors</b> that

@@ -1,6 +1,7 @@
 import { authorsBySlug } from "$src/data/authors";
 import { error } from "@sveltejs/kit";
 import { getListedPosts } from "$src/data/posts";
+import { getAuthorPublications } from "$src/data/publications";
 import type { PageServerLoad } from "./$types";
 
 // Lists what is published, so it is rendered on demand (scripts/build_search_index.ts
@@ -22,5 +23,6 @@ export const load: PageServerLoad = async ({ params }) => {
     return {
         author: author,
         authorPosts,
+        publications: getAuthorPublications(authorSlug),
     };
 };
