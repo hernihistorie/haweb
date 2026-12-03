@@ -10,8 +10,8 @@
         level?: 2 | 3;
         /** Shape which the image is cropped to */
         aspectRatio?: number;
-        /** Show the image whole, however tall or short it gets */
-        uncropped?: boolean;
+        /** Which part of the image stays visible when it's cropped, as in CSS `object-position` */
+        position?: string;
         /** How wide the component is: the first size whose media query matches, as in `<img sizes>` */
         sizes: { media?: string; width: string }[];
         /** For images which might not be scrolled to */
@@ -25,7 +25,7 @@
         alt = "",
         level = 3,
         aspectRatio = 4 / 3,
-        uncropped = false,
+        position,
         sizes,
         lazy = false,
         children,
@@ -33,7 +33,7 @@
 
     const imageRatio = $derived(image.img.w / image.img.h);
     // Images wider than the crop are scaled to its height, so they need more pixels than it's wide
-    const scale = $derived(uncropped ? 1 : Math.max(1, imageRatio / aspectRatio));
+    const scale = $derived(Math.max(1, imageRatio / aspectRatio));
     const imageSizes = $derived(
         sizes
             .map(({ media, width }) => `${media ?? ""} calc(${width} * ${scale.toFixed(2)})`.trim())
@@ -43,8 +43,8 @@
 
 <div
     class="image-title"
-    class:uncropped
-    style:--aspect-ratio={uncropped ? imageRatio : aspectRatio}>
+    style:--aspect-ratio={aspectRatio}
+    style:--object-position={position}>
     <enhanced:img
         src={image}
         sizes={imageSizes}
@@ -70,10 +70,7 @@
         max-height: 24em;
         aspect-ratio: var(--aspect-ratio);
         object-fit: cover;
-    }
-
-    .uncropped img {
-        max-height: none;
+        object-position: var(--object-position, 50% 50%);
     }
 
     .title {
@@ -99,10 +96,6 @@
     @media screen and (max-width: 700px) {
         img {
             min-height: 12em;
-        }
-
-        .uncropped img {
-            min-height: 0;
         }
 
         h2.title {

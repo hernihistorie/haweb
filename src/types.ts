@@ -94,8 +94,8 @@ export interface Project {
     image?: PlaceholderPicture;
     /** Wide banner image for the project page; falls back to `image` */
     bannerImage?: PlaceholderPicture;
-    /** Show the banner whole, instead of cropping it to the usual banner shape */
-    bannerUncropped?: boolean;
+    /** Which part of the banner stays visible when it's cropped, as in CSS `object-position` */
+    bannerPosition?: string;
     /** Thin strip behind the project's name in its menu; falls back to the banner */
     menuImage?: Picture;
     description?: LocalizedString;

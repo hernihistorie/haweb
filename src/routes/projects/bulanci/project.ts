@@ -20,7 +20,7 @@ export const projectBulanci: Project = {
     inMenu: true,
     image: miniature,
     bannerImage: headline,
-    bannerUncropped: true,
+    bannerPosition: "top", // Crop off the bottom of the monitor
     menuImage: menu,
     description: {
         cs: "Kultovní střílečka <i>Bulánci</i> z roku 2001 patřila ve své době mezi nejvíce šířené české hry na internetu. Projekt mapuje internetové aktivity jejích fanoušků a obsahuje archiv přibližně 750 fanouškovských map, přehled 56 webů a rozhovory s fanoušky i autory hry.",

@@ -45,7 +45,7 @@
                 image={bannerImage}
                 level={2}
                 aspectRatio={5 / 2}
-                uncropped={project.bannerUncropped}
+                position={project.bannerPosition}
                 sizes={[{ width: `min(100vw, ${thin ? "800px" : "1400px"})` }]}>
                 <Loc text={project.fullname ?? project.name} />
             </ImageTitle>
