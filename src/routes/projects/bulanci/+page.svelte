@@ -7,7 +7,7 @@
     import MapGallery from "./maps/MapGallery.svelte";
     import { mapListHref } from "./maps/mapList";
     import { AUTHORS_PATH } from "./authors/authorList";
-    import FeaturedAuthor from "./authors/FeaturedAuthor.svelte";
+    import AuthorGallery from "./authors/AuthorGallery.svelte";
     import { WEBS_PATH } from "./webs/webList";
     import WebNetworkPreview from "./webs/WebNetworkPreview.svelte";
     import { localizeHref } from "$src/lib/paraglide/runtime";
@@ -181,15 +181,11 @@
     <h3><Loc cs="Autoři a kolektivy" en="Creators and Collectives" /></h3>
     <p>
         <Loc
-            cs="Mapy a weby vytvořily desítky fanoušků a klanů. Se čtyřmi z nich jsme vedli rozhovory."
-            en="The maps and websites were made by dozens of fans and clans. We interviewed four of them."
+            cs="Mapy a weby vytvořily desítky fanoušků a klanů. Zde jsou autoři, kteří vytvořili nejvíce map."
+            en="The maps and websites were made by dozens of fans and clans. Here are the creators who made the most maps."
         />
     </p>
-    <div class="featured-authors">
-        {#each data.interviewees as author (author.slug)}
-            <FeaturedAuthor {author} compact />
-        {/each}
-    </div>
+    <AuthorGallery authors={data.topAuthors} />
     <p class="show-all">
         <Arrow href={localizeHref(`${AUTHORS_PATH}/`)}>
             <Loc cs="Zobrazit všech" en="Show all" />
@@ -241,11 +237,5 @@
         flex-direction: column;
         gap: 12px;
         margin: 1em 0;
-    }
-
-    .featured-authors {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(19em, 100%), 1fr));
-        gap: 1.25em 1.5em;
     }
 </style>
