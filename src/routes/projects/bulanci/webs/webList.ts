@@ -64,7 +64,7 @@ export const WEB_FEATURE_GROUPS: WebFeatureGroup[] = [
     },
 ];
 
-/** The first is the default */
+/** The first is the default, except on narrow screens, which get the table */
 export const WEB_VIEWS = ["network", "timeline", "table"] as const;
 export type WebView = (typeof WEB_VIEWS)[number];
 

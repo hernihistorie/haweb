@@ -2,6 +2,7 @@
     import { page } from "$app/state";
     import { afterNavigate } from "$app/navigation";
     import { onMount } from "svelte";
+    import { MediaQuery } from "svelte/reactivity";
     import { useDebounce } from "runed";
     import Loc from "#lib/components/Loc.svelte";
     import { czechPlural, englishPlural, loc } from "$src/lib/loc";
@@ -39,8 +40,13 @@
 
     const params = $derived(mounted ? page.url.searchParams : new URLSearchParams());
 
+    // The graphs are too cramped on phones, so they get the table unless they ask otherwise.
+    // Like the URL, it's only read once mounted.
+    const narrowScreen = new MediaQuery("max-width: 600px");
+    const defaultView: WebView = $derived(mounted && narrowScreen.current ? "table" : WEB_VIEWS[0]);
+
     const view: WebView = $derived(
-        WEB_VIEWS.find((view) => view === params.get("view")) ?? WEB_VIEWS[0],
+        WEB_VIEWS.find((view) => view === params.get("view")) ?? defaultView,
     );
     const sort = $derived(parseWebSort(params.get("sort")));
     const hosting = $derived(params.get("hosting") ?? "");
@@ -120,7 +126,7 @@
     );
 
     function setView(newView: WebView) {
-        setUrlParams({ view: newView === WEB_VIEWS[0] ? null : newView });
+        setUrlParams({ view: newView === defaultView ? null : newView });
     }
 
     const viewOptions: {
