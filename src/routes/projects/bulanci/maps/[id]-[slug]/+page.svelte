@@ -158,8 +158,7 @@
                             cs: "Snímek mapy ze hry",
                             en: "In-game screenshot of the map",
                         })}
-                        sizes="(max-width: 760px) calc(100vw - 2em), 800px"
-                    />
+                        sizes="(max-width: 760px) calc(100vw - 2em), 800px" />
                 {/if}
             </MapMonitor>
             {#if playing}
@@ -178,37 +177,42 @@
 
         <aside class="side">
             <div class="side-top">
-                <dl class="meta">
-                    <dt>
-                        {#if map.authors.length > 1}<IconUsers size="1em" />{:else}<IconUser
-                                size="1em"
-                            />{/if}
-                        <Loc text={authorsLabel} />
-                    </dt>
-                    <dd>
-                        {#each map.authors as author, i (author)}
-                            {#if i > 0},{" "}{/if}<a href={authorHref(author)}>{author}</a>
-                        {:else}
-                            <a href={mapListHref({ author: UNKNOWN })} class="unknown">
-                                <Loc cs="neznámý" en="unknown" />
-                            </a>
-                        {/each}
-                    </dd>
+                <dl class="meta summary">
+                    <div>
+                        <dt>
+                            {#if map.authors.length > 1}<IconUsers size="1em" />{:else}<IconUser
+                                    size="1em" />{/if}
+                            <Loc text={authorsLabel} />
+                        </dt>
+                        <dd>
+                            {#each map.authors as author, i (author)}
+                                {#if i > 0},{" "}{/if}<a href={authorHref(author)}>{author}</a>
+                            {:else}
+                                <a href={mapListHref({ author: UNKNOWN })} class="unknown">
+                                    <Loc cs="neznámý" en="unknown" />
+                                </a>
+                            {/each}
+                        </dd>
+                    </div>
 
-                    <dt><IconCalendar size="1em" /> <Loc cs="Rok" en="Year" /></dt>
-                    <dd>
-                        {#if map.year}
-                            <a href={mapListHref({ year: String(map.year) })}>{map.year}</a>
-                        {:else}
-                            <a href={mapListHref({ year: UNKNOWN })} class="unknown">
-                                <Loc cs="neznámý" en="unknown" />
-                            </a>
-                        {/if}
-                    </dd>
+                    <div>
+                        <dt><IconCalendar size="1em" /> <Loc cs="Rok" en="Year" /></dt>
+                        <dd>
+                            {#if map.year}
+                                <a href={mapListHref({ year: String(map.year) })}>{map.year}</a>
+                            {:else}
+                                <a href={mapListHref({ year: UNKNOWN })} class="unknown">
+                                    <Loc cs="neznámý" en="unknown" />
+                                </a>
+                            {/if}
+                        </dd>
+                    </div>
 
                     {#if map.music}
-                        <dt><IconMusic size="1em" /> <Loc cs="Hudba" en="Music" /></dt>
-                        <dd>{map.music}</dd>
+                        <div class="wide">
+                            <dt><IconMusic size="1em" /> <Loc cs="Hudba" en="Music" /></dt>
+                            <dd>{map.music}</dd>
+                        </div>
                     {/if}
                 </dl>
 
@@ -250,8 +254,7 @@
                                     cs: "Načítací obrazovka mapy",
                                     en: "Loading screen of the map",
                                 })}
-                                sizes="(max-width: 760px) 60vw, 400px"
-                            />
+                                sizes="(max-width: 760px) 60vw, 400px" />
                         </MapMonitor>
                     </div>
                 </figure>
@@ -289,7 +292,8 @@
                                     {#if place.kind === "storage"}
                                         <IconCloud size="1em" class="place-icon" />
                                         {place.service}
-                                        {#if place.count > 1}<span class="muted">({place.count}×)</span
+                                        {#if place.count > 1}<span class="muted"
+                                                >({place.count}×)</span
                                             >{/if}
                                     {:else}
                                         <IconGlobe size="1em" class="place-icon" />
@@ -471,6 +475,17 @@
         width: auto;
     }
 
+    /* Author and year side by side; the music's titles are long, so it gets the whole width */
+    .summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1em;
+    }
+
+    .summary .wide {
+        grid-column: 1 / -1;
+    }
+
     .meta dt {
         display: grid;
         grid-template-columns: var(--icon-slot) 1fr;
@@ -609,8 +624,7 @@
         box-sizing: border-box;
         width: min(
             100cqw,
-            (100cqh - var(--caption-height) - var(--bezel) - var(--chin)) * 4 / 3 + 2 *
-                var(--bezel)
+            (100cqh - var(--caption-height) - var(--bezel) - var(--chin)) * 4 / 3 + 2 * var(--bezel)
         );
     }
 
