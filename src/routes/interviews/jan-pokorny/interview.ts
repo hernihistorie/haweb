@@ -35,8 +35,8 @@ export const data: InterviewData = {
     // audio_duration: 7266, // duration must be correct
     narrator: JP,
     interview: {
-        date: Temporal.PlainDate.from("2026-07-18"),
-        length: "00:40:05",
+        date: Temporal.PlainDate.from("2026-09-07"),
+        length: "00:20:57",
         place: {cs: "Online", en: "Online"},
         languages: [czech],
         interviewer: RS,
