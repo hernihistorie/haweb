@@ -24,6 +24,7 @@
     import { data as pokornyInterview } from "$src/routes/interviews/jan-pokorny/interview";
     import { data as hurnikovaInterview } from "$src/routes/interviews/kamila-hurnikova/interview";
     import { data as kopeckyInterview } from "$src/routes/interviews/lubor-kopecky/interview";
+    import AssetList from "$src/lib/components/asset/AssetList.svelte";
 
     const { data } = $props();
 
@@ -211,6 +212,8 @@
             <Loc cs="webů" en="websites" />
         </Arrow>
     </p>
+
+    <AssetList withHeading assetTagId={30} />
 </ProjectPage>
 
 <style>
