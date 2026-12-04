@@ -219,6 +219,7 @@
 <style>
     .play {
         margin: 1.5em 0;
+        text-align: center;
     }
 
     .show-all {
