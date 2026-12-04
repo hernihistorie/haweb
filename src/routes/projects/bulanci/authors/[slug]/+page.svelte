@@ -44,7 +44,11 @@
 <BulanciMenu />
 
 <article class="author-page">
-    <div class="thin">
+    <!-- A card like the profiles of the association's members and community -->
+    <div class="thin card">
+        <div class="card-header">
+            <Loc cs="Autor obsahu do Bulánků" en="Bulánci content creator" />
+        </div>
         <div class="header" class:with-photo={author.interview?.photo}>
             {#if author.interview?.photo}
                 <img class="photo" src={author.interview.photo} alt={author.interview.name} />
@@ -121,7 +125,7 @@
         </div>
 
         {#if author.description}
-            <section>
+            <section class="bio-section">
                 <p class="bio">{@html formatInlineHtml(loc(author.description))}</p>
             </section>
         {/if}
@@ -148,6 +152,33 @@
         overflow-wrap: anywhere;
     }
 
+    /* The same border and header strip as ProfilePage's card */
+    .card {
+        margin-top: 1em;
+        border: 4px solid var(--color-secondary);
+    }
+
+    .card-header {
+        padding: 0.4em 1em;
+        border-bottom: 4px solid var(--color-secondary);
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .card .header {
+        padding: 1em;
+    }
+
+    .card .bio-section {
+        margin: 0;
+        padding: 1em;
+        border-top: 4px solid var(--color-secondary);
+    }
+
+    .bio {
+        margin: 0;
+    }
+
     .kind {
         margin-left: 0.25em;
         color: var(--color-text-muted);
@@ -161,7 +192,6 @@
         grid-template-columns: 200px minmax(0, 1fr);
         gap: 1.5em;
         align-items: start;
-        margin-top: 0.5em;
     }
 
     .photo {

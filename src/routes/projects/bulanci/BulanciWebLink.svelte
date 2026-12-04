@@ -17,16 +17,17 @@
     A documented website links to its own page. Other websites are only known by their domain.
 -->
 {#if web}
-    <a href={webHref(web)}>{domain}</a>{#if showName && web.shownName}
-        <span class="name" lang="cs">{web.shownName}</span>
-    {/if}
+    <!-- A space rather than a margin, so that the line can wrap between them -->
+    <a href={webHref(web)}>{domain}</a>{#if showName && web.shownName}{" "}<span
+            class="name"
+            lang="cs">{web.shownName}</span
+        >{/if}
 {:else}
     {domain}
 {/if}
 
 <style>
     .name {
-        margin-left: 0.3em;
         color: var(--color-text-muted);
         font-size: 0.85em;
     }
