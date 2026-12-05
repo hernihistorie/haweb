@@ -8,11 +8,19 @@
     } = $props();
 </script>
 
-<p>
+<p class="photo-credit">
     <IconCamera />
     <Loc cs="Foto" en="Photo" />:
     {@render props.children?.()}
 </p>
 
 <style>
+    /* Keep the credit close to the photo directly above it */
+    :global(figure:has(+ .photo-credit)) {
+        margin-bottom: 0.25em;
+    }
+
+    .photo-credit {
+        margin-top: 0;
+    }
 </style>

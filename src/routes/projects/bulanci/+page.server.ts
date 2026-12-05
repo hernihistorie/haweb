@@ -11,7 +11,7 @@ import type { PageServerLoad } from "./$types";
 const TOP_MAPS_LIMIT = 9;
 
 /** How many of the most prolific individual authors are shown before linking to all of them */
-const TOP_AUTHORS_LIMIT = 8;
+const TOP_AUTHORS_LIMIT = 6;
 
 export const load: PageServerLoad = async () => {
     return {

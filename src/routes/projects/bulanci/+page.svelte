@@ -25,6 +25,8 @@
     import { data as hurnikovaInterview } from "$src/routes/interviews/kamila-hurnikova/interview";
     import { data as kopeckyInterview } from "$src/routes/interviews/lubor-kopecky/interview";
     import AssetList from "$src/lib/components/asset/AssetList.svelte";
+    import PhotoCredit from "$src/lib/components/PhotoCredit.svelte";
+    import { articleImages } from "$src/lib/articleImages";
 
     const { data } = $props();
 
@@ -37,7 +39,26 @@
     const authorInterviews = [hurnikovaInterview, kopeckyInterview];
 
     const websHref = $derived(localizeHref(`${WEBS_PATH}/`));
+
+    const img = articleImages(
+        import.meta.glob("./img/bulanci_internet.jpg", {
+            eager: true,
+            query: "?w=1280;640&enhanced&placeholder",
+            import: "default",
+        }),
+        import.meta.glob("./img/bulanci_internet.jpg", { eager: true, import: "default" }),
+        import.meta.glob("./img/bulanci_internet.jpg", {
+            eager: true,
+            query: "?as=meta:width;height",
+            import: "default",
+        }),
+    );
 </script>
+
+{#snippet internetPhoto()}
+    <Figure image={img["bulanci_internet.jpg"]} />
+    <PhotoCredit>Tomáš "Čápa" Čapek</PhotoCredit>
+{/snippet}
 
 <BulanciMenu />
 
@@ -84,6 +105,8 @@
                 obsah do hry.
             </p>
 
+            {@render internetPhoto()}
+
             <p>
                 Tento archivní projekt mapuje právě internetové aktivity spojené s touto kultovní
                 českou hrou. Naleznete v něm rozhovory se čtyřmi fanoušky vedené metodou orální
@@ -125,6 +148,8 @@
                 online fan community emerged. Its members began organizing online matches, forming gaming
                 clans, and creating websites and their own content for the game.
             </p>
+
+            {@render internetPhoto()}
 
             <p>
                 This archival project documents precisely these online activities surrounding this
@@ -198,8 +223,8 @@
     <h3><Loc cs="Fanouškovské weby" en="Fan websites" /></h3>
     <p>
         <Loc
-            cs="Fanoušci o hře vytvářeli vlastní weby a navzájem na ně odkazovali. Podívejte se, jak byly propojené."
-            en="Fans made their own websites about the game and linked to each other's. See how they were connected."
+            cs="Fanoušci o hře vytvářeli vlastní weby a navzájem na sebe odkazovali. Podívejte se, jak byly propojené, a brouzdejte archiv."
+            en="Fans made their own websites about the game and linked to each other's. See how they were connected, and browse the archive."
         />
     </p>
     <a class="web-network" href={websHref} tabindex="-1" aria-hidden="true">
