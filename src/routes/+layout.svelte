@@ -38,7 +38,7 @@
 <Header menuProjects={data.menuProjects} />
 
 <main data-pagefind-ignore={page.data.hideFromSearch ? "all" : undefined}>
-    <!-- Unreleased pages are already reachable on the production site, so they say they're drafts -->
+    <!-- Unreleased posts are already reachable on the production site, so they say they're drafts -->
     {#if page.data.unreleased && !dev}
         <UnreleasedNotice of={page.data.unreleased} />
     {/if}

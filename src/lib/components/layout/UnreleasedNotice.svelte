@@ -3,14 +3,10 @@
     import Notice from "#lib/components/Notice.svelte";
     import type { LocalizedString, PostKind } from "$src/types";
 
-    /** Says a page is a draft of a project or a post which isn't released yet */
-    let { of }: { of: "project" | PostKind } = $props();
+    /** Says a page is a draft of a post which isn't released yet */
+    let { of }: { of: PostKind } = $props();
 
-    const TEXTS: Record<"project" | PostKind, LocalizedString> = {
-        project: {
-            cs: "Pracovní verze – projekt ještě není vydaný",
-            en: "Draft – the project hasn't been released yet",
-        },
+    const TEXTS: Record<PostKind, LocalizedString> = {
         article: {
             cs: "Pracovní verze – článek ještě není vydaný",
             en: "Draft – the article hasn't been published yet",

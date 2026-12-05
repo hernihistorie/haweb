@@ -1,4 +1,5 @@
 import { projects } from "$src/data/projects";
+import { isProjectWip } from "#lib/projects.js";
 import type { LayoutServerLoad } from "./$types";
 
 // For adapter-static -- see https://kit.svelte.dev/docs/adapter-static
@@ -10,5 +11,5 @@ export const trailingSlash = "always";
 export const load: LayoutServerLoad = () => ({
     menuProjects: projects
         .filter((project) => project.inMenu)
-        .map(({ name, url }) => ({ name, url })),
+        .map((project) => ({ name: project.name, url: project.url, wip: isProjectWip(project) })),
 });

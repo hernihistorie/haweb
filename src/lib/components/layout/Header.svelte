@@ -10,6 +10,7 @@
     import { getLocale, localizeHref } from "#lib/paraglide/runtime.js";
     import { beforeNavigate } from "$app/navigation";
     import SearchLink from "./SearchLink.svelte";
+    import WipBadge from "#lib/components/project/WipBadge.svelte";
     import { page } from "$app/state";
     import { pathnameStartswith } from "$src/lib/util";
     import { loc } from "$src/lib/loc";
@@ -21,11 +22,13 @@
         submenu?: MenuItem[];
         /** Other pages, not in the submenu, where the item is active */
         alsoActive?: string[];
+        /** Marked as WIP, for unreleased projects listed in dev */
+        wip?: boolean;
     };
 
     interface Props {
         /** Projects in the projects submenu */
-        menuProjects: Pick<Project, "name" | "url">[];
+        menuProjects: (Pick<Project, "name" | "url"> & { wip: boolean })[];
     }
 
     let { menuProjects }: Props = $props();
@@ -50,7 +53,7 @@
                     url: "/projects",
                     name: { cs: "<b>Naše projekty</b>", en: "<b>Our projects</b>" },
                 },
-                ...menuProjects.map(({ name, url = "" }) => ({ name, url })),
+                ...menuProjects.map(({ name, url = "", wip }) => ({ name, url, wip })),
             ],
         },
         {
@@ -180,7 +183,8 @@
                                                 : subMenuItem.url}
                                             onclick={resetExpandedMenu}
                                         >
-                                            <Loc text={subMenuItem.name} />
+                                            <Loc text={subMenuItem.name} />{#if subMenuItem.wip}<WipBadge
+                                                />{/if}
                                         </a>
                                     </li>
                                 {/each}

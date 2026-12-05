@@ -111,6 +111,8 @@ export interface Project {
      * and search, though its pages are up. Its pages must use `#lib/server/release.js` for search.
      */
     releaseDate?: Temporal.PlainDate | Temporal.PlainDateTime;
+    /** Not released yet and without a release date: left out as with a future `releaseDate` */
+    draft?: boolean;
 }
 
 export type PostKind = "news" | "article" | "video";

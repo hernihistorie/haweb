@@ -1,7 +1,9 @@
 <script lang="ts">
     import ThinBox from "#lib/components/ThinBox.svelte";
     import Loc from "#lib/components/Loc.svelte";
+    import WipBadge from "#lib/components/project/WipBadge.svelte";
     import { projects } from "$src/data/projects";
+    import { isProjectWip } from "#lib/projects.js";
 
     interface Props {
         all: boolean;
@@ -18,9 +20,11 @@
     {#each shownProjects as project (project.url)}
         <ThinBox project={all} href={project.url} img={project.image} show_arrow={false}>
             {#snippet heading()}
-                <Loc text={project.name} />
+                <Loc text={project.name} />{#if isProjectWip(project)}<WipBadge />{/if}
             {/snippet}
-            <p><Loc text={project.description} /></p>
+            {#if project.description}
+                <p><Loc text={project.description} /></p>
+            {/if}
         </ThinBox>
     {/each}
 </div>

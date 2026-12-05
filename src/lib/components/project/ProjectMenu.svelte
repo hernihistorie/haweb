@@ -4,6 +4,8 @@
     import { localizeHref } from "#lib/paraglide/runtime.js";
     import Loc from "#lib/components/Loc.svelte";
     import PipeList from "#lib/components/PipeList.svelte";
+    import WipBadge from "#lib/components/project/WipBadge.svelte";
+    import { isProjectWip } from "#lib/projects.js";
 
     interface Props {
         project: Project;
@@ -20,6 +22,10 @@
 </script>
 
 <nav class="project-menu" data-pagefind-ignore>
+    <!-- Also outside dev, as the pages of unreleased projects are up already -->
+    {#if isProjectWip(project)}
+        <WipBadge before />
+    {/if}
     <a {href} class="name">
         {#if image}
             <enhanced:img src={image} sizes="330px" alt="" decoding="async" />

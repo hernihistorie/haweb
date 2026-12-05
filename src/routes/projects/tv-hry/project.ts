@@ -1,6 +1,6 @@
 import type { Project } from "$src/types";
 
-// Not listed in src/data/projects.ts yet: the project is a draft, reachable only by its address
+// A draft: listed only in dev, elsewhere reachable only by its address
 export const projectTvGames: Project = {
     name: {
         cs: "TV hry",
@@ -12,5 +12,7 @@ export const projectTvGames: Project = {
     },
     type: "project",
     url: "/projects/tv-hry/",
+    draft: true,
+    inMenu: true,
     // TODO: a description, once the project's page says what the project is
 };
