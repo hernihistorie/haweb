@@ -27,6 +27,14 @@
                 <em><Loc cs="Načítá se předmět..." en="Loading item..." /></em>
             {:then data}
                 {#if data}
+                    <!-- Floated, so it comes first and the text flows around it -->
+                    {#if data.picture.url}
+                        <a href={localizeHref(data.inventory_url)} class="asset-photo">
+                            <Lazy height={200} width={334} keep={true}>
+                                <img src={data.picture.url} class="asset-img" alt="" />
+                            </Lazy>
+                        </a>
+                    {/if}
                     <div>
                         <div class="asset-name">
                             <a href={localizeHref(data.inventory_url)}>
@@ -59,13 +67,6 @@
                                 url={data.primary_document_path} />
                         {/if}
                     </div>
-                    {#if data.picture.url}
-                        <a href={localizeHref(data.inventory_url)} class="asset-photo">
-                            <Lazy height={200} width={334} keep={true}>
-                                <img src={data.picture.url} class="asset-img" alt="" />
-                            </Lazy>
-                        </a>
-                    {/if}
                 {:else}
                     <em
                         ><Loc
@@ -94,17 +95,17 @@
         font-weight: bold;
     }
     .asset {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
+        /* Contain the floated photo */
+        display: flow-root;
     }
 
     .asset-photo {
         display: block;
+        float: right;
         margin-right: 4px;
-        margin-left: 16px;
+        margin-left: 28px;
+        margin-bottom: 12px;
         width: 334px;
-        flex-shrink: 0;
     }
 
     .asset-img {
@@ -127,11 +128,8 @@
     }
 
     @container (max-width: 440px) {
-        .asset {
-            flex-direction: column-reverse;
-            gap: 0;
-        }
         .asset-photo {
+            float: none;
             width: 100%;
             max-width: 334px;
             margin-left: 0;
