@@ -42,6 +42,7 @@
                     {sort}
                     spec={interviewSort}
                     {onsort} />
+                <th><Loc cs="Projekt a tazatelé" en="Project and interviewers" /></th>
                 <SortableHeader
                     key="recorded"
                     label={{ cs: "Nahráno", en: "Recorded" }}
@@ -61,7 +62,6 @@
                     {sort}
                     spec={interviewSort}
                     {onsort} />
-                <th><Loc cs="Projekt a tazatelé" en="Project and interviewers" /></th>
             </tr>
         </thead>
         <tbody>
@@ -93,17 +93,6 @@
                         {/if}
                         <InterviewStatusCapsule status={interview.status} />
                     </td>
-                    <td class="date">{formatPostDate(details.date)}</td>
-                    <td class="length">
-                        {#if length !== undefined}{formatLength(length)}{:else}<NoValue />{/if}
-                    </td>
-                    <td class="date">
-                        {#if interview.status === "published" && details.publication_date}
-                            {formatPostDate(details.publication_date)}
-                        {:else}
-                            <NoValue />
-                        {/if}
-                    </td>
                     <td class="project">
                         {#if details.project}
                             {#if details.project.url}
@@ -122,6 +111,17 @@
                                 <IconMic size="1em" />
                                 {interviewers.map((person) => person.name).join(", ")}
                             </span>
+                        {/if}
+                    </td>
+                    <td class="date">{formatPostDate(details.date)}</td>
+                    <td class="length">
+                        {#if length !== undefined}{formatLength(length)}{:else}<NoValue />{/if}
+                    </td>
+                    <td class="date">
+                        {#if interview.status === "published" && details.publication_date}
+                            {formatPostDate(details.publication_date)}
+                        {:else}
+                            <NoValue />
                         {/if}
                     </td>
                 </tr>
