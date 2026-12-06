@@ -1,30 +1,19 @@
 <script lang="ts">
-    import { page } from "$app/state";
-    import { afterNavigate } from "$app/navigation";
-    import { setUrlParams } from "../listParams";
-    import { onMount } from "svelte";
-    import { useDebounce } from "runed";
     import type { BulanciMap } from "$src/data/bulanci/maps.server";
     import { bulanciPlaceGroup, type BulanciPlaceGroup } from "$src/data/bulanci/places";
     import Loc from "#lib/components/Loc.svelte";
     import Pagination from "#lib/components/Pagination.svelte";
+    import ListSummary from "#lib/components/list/ListSummary.svelte";
+    import ListToolbar from "#lib/components/list/ListToolbar.svelte";
+    import SearchInput from "#lib/components/list/SearchInput.svelte";
+    import SortSelect from "#lib/components/list/SortSelect.svelte";
+    import ViewToggle, { GALLERY_VIEW, TABLE_VIEW } from "#lib/components/list/ViewToggle.svelte";
+    import { ListParams } from "$src/lib/list/listParams.svelte";
+    import { compareStrings, matchesSearch, searchText } from "$src/lib/list/search";
     import { loc } from "$src/lib/loc";
-    import IconLayoutGrid from "@lucide/svelte/icons/layout-grid";
-    import IconTable from "@lucide/svelte/icons/table";
     import MapGallery from "./MapGallery.svelte";
     import MapTable from "./MapTable.svelte";
-    import {
-        compareMaps,
-        compareStrings,
-        DEFAULT_SORT,
-        formatSort,
-        normalizeForSearch,
-        PAGE_SIZE,
-        parseSort,
-        UNKNOWN,
-        type Sort,
-        type View,
-    } from "./mapList";
+    import { compareMaps, mapSort, PAGE_SIZE, UNKNOWN } from "./mapList";
 
     interface Props {
         maps: BulanciMap[];
@@ -34,46 +23,20 @@
 
     let { maps, authorFilter = true }: Props = $props();
 
-    // The page is prerendered without any query, so the URL is only read once
-    // mounted, so that hydration matches the prerendered HTML
-    let mounted = $state(false);
-    onMount(() => (mounted = true));
+    const list = new ListParams();
 
-    const params = $derived(mounted ? page.url.searchParams : new URLSearchParams());
-
-    const view: View = $derived(params.get("view") === "table" ? "table" : "gallery");
-    const sort = $derived(parseSort(params.get("sort")));
-    const author = $derived(params.get("author") ?? "");
-    const year = $derived(params.get("year") ?? "");
-    const place = $derived(params.get("place") ?? "");
-    const urlPage = $derived(Math.max(1, parseInt(params.get("page") ?? "", 10) || 1));
-
-    // The search is kept locally so that typing isn't disrupted by URL updates.
-    // It's synced from the URL when navigating, e.g. with the back button.
-    let query = $state("");
-    afterNavigate((navigation) => {
-        if (navigation.type !== "goto") {
-            query = page.url.searchParams.get("q") ?? "";
-        }
-    });
-
-    /** Sets a filter, going back to the first page */
-    function setFilter(changes: Record<string, string | null>, options?: { replace?: boolean }) {
-        setUrlParams({ ...changes, page: null }, options);
-    }
-
-    const updateQueryParam = useDebounce(
-        () => setFilter({ q: query.trim() }, { replace: true }),
-        300,
-    );
+    const viewOptions = [GALLERY_VIEW, TABLE_VIEW];
+    const view = $derived(list.view(viewOptions.map((option) => option.value)));
+    const sort = $derived(list.sort(mapSort));
+    const author = $derived(list.get("author"));
+    const year = $derived(list.get("year"));
+    const place = $derived(list.get("place"));
 
     const searchIndex = $derived(
         new Map(
             maps.map((map) => [
                 map,
-                normalizeForSearch(
-                    [map.name, map.filename, ...map.authors, map.music ?? ""].join("\n"),
-                ),
+                searchText([map.name, map.filename, ...map.authors, map.music]),
             ]),
         ),
     );
@@ -133,9 +96,8 @@
         maps.filter((map) => map.placesOfOccurrence.length === 0).length,
     );
 
-    const filteredMaps = $derived.by(() => {
-        const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
-        return maps
+    const filteredMaps = $derived(
+        maps
             .filter((map) => {
                 if (
                     author === UNKNOWN
@@ -156,34 +118,17 @@
                 ) {
                     return false;
                 }
-                const text = searchIndex.get(map)!;
-                return terms.every((term) => text.includes(term));
+                return matchesSearch(searchIndex.get(map)!, list.terms);
             })
-            .sort((a, b) => compareMaps(a, b, sort));
-    });
+            .sort((a, b) => compareMaps(a, b, sort)),
+    );
 
     const pageCount = $derived(Math.max(1, Math.ceil(filteredMaps.length / PAGE_SIZE)));
-    // While the search is being typed, the page param is about to be reset
-    const currentPage = $derived(
-        query.trim() === (params.get("q") ?? "") ? Math.min(urlPage, pageCount) : 1,
-    );
+    const currentPage = $derived(list.page(pageCount));
     const pageStart = $derived((currentPage - 1) * PAGE_SIZE);
     const pageMaps = $derived(filteredMaps.slice(pageStart, pageStart + PAGE_SIZE));
 
-    function setPage(pageNum: number) {
-        setUrlParams({ page: pageNum > 1 ? String(pageNum) : null });
-    }
-
-    function setSort(newSort: Sort) {
-        const value = formatSort(newSort);
-        setFilter({ sort: value === formatSort(DEFAULT_SORT) ? null : value });
-    }
-
-    function setView(newView: View) {
-        setUrlParams({ view: newView === "gallery" ? null : newView });
-    }
-
-    const sortOptions: { value: string; label: { cs: string; en: string } }[] = [
+    const sortOptions = [
         { value: "-places", label: { cs: "Nejvíce výskytů", en: "Most occurrences" } },
         { value: "places", label: { cs: "Nejméně výskytů", en: "Fewest occurrences" } },
         { value: "name", label: { cs: "Název A–Z", en: "Name A–Z" } },
@@ -196,25 +141,17 @@
 </script>
 
 <section id="maps" class="map-list">
-    <div class="toolbar">
-        <input
-            type="search"
-            class="search"
-            placeholder={loc({
-                cs: "Hledat název, autora, hudbu…",
-                en: "Search name, author, music…",
-            })}
-            aria-label={loc({ cs: "Hledat mapy", en: "Search maps" })}
-            bind:value={query}
-            oninput={updateQueryParam}
-        />
+    <ListToolbar>
+        <SearchInput
+            {list}
+            placeholder={{ cs: "Hledat název, autora, hudbu…", en: "Search name, author, music…" }}
+            label={{ cs: "Hledat mapy", en: "Search maps" }} />
 
         {#if authorFilter}
             <select
                 aria-label={loc({ cs: "Autor", en: "Author" })}
                 value={author}
-                onchange={(e) => setFilter({ author: e.currentTarget.value })}
-            >
+                onchange={(e) => list.set({ author: e.currentTarget.value })}>
                 <option value="">{loc({ cs: "Všichni autoři", en: "All authors" })}</option>
                 <option value={UNKNOWN}>
                     {loc({ cs: "Neznámý autor", en: "Unknown author" })}
@@ -231,8 +168,7 @@
         <select
             aria-label={loc({ cs: "Rok", en: "Year" })}
             value={year}
-            onchange={(e) => setFilter({ year: e.currentTarget.value })}
-        >
+            onchange={(e) => list.set({ year: e.currentTarget.value })}>
             <option value="">{loc({ cs: "Všechny roky", en: "All years" })}</option>
             {#each yearOptions as option (option.year)}
                 <option value={String(option.year)}>
@@ -248,8 +184,7 @@
         <select
             aria-label={loc({ cs: "Výskyt", en: "Found in" })}
             value={place}
-            onchange={(e) => setFilter({ place: e.currentTarget.value })}
-        >
+            onchange={(e) => list.set({ place: e.currentTarget.value })}>
             <option value="">{loc({ cs: "Všechny výskyty", en: "Found anywhere" })}</option>
             <optgroup label={loc({ cs: "Weby", en: "Websites" })}>
                 {#each placeOptions.webs as option (option.key)}
@@ -273,129 +208,42 @@
             {/if}
         </select>
 
-        <select
-            aria-label={loc({ cs: "Řazení", en: "Sort by" })}
-            value={formatSort(sort)}
-            onchange={(e) => setSort(parseSort(e.currentTarget.value))}
-        >
-            {#each sortOptions as option (option.value)}
-                <option value={option.value}>{loc(option.label)}</option>
-            {/each}
-        </select>
+        <SortSelect {list} spec={mapSort} options={sortOptions} />
 
-        <div class="view-toggle" role="group" aria-label={loc({ cs: "Zobrazení", en: "View" })}>
-            <button
-                class:active={view === "gallery"}
-                aria-pressed={view === "gallery"}
-                title={loc({ cs: "Galerie", en: "Gallery" })}
-                onclick={() => setView("gallery")}
-            >
-                <IconLayoutGrid size="1em" />
-                <span><Loc cs="Galerie" en="Gallery" /></span>
-            </button>
-            <button
-                class:active={view === "table"}
-                aria-pressed={view === "table"}
-                title={loc({ cs: "Tabulka", en: "Table" })}
-                onclick={() => setView("table")}
-            >
-                <IconTable size="1em" />
-                <span><Loc cs="Tabulka" en="Table" /></span>
-            </button>
-        </div>
-    </div>
+        <ViewToggle {list} options={viewOptions} value={view} />
+    </ListToolbar>
 
-    <div class="count-pagination">
-        <p class="summary" aria-live="polite">
-            {#if filteredMaps.length === 0}
-                <Loc
-                    cs="Žádné mapy neodpovídají zadaným filtrům."
-                    en="No maps match the filters."
-                />
-            {:else}
-                <Loc cs="Mapy" en="Maps" />
-                {pageStart + 1}–{pageStart + pageMaps.length}
-                <Loc cs="z" en="of" />
-                {filteredMaps.length}
-            {/if}
-        </p>
-        <Pagination bind:page={() => currentPage, setPage} {pageCount} scrollTarget="#maps" />
-    </div>
+    <ListSummary>
+        {#if filteredMaps.length === 0}
+            <Loc cs="Žádné mapy neodpovídají zadaným filtrům." en="No maps match the filters." />
+        {:else}
+            <Loc cs="Mapy" en="Maps" />
+            {pageStart + 1}–{pageStart + pageMaps.length}
+            <Loc cs="z" en="of" />
+            {filteredMaps.length}
+        {/if}
+        {#snippet pagination()}
+            <Pagination
+                bind:page={() => currentPage, (page) => list.setPage(page)}
+                {pageCount}
+                scrollTarget="#maps" />
+        {/snippet}
+    </ListSummary>
 
     {#if view === "gallery"}
         <MapGallery maps={pageMaps} />
     {:else}
-        <MapTable maps={pageMaps} {sort} onsort={setSort} />
+        <MapTable maps={pageMaps} {sort} onsort={(sort) => list.setSort(mapSort, sort)} />
     {/if}
 
-    <Pagination bind:page={() => currentPage, setPage} {pageCount} scrollTarget="#maps" />
+    <Pagination
+        bind:page={() => currentPage, (page) => list.setPage(page)}
+        {pageCount}
+        scrollTarget="#maps" />
 </section>
 
 <style>
     .map-list {
         scroll-margin-top: 1em;
-    }
-
-    .count-pagination {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 4px;
-    }
-
-    .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5em;
-        margin: 1.5em 0 0.5em;
-    }
-
-    .toolbar input,
-    .toolbar select,
-    .toolbar button {
-        margin: 0;
-        font-size: 1rem;
-        padding: 0.4em 0.6em;
-    }
-
-    .search {
-        flex: 1 1 16em;
-        min-width: 0;
-    }
-
-    .count {
-        color: var(--color-text-muted);
-        font-weight: normal;
-    }
-
-    .view-toggle {
-        display: flex;
-        margin-left: auto;
-    }
-
-    .view-toggle button {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35em;
-    }
-
-    .view-toggle button + button {
-        border-left: none;
-    }
-
-    .summary {
-        color: var(--color-text-muted);
-        margin: 0 0 0.75em;
-    }
-
-    @media (max-width: 600px) {
-        .toolbar select {
-            flex: 1 1 auto;
-        }
-
-        .view-toggle {
-            margin-left: 0;
-        }
     }
 </style>

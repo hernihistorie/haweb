@@ -1,5 +1,5 @@
 import { bulanciMapFile, bulanciMaps, galleryMap } from "$src/data/bulanci/maps.server";
-import { compareMaps, DEFAULT_SORT, PLAY_GALLERY_SIZE } from "../maps/mapList";
+import { compareMaps, mapSort, PLAY_GALLERY_SIZE } from "../maps/mapList";
 import type { PageServerLoad } from "./$types";
 
 /**
@@ -11,7 +11,7 @@ const RANDOM_POOL_SIZE = 90;
 export const load: PageServerLoad = async () => {
     const playable = bulanciMaps.filter((map) => bulanciMapFile(map));
     const topMaps = playable
-        .toSorted((a, b) => compareMaps(a, b, DEFAULT_SORT))
+        .toSorted((a, b) => compareMaps(a, b, mapSort.default))
         .slice(0, PLAY_GALLERY_SIZE);
     // Picked when the page is built; the browser shuffles them again
     const randomPool = playable

@@ -1,28 +1,27 @@
 <script lang="ts">
-    import { page } from "$app/state";
-    import { afterNavigate } from "$app/navigation";
-    import { onMount } from "svelte";
     import { MediaQuery } from "svelte/reactivity";
-    import { useDebounce } from "runed";
     import Loc from "#lib/components/Loc.svelte";
+    import ListSummary from "#lib/components/list/ListSummary.svelte";
+    import ListToolbar from "#lib/components/list/ListToolbar.svelte";
+    import SearchInput from "#lib/components/list/SearchInput.svelte";
+    import SortSelect from "#lib/components/list/SortSelect.svelte";
+    import ViewToggle, {
+        TABLE_VIEW,
+        type ViewOption,
+    } from "#lib/components/list/ViewToggle.svelte";
+    import { ListParams } from "$src/lib/list/listParams.svelte";
+    import { compareStrings, matchesSearch, searchText } from "$src/lib/list/search";
     import { czechPlural, englishPlural, loc } from "$src/lib/loc";
-    import { setUrlParams } from "../listParams";
-    import { compareStrings, normalizeForSearch } from "../maps/mapList";
     import type { BulanciWebGraph } from "$src/data/bulanci/webGraph.server";
     import IconChartGantt from "@lucide/svelte/icons/chart-gantt";
-    import IconTable from "@lucide/svelte/icons/table";
     import IconWaypoints from "@lucide/svelte/icons/waypoints";
     import WebGraph from "./WebGraph.svelte";
     import WebTable from "./WebTable.svelte";
     import {
         compareWebs,
-        DEFAULT_WEB_SORT,
-        formatWebSort,
-        parseWebSort,
         UNKNOWN_HOSTING,
-        WEB_VIEWS,
+        webSort,
         type BulanciWebListItem,
-        type WebSort,
         type WebView,
     } from "./webList";
 
@@ -33,54 +32,42 @@
 
     let { webs, graph }: Props = $props();
 
-    // The page is prerendered without any query, so the URL is only read once
-    // mounted, so that hydration matches the prerendered HTML
-    let mounted = $state(false);
-    onMount(() => (mounted = true));
+    const list = new ListParams();
 
-    const params = $derived(mounted ? page.url.searchParams : new URLSearchParams());
+    const viewOptions: ViewOption<WebView>[] = [
+        { value: "network", label: { cs: "Síť", en: "Network" }, Icon: IconWaypoints },
+        { value: "timeline", label: { cs: "Časová osa", en: "Timeline" }, Icon: IconChartGantt },
+        TABLE_VIEW,
+    ];
 
     // The graphs are too cramped on phones, so they get the table unless they ask otherwise.
     // Like the URL, it's only read once mounted.
     const narrowScreen = new MediaQuery("max-width: 600px");
-    const defaultView: WebView = $derived(mounted && narrowScreen.current ? "table" : WEB_VIEWS[0]);
-
-    const view: WebView = $derived(
-        WEB_VIEWS.find((view) => view === params.get("view")) ?? defaultView,
+    const defaultView: WebView = $derived(
+        list.mounted && narrowScreen.current ? "table" : "network",
     );
-    const sort = $derived(parseWebSort(params.get("sort")));
-    const hosting = $derived(params.get("hosting") ?? "");
 
-    // The search is kept locally so that typing isn't disrupted by URL updates.
-    // It's synced from the URL when navigating, e.g. with the back button.
-    let query = $state("");
-    afterNavigate((navigation) => {
-        if (navigation.type !== "goto") {
-            query = page.url.searchParams.get("q") ?? "";
-        }
-    });
-
-    const updateQueryParam = useDebounce(
-        () => setUrlParams({ q: query.trim() }, { replace: true }),
-        300,
+    const view = $derived(
+        list.view(
+            viewOptions.map((option) => option.value),
+            defaultView,
+        ),
     );
+    const sort = $derived(list.sort(webSort));
+    const hosting = $derived(list.get("hosting"));
 
     /** Both languages of the description, so that either finds the website */
     const searchIndex = $derived(
         new Map(
             webs.map((web) => [
                 web,
-                normalizeForSearch(
-                    [
-                        web.shownName ?? "",
-                        web.domain,
-                        ...web.authors,
-                        web.description.cs,
-                        web.description.en,
-                    ]
-                        .join("\n")
-                        .replace(/<[^>]*>/g, ""),
-                ),
+                searchText([
+                    web.shownName,
+                    web.domain,
+                    ...web.authors,
+                    web.description.cs,
+                    web.description.en,
+                ]),
             ]),
         ),
     );
@@ -98,9 +85,8 @@
     });
     const unknownHostingCount = $derived(webs.filter((web) => !web.services.length).length);
 
-    const filteredWebs = $derived.by(() => {
-        const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
-        return webs
+    const filteredWebs = $derived(
+        webs
             .filter((web) => {
                 if (
                     hosting === UNKNOWN_HOSTING
@@ -109,37 +95,17 @@
                 ) {
                     return false;
                 }
-                const text = searchIndex.get(web)!;
-                return terms.every((term) => text.includes(term));
+                return matchesSearch(searchIndex.get(web)!, list.terms);
             })
-            .sort((a, b) => compareWebs(a, b, sort));
-    });
-
-    function setSort(newSort: WebSort) {
-        const value = formatWebSort(newSort);
-        setUrlParams({ sort: value === formatWebSort(DEFAULT_WEB_SORT) ? null : value });
-    }
+            .sort((a, b) => compareWebs(a, b, sort)),
+    );
 
     /** In the graphs, websites that don't match the filters are only dimmed */
     const matching = $derived(
         filteredWebs.length < webs.length ? new Set(filteredWebs.map((web) => web.id)) : null,
     );
 
-    function setView(newView: WebView) {
-        setUrlParams({ view: newView === defaultView ? null : newView });
-    }
-
-    const viewOptions: {
-        value: WebView;
-        label: { cs: string; en: string };
-        Icon: typeof IconTable;
-    }[] = [
-        { value: "network", label: { cs: "Síť", en: "Network" }, Icon: IconWaypoints },
-        { value: "timeline", label: { cs: "Časová osa", en: "Timeline" }, Icon: IconChartGantt },
-        { value: "table", label: { cs: "Tabulka", en: "Table" }, Icon: IconTable },
-    ];
-
-    const sortOptions: { value: string; label: { cs: string; en: string } }[] = [
+    const sortOptions = [
         { value: "year", label: { cs: "Nejstarší", en: "Oldest" } },
         { value: "-year", label: { cs: "Nejnovější", en: "Newest" } },
         { value: "name", label: { cs: "Název A–Z", en: "Name A–Z" } },
@@ -155,22 +121,19 @@
 </script>
 
 <section id="webs" class="web-list">
-    <div class="toolbar">
-        <input
-            type="search"
-            class="search"
-            placeholder={loc({
+    <ListToolbar>
+        <SearchInput
+            {list}
+            placeholder={{
                 cs: "Hledat název, adresu, autora, popis…",
                 en: "Search name, address, author, description…",
-            })}
-            aria-label={loc({ cs: "Hledat weby", en: "Search websites" })}
-            bind:value={query}
-            oninput={updateQueryParam} />
+            }}
+            label={{ cs: "Hledat weby", en: "Search websites" }} />
 
         <select
             aria-label={loc({ cs: "Hosting", en: "Hosting" })}
             value={hosting}
-            onchange={(e) => setUrlParams({ hosting: e.currentTarget.value })}>
+            onchange={(e) => list.set({ hosting: e.currentTarget.value })}>
             <option value="">{loc({ cs: "Všechny hostingy", en: "All hosting" })}</option>
             {#each hostingOptions as option (option.key)}
                 <option value={option.key}>
@@ -186,31 +149,13 @@
         </select>
 
         {#if view === "table"}
-            <select
-                aria-label={loc({ cs: "Řazení", en: "Sort by" })}
-                value={formatWebSort(sort)}
-                onchange={(e) => setSort(parseWebSort(e.currentTarget.value))}>
-                {#each sortOptions as option (option.value)}
-                    <option value={option.value}>{loc(option.label)}</option>
-                {/each}
-            </select>
+            <SortSelect {list} spec={webSort} options={sortOptions} />
         {/if}
 
-        <div class="view-toggle" role="group" aria-label={loc({ cs: "Zobrazení", en: "View" })}>
-            {#each viewOptions as { value, label, Icon } (value)}
-                <button
-                    class:active={view === value}
-                    aria-pressed={view === value}
-                    title={loc(label)}
-                    onclick={() => setView(value)}>
-                    <Icon size="1em" />
-                    <span>{loc(label)}</span>
-                </button>
-            {/each}
-        </div>
-    </div>
+        <ViewToggle {list} options={viewOptions} value={view} defaultValue={defaultView} />
+    </ListToolbar>
 
-    <p class="summary" aria-live="polite">
+    <ListSummary>
         {#if filteredWebs.length === 0}
             <Loc
                 cs="Žádné weby neodpovídají zadaným filtrům."
@@ -222,73 +167,17 @@
         {:else}
             {loc(countLabel)}
         {/if}
-    </p>
+    </ListSummary>
 
     {#if view !== "table"}
         <WebGraph {webs} {graph} {view} {matching} />
     {:else if filteredWebs.length}
-        <WebTable webs={filteredWebs} {sort} onsort={setSort} />
+        <WebTable webs={filteredWebs} {sort} onsort={(sort) => list.setSort(webSort, sort)} />
     {/if}
 </section>
 
 <style>
     .web-list {
         scroll-margin-top: 1em;
-    }
-
-    .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5em;
-        margin: 1.5em 0 0.5em;
-    }
-
-    .toolbar input,
-    .toolbar select,
-    .toolbar button {
-        margin: 0;
-        font-size: 1rem;
-        padding: 0.4em 0.6em;
-    }
-
-    .search {
-        flex: 1 1 16em;
-        min-width: 0;
-    }
-
-    .count {
-        color: var(--color-text-muted);
-        font-weight: normal;
-    }
-
-    .view-toggle {
-        display: flex;
-        margin-left: auto;
-    }
-
-    .view-toggle button {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35em;
-    }
-
-    .view-toggle button + button {
-        border-left: none;
-    }
-
-    .summary {
-        color: var(--color-text-muted);
-        margin: 0 0 0.75em;
-    }
-
-    @media (max-width: 600px) {
-        .toolbar select {
-            flex: 1 1 auto;
-        }
-
-        .view-toggle {
-            margin-left: 0;
-        }
     }
 </style>

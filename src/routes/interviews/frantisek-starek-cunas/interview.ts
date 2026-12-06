@@ -14,6 +14,7 @@ export const JS: Person = {
 
 export const FS: Person = {
     name: "František Stárek Čuňas",
+    sort_name: "Stárek Čuňas František",
     shortname: "FS",
     color: "darkblue",
     birth_year: "1952",

@@ -1,52 +1,39 @@
 <script lang="ts">
     import type { BulanciAuthor } from "$src/data/bulanci/authors.server";
     import Loc from "#lib/components/Loc.svelte";
+    import NoValue from "#lib/components/list/NoValue.svelte";
+    import SortableHeader from "#lib/components/list/SortableHeader.svelte";
+    import type { Sort } from "$src/lib/list/sort";
     import { loc } from "$src/lib/loc";
-    import type { LocalizedString } from "$src/types";
-    import IconArrowUp from "@lucide/svelte/icons/arrow-up";
-    import IconArrowDown from "@lucide/svelte/icons/arrow-down";
     import BulanciWebLink from "../BulanciWebLink.svelte";
-    import NoValue from "../NoValue.svelte";
-    import {
-        authorHref,
-        formatInlineHtml,
-        isDescendingFirst,
-        type AuthorSort,
-        type AuthorSortKey,
-    } from "./authorList";
+    import { authorHref, authorSort, formatInlineHtml, type AuthorSortKey } from "./authorList";
 
     interface Props {
         authors: BulanciAuthor[];
-        sort: AuthorSort;
-        onsort: (sort: AuthorSort) => void;
+        sort: Sort<AuthorSortKey>;
+        onsort: (sort: Sort<AuthorSortKey>) => void;
     }
 
     let { authors, sort, onsort }: Props = $props();
-
-    function toggleSort(key: AuthorSortKey) {
-        onsort({ key, desc: sort.key === key ? !sort.desc : isDescendingFirst(key) });
-    }
 </script>
 
-{#snippet sortableHeader(key: AuthorSortKey, label: LocalizedString, className = "")}
-    <th
-        class={className}
-        aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
-        <button class="link sort" onclick={() => toggleSort(key)}>
-            {loc(label)}
-            {#if sort.key === key}
-                {#if sort.desc}<IconArrowDown size="1em" />{:else}<IconArrowUp size="1em" />{/if}
-            {/if}
-        </button>
-    </th>
-{/snippet}
-
-<div class="table-wrapper">
-    <table>
+<div class="data-table-scroll">
+    <table class="data-table">
         <thead>
             <tr>
-                {@render sortableHeader("name", { cs: "Autor", en: "Author" })}
-                {@render sortableHeader("maps", { cs: "Mapy", en: "Maps" }, "number")}
+                <SortableHeader
+                    key="name"
+                    label={{ cs: "Autor", en: "Author" }}
+                    {sort}
+                    spec={authorSort}
+                    {onsort} />
+                <SortableHeader
+                    key="maps"
+                    label={{ cs: "Mapy", en: "Maps" }}
+                    numeric
+                    {sort}
+                    spec={authorSort}
+                    {onsort} />
                 <th><Loc cs="Weby" en="Websites" /></th>
                 <th><Loc cs="Klany" en="Clans" /></th>
                 <th><Loc cs="Popis" en="Description" /></th>
@@ -95,40 +82,6 @@
 </div>
 
 <style>
-    .table-wrapper {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th,
-    td {
-        padding: 0.4em 0.6em;
-        text-align: left;
-        vertical-align: top;
-        border-bottom: 1px solid var(--color-secondary-transparent);
-    }
-
-    th {
-        white-space: nowrap;
-        border-bottom: 2px solid var(--color-secondary);
-    }
-
-    .sort {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.2em;
-        font-weight: inherit;
-        color: inherit;
-    }
-
-    tbody tr:hover {
-        background: var(--color-secondary-transparent);
-    }
-
     .name {
         min-width: 8em;
     }

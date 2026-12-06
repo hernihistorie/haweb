@@ -361,6 +361,36 @@ button.link:hover {
     text-decoration: underline;
 }
 
+/*
+ * Tables of lists, such as the Bulánci maps, with column headers made of SortableHeader. Within
+ * :where(), these have no specificity, so that each table's own styles override them.
+ */
+:where(.data-table-scroll) {
+    overflow-x: auto;
+}
+
+:where(table.data-table) {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+:where(.data-table) :where(th, td) {
+    padding: 0.4em 0.6em;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-secondary-transparent);
+}
+
+:where(.data-table) :where(th) {
+    vertical-align: bottom;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--color-secondary);
+}
+
+:where(.data-table) :where(tbody tr:hover) {
+    background: var(--color-secondary-transparent);
+}
+
 figure {
     text-align: center;
     margin: 1.25em 0;

@@ -1,4 +1,6 @@
 import type { BulanciMap } from "$src/data/bulanci/maps.server";
+import { compareStrings } from "$src/lib/list/search";
+import { compareKnown, defineSort, type Sort, type SortKeyOf } from "$src/lib/list/sort";
 import { localizeHref } from "$src/lib/paraglide/runtime";
 
 export const MAPS_PATH = "/projects/bulanci/maps";
@@ -23,71 +25,33 @@ export function mapListHref(filters: Record<string, string>): string {
     return localizeHref(`${MAPS_PATH}/`) + (query ? `?${query}` : "");
 }
 
-export type View = "gallery" | "table";
-
 export const PAGE_SIZE = 25;
 
 /** URL parameter value standing for an unknown author, year or place */
 export const UNKNOWN = "-";
 
-const SORT_KEYS = ["places", "name", "year", "author"] as const;
 /** `places` sorts by the number of places of occurrence */
-export type SortKey = (typeof SORT_KEYS)[number];
-export type Sort = { key: SortKey; desc: boolean };
-
-export const DEFAULT_SORT: Sort = { key: "places", desc: true };
-
-/** Counts are most interesting from the highest, so they're sorted descending first */
-export const isDescendingFirst = (key: SortKey): boolean => key === "places";
-
-/** Parses the `sort` URL parameter: the key, prefixed by `-` for descending order */
-export function parseSort(value: string | null): Sort {
-    const desc = value?.startsWith("-") ?? false;
-    const key = SORT_KEYS.find((key) => key === value?.replace(/^-/, ""));
-    return key ? { key, desc } : DEFAULT_SORT;
-}
-
-export function formatSort(sort: Sort): string {
-    return (sort.desc ? "-" : "") + sort.key;
-}
-
-const collator = new Intl.Collator("cs");
+export const mapSort = defineSort(
+    ["places", "name", "year", "author"],
+    { key: "places", desc: true },
+    ["places"],
+);
+export type MapSortKey = SortKeyOf<typeof mapSort>;
 
 /** Compares maps by the given sort. Unknown years and authors always go last. */
-export function compareMaps(a: BulanciMap, b: BulanciMap, sort: Sort): number {
-    const direction = sort.desc ? -1 : 1;
+export function compareMaps(a: BulanciMap, b: BulanciMap, sort: Sort<MapSortKey>): number {
+    const byName = compareStrings(a.name, b.name);
     switch (sort.key) {
         case "places":
             return (
-                direction * (a.placesOfOccurrence.length - b.placesOfOccurrence.length) ||
-                collator.compare(a.name, b.name)
+                (sort.desc ? -1 : 1) *
+                    (a.placesOfOccurrence.length - b.placesOfOccurrence.length) || byName
             );
         case "name":
-            return direction * collator.compare(a.name, b.name);
+            return (sort.desc ? -1 : 1) * byName;
         case "year":
-            if (a.year === b.year) return collator.compare(a.name, b.name);
-            if (a.year === null) return 1;
-            if (b.year === null) return -1;
-            return direction * (a.year - b.year);
-        case "author": {
-            const authorA = a.authors[0];
-            const authorB = b.authors[0];
-            if (authorA === authorB) return collator.compare(a.name, b.name);
-            if (authorA === undefined) return 1;
-            if (authorB === undefined) return -1;
-            return direction * collator.compare(authorA, authorB) || collator.compare(a.name, b.name);
-        }
+            return compareKnown(a.year, b.year, (x, y) => x - y, sort.desc) || byName;
+        case "author":
+            return compareKnown(a.authors[0], b.authors[0], compareStrings, sort.desc) || byName;
     }
-}
-
-export function compareStrings(a: string, b: string): number {
-    return collator.compare(a, b);
-}
-
-/** Lowercase and without diacritics, for searching */
-export function normalizeForSearch(value: string): string {
-    return value
-        .normalize("NFD")
-        .replace(/\p{Diacritic}/gu, "")
-        .toLowerCase();
 }

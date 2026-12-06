@@ -1,84 +1,58 @@
 <script lang="ts">
-    import InfoTip from "#lib/components/InfoTip.svelte";
     import Loc from "#lib/components/Loc.svelte";
+    import NoValue from "#lib/components/list/NoValue.svelte";
+    import SortableHeader from "#lib/components/list/SortableHeader.svelte";
+    import type { Sort } from "$src/lib/list/sort";
     import { loc } from "$src/lib/loc";
-    import type { LocalizedString } from "$src/types";
-    import IconArrowDown from "@lucide/svelte/icons/arrow-down";
-    import IconArrowUp from "@lucide/svelte/icons/arrow-up";
     import IconUser from "@lucide/svelte/icons/user";
     import IconUsers from "@lucide/svelte/icons/users";
     import { authorHref, formatInlineHtml, mapCountLabel } from "../authors/authorList";
-    import NoValue from "../NoValue.svelte";
     import DomainText from "./DomainText.svelte";
     import {
         ACTIVE_YEARS_EXPLANATION,
         activeYearsLabel,
-        isDescendingFirst,
         webHref,
         webName,
+        webSort,
         type BulanciWebListItem,
-        type WebSort,
         type WebSortKey,
     } from "./webList";
 
     interface Props {
         webs: BulanciWebListItem[];
-        sort: WebSort;
-        onsort: (sort: WebSort) => void;
+        sort: Sort<WebSortKey>;
+        onsort: (sort: Sort<WebSortKey>) => void;
     }
 
     let { webs, sort, onsort }: Props = $props();
-
-    function toggleSort(key: WebSortKey) {
-        onsort({ key, desc: sort.key === key ? !sort.desc : isDescendingFirst(key) });
-    }
 </script>
 
-{#snippet arrow(key: WebSortKey)}
-    {#if sort.key === key}
-        {#if sort.desc}<IconArrowDown size="1em" />{:else}<IconArrowUp size="1em" />{/if}
-    {/if}
-{/snippet}
-
-{#snippet sortableHeader(
-    key: WebSortKey,
-    label: LocalizedString,
-    className = "",
-    hint?: LocalizedString,
-)}
-    <th
-        class={className}
-        aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
-        <!--
-            A hint goes between the label and the arrow. It's a button of its own, so the arrow
-            becomes another one that sorts too, hidden from assistive technology (see aria-sort).
-        -->
-        <button class="link sort" onclick={() => toggleSort(key)}>
-            {loc(label)}
-            {#if !hint}{@render arrow(key)}{/if}
-        </button>
-        {#if hint}
-            <InfoTip text={hint} />
-            {#if sort.key === key}
-                <button
-                    class="link sort"
-                    tabindex="-1"
-                    aria-hidden="true"
-                    onclick={() => toggleSort(key)}>{@render arrow(key)}</button>
-            {/if}
-        {/if}
-    </th>
-{/snippet}
-
-<table class="web-table">
+<table class="data-table">
     <thead>
         <tr>
             <th><Loc cs="Náhled" en="Preview" /></th>
-            {@render sortableHeader("name", { cs: "Web", en: "Website" })}
+            <SortableHeader
+                key="name"
+                label={{ cs: "Web", en: "Website" }}
+                {sort}
+                spec={webSort}
+                {onsort} />
             <th><Loc cs="Popis" en="Description" /></th>
-            {@render sortableHeader("year", { cs: "Aktivní", en: "Active" }, "", ACTIVE_YEARS_EXPLANATION)}
+            <SortableHeader
+                key="year"
+                label={{ cs: "Aktivní", en: "Active" }}
+                hint={ACTIVE_YEARS_EXPLANATION}
+                {sort}
+                spec={webSort}
+                {onsort} />
             <th><Loc cs="Hosting" en="Hosting" /></th>
-            {@render sortableHeader("maps", { cs: "Mapy", en: "Maps" }, "number")}
+            <SortableHeader
+                key="maps"
+                label={{ cs: "Mapy", en: "Maps" }}
+                numeric
+                {sort}
+                spec={webSort}
+                {onsort} />
         </tr>
     </thead>
     <tbody>
@@ -126,8 +100,9 @@
                     {/if}
                 </td>
                 <td class="description" class:empty={!loc(web.description)}>
-                    {#if loc(web.description)}{@html formatInlineHtml(loc(web.description))}{:else}<NoValue
-                        />{/if}
+                    {#if loc(web.description)}{@html formatInlineHtml(
+                            loc(web.description),
+                        )}{:else}<NoValue />{/if}
                 </td>
                 <td class="years">{loc(activeYearsLabel(web))}</td>
                 <td class="hosting" class:empty={!web.services.length}
@@ -144,35 +119,8 @@
 </table>
 
 <style>
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th,
     td {
         padding: 0.5em 0.6em;
-        text-align: left;
-        vertical-align: top;
-        border-bottom: 1px solid var(--color-secondary-transparent);
-    }
-
-    th {
-        vertical-align: bottom;
-        white-space: nowrap;
-        border-bottom: 2px solid var(--color-secondary);
-    }
-
-    .sort {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.2em;
-        font-weight: inherit;
-        color: inherit;
-    }
-
-    tbody tr:hover {
-        background: var(--color-secondary-transparent);
     }
 
     .thumb {

@@ -1,8 +1,9 @@
 import type { BulanciWebDetails } from "$src/data/bulanci/webDetails.server";
 import type { BulanciWeb, BulanciWebFeatures, BulanciWebYear } from "$src/data/bulanci/webs.server";
+import { compareStrings } from "$src/lib/list/search";
+import { defineSort, type Sort, type SortKeyOf } from "$src/lib/list/sort";
 import { localizeHref } from "$src/lib/paraglide/runtime";
 import type { LocalizedString } from "$src/types";
-import { compareStrings } from "../maps/mapList";
 
 export const WEBS_PATH = "/projects/bulanci/webs";
 
@@ -64,9 +65,7 @@ export const WEB_FEATURE_GROUPS: WebFeatureGroup[] = [
     },
 ];
 
-/** The first is the default, except on narrow screens, which get the table */
-export const WEB_VIEWS = ["network", "timeline", "table"] as const;
-export type WebView = (typeof WEB_VIEWS)[number];
+export type WebView = "network" | "timeline" | "table";
 
 /** URL parameter value standing for an unknown hosting service */
 export const UNKNOWN_HOSTING = "-";
@@ -103,29 +102,16 @@ export function activeYearsLabel(
     return { cs: years, en: years };
 }
 
-const SORT_KEYS = ["year", "name", "maps"] as const;
-export type WebSortKey = (typeof SORT_KEYS)[number];
-export type WebSort = { key: WebSortKey; desc: boolean };
-
 /** Oldest first, which roughly follows the two periods of fan websites */
-export const DEFAULT_WEB_SORT: WebSort = { key: "year", desc: false };
-
-/** Counts are most interesting from the highest, so they're sorted descending first */
-export const isDescendingFirst = (key: WebSortKey): boolean => key === "maps";
-
-/** Parses the `sort` URL parameter: the key, prefixed by `-` for descending order */
-export function parseWebSort(value: string | null): WebSort {
-    const desc = value?.startsWith("-") ?? false;
-    const key = SORT_KEYS.find((key) => key === value?.replace(/^-/, ""));
-    return key ? { key, desc } : DEFAULT_WEB_SORT;
-}
-
-export function formatWebSort(sort: WebSort): string {
-    return (sort.desc ? "-" : "") + sort.key;
-}
+export const webSort = defineSort(["year", "name", "maps"], { key: "year", desc: false }, ["maps"]);
+export type WebSortKey = SortKeyOf<typeof webSort>;
 
 /** Compares websites by the given sort, falling back to their id */
-export function compareWebs(a: BulanciWebListItem, b: BulanciWebListItem, sort: WebSort): number {
+export function compareWebs(
+    a: BulanciWebListItem,
+    b: BulanciWebListItem,
+    sort: Sort<WebSortKey>,
+): number {
     const direction = sort.desc ? -1 : 1;
     // Ids roughly follow when the websites were started, and put the official website first
     const byYear = a.startYear.year - b.startYear.year || a.id - b.id;

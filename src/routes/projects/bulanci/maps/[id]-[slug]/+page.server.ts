@@ -1,7 +1,8 @@
 import { bulanciMaps, bulanciMapsById, getBulanciMapDetails } from "$src/data/bulanci/maps.server";
 import { resolveBulanciPlaces } from "$src/data/bulanci/webs.server";
 import { error, redirect } from "@sveltejs/kit";
-import { compareMaps, normalizeForSearch } from "../mapList";
+import { normalizeForSearch } from "$src/lib/list/search";
+import { compareMaps } from "../mapList";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 /** How many of the author's other maps are shown before linking to the filtered list */

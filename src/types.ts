@@ -20,6 +20,11 @@ export interface Image {
 
 export interface Person {
     name: string;
+    /**
+     * The name as sorted, surname first, e.g. "Stárek Čuňas František". By default, the last word
+     * of the name goes first.
+     */
+    sort_name?: string;
     shortname?: string;
     color?: string;
     photo?: Image;

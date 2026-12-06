@@ -12,30 +12,17 @@ const interviewModules = import.meta.glob<{ data: InterviewData }>("./*/intervie
 
 const allInterviews: InterviewData[] = Object.values(interviewModules).map((module) => module.data);
 
-/** Orders interviews without a date after those with one */
-function compareDates(a?: Temporal.PlainDate, b?: Temporal.PlainDate): number {
-    if (a && b) return Temporal.PlainDate.compare(a, b);
-    return Number(!a) - Number(!b);
-}
-
-// The interviews listed on the interviews page. As with projects (see src/data/projects.ts), these
-// go by the build time, so an interview shows up with the first deploy after its publication date.
-// Until then it's left out, except in dev, where it's marked as WIP.
-
-/** Published interviews, the most recently published first (then the most recently recorded) */
-export const publicInterviews: InterviewData[] = allInterviews
-    .filter((interview) => interview.status === "published")
-    .filter((interview) => dev || isInterviewReleased(interview, BUILD_TIME))
-    .sort(
-        (a, b) =>
-            compareDates(b.interview.publication_date, a.interview.publication_date) ||
-            Temporal.PlainDate.compare(b.interview.date, a.interview.date),
-    );
-
-/** Interviews not published (yet), the earliest recorded first */
-export const unpublishedInterviews: InterviewData[] = allInterviews
-    .filter((interview) => interview.status !== "published")
-    .sort((a, b) => Temporal.PlainDate.compare(a.interview.date, b.interview.date));
+/**
+ * The interviews listed on the interviews page: the unpublished ones, and the published ones
+ * whose publication date had come when the site was built. As with projects (see
+ * src/data/projects.ts), this goes by the build time, so an interview shows up with the first
+ * deploy after its publication date. Until then it's left out, except in dev, where it's marked
+ * as WIP.
+ */
+export const listedInterviews: InterviewData[] = allInterviews.filter(
+    (interview) =>
+        interview.status !== "published" || dev || isInterviewReleased(interview, BUILD_TIME),
+);
 
 // The published set depends on the current time, so it has to be computed per request.
 export function getLatestPublishedInterview(): InterviewData | undefined {
