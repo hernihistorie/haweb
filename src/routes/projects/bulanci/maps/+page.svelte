@@ -77,8 +77,6 @@
         </p>
     {/snippet}
 </Loc>
-<MapList maps={data.bulanciMaps} />
-
 <h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
 <p>
     <Loc
@@ -86,6 +84,7 @@
         en="Fan maps can only be played in versions <i>Bulánci</i> 1.80 and 1.82. To add them to the game, simply copy the maps to the same folder where the <code>bulanci.exe</code> file is located."
     />
 </p>
+<MapList maps={data.bulanciMaps} />
 
 <style>
 </style>

@@ -96,6 +96,8 @@
                 Slunečnice nebo později Ulož.to.
             </p>
 
+            {@render internetPhoto()}
+
             <p>
                 <i>Bulánci</i> byli hrou, kterou lidé hráli téměř výhradně offline. Byla to hra, kvůli
                 níž se sourozenci mačkali u domácího počítače a která okupovala školní i firemní počítačové
@@ -104,8 +106,6 @@
                 začala pořádat internetové zápasy, zakládat herní klany a vytvářet webové stránky i vlastní
                 obsah do hry.
             </p>
-
-            {@render internetPhoto()}
 
             <p>
                 Tento archivní projekt mapuje právě internetové aktivity spojené s touto kultovní
@@ -140,6 +140,8 @@
                 software directories and file-hosting services, such as Slunečnice and, later, Ulož.to.
             </p>
 
+            {@render internetPhoto()}
+
             <p>
                 <i>Bulánci</i> was a game that people played almost exclusively offline. It was the game
                 that brought siblings together in front of the family computer and occupied school and
@@ -148,8 +150,6 @@
                 online fan community emerged. Its members began organizing online matches, forming gaming
                 clans, and creating websites and their own content for the game.
             </p>
-
-            {@render internetPhoto()}
 
             <p>
                 This archival project documents precisely these online activities surrounding this
@@ -177,17 +177,25 @@
     <div class="publications">
         <PublicationCard publication={thesis} compact large />
     </div>
-
+    <h3><Loc cs="Návod na instalaci fanouškovských map" en="Manual for installing fan maps" /></h3>
+    <p>
+        <Loc
+            cs="Fanouškovské mapy je možné hrát pouze ve verzi <i>Bulánků</i> 1.80 a 1.82. Pro jejich přídání do hry stačí zkopírovat mapy do stejné složky, ve které se nachází soubor <code>bulanci.exe</code>."
+            en="Fan maps can only be played in versions <i>Bulánci</i> 1.80 and 1.82. To add them to the game, simply copy the maps to the same folder where the <code>bulanci.exe</code> file is located."
+        />
+    </p>
     <h3><Loc cs="Rozhovory" en="Interviews" /></h3>
-    <h4><Loc cs="Fanoušci" en="Fans" /></h4>
-    {#each fanInterviews as interview (interview.slug)}
-        <InterviewBox data={interview} />
-    {/each}
-    <h4><Loc cs="Autoři hry" en="The game's creators" /></h4>
+    <h5><Loc cs="Autoři hry" en="The game's creators" /></h5>
     {#each authorInterviews as interview (interview.slug)}
         <InterviewBox data={interview} />
     {/each}
-
+    <hr>
+    <h5><Loc cs="Fanoušci" en="Fans" /></h5>
+    {#each fanInterviews as interview (interview.slug)}
+        <InterviewBox data={interview} />
+    {/each}
+    
+    <AssetList withHeading assetTagId={30} />
     <h3><Loc cs="Fanouškovské mapy" en="Fan maps" /></h3>
     <p>
         <Loc
@@ -237,8 +245,6 @@
             <Loc cs="webů" en="websites" />
         </Arrow>
     </p>
-
-    <AssetList withHeading assetTagId={30} />
 </ProjectPage>
 
 <style>
