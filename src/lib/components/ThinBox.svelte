@@ -13,6 +13,7 @@
         show_arrow = true,
         img = undefined,
         project = false,
+        standalone = false,
     }: {
         href?: string;
         title?: string;
@@ -22,22 +23,26 @@
         /** Shown along with the heading */
         img?: PlaceholderPicture;
         project?: boolean;
+        /** Shown on its own rather than in a grid of boxes: wider, up to a max, and centered */
+        standalone?: boolean;
     } = $props();
 
-    // Follows the widths of .project
-    const sizes = [
+    // Follow the widths of .project and .project.standalone
+    const gridSizes = [
         { media: "(min-width: 1301px)", width: "min(25vw, 330px)" },
         { media: "(min-width: 1146px)", width: "33vw" },
         { media: "(min-width: 851px)", width: "50vw" },
         { width: "100vw" },
     ];
+    const standaloneSizes = [{ width: "min(100vw, 480px)" }];
+    let sizes = $derived(standalone ? standaloneSizes : gridSizes);
 
     let localizedHref = $derived(
         href && href.startsWith("/") && !href.startsWith("//") ? localizeHref(href) : href,
     );
 </script>
 
-<div class="project">
+<div class="project" class:standalone>
     {#if img && heading}
         <a href={localizedHref} class="image">
             <ImageTitle image={img} alt={title} {sizes} lazy>{@render heading()}</ImageTitle>
@@ -96,5 +101,12 @@
         .project {
             width: 100%;
         }
+    }
+
+    /* More specific than .project, so it wins over the grid widths above */
+    .project.standalone {
+        width: 100%;
+        max-width: 480px;
+        margin: 24px auto;
     }
 </style>

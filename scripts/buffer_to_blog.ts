@@ -259,8 +259,13 @@ async function main() {
         .map((l) => l.trim())
         .filter(Boolean);
 
-    // 5. Infer title & description
+    // 5. Infer title & description; the first line is the title, the rest is the body
     const title = stripEmoji(lines[0] ?? "");
+    const bodyLines = lines.slice(1);
+    const bodyText = post.text
+        .trim()
+        .replace(/^[^\n]*\n?/, "")
+        .trim();
     console.log(`\nInferred title: ${title}`);
 
     const slug = slugify(title);
@@ -306,15 +311,15 @@ async function main() {
 
     const mainImage = downloadedImages[0];
 
-    // Description from the first two lines of the post
-    const description = lines.slice(0, 2).map(stripEmoji).join(" ").slice(0, 300);
+    // Description from the first two lines of the body
+    const description = bodyLines.slice(0, 2).map(stripEmoji).join(" ").slice(0, 300);
 
     writeFileSync(
         join(postDir, "blog_post.ts"),
         generatePostTs(nextId, slug, title, description, post.dueAt, post.id, mainImage),
     );
 
-    writeFileSync(join(postDir, "+page.svelte"), generatePageSvelte(post.text, downloadedImages));
+    writeFileSync(join(postDir, "+page.svelte"), generatePageSvelte(bodyText, downloadedImages));
 
     console.log(`\nCreated blog post draft:`);
     console.log(`  src/data/news/${dirName}/blog_post.ts`);
