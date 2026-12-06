@@ -1,49 +1,9 @@
 <script lang="ts">
-    import type { InterviewData } from "$src/types";
-    import Box from "#lib/components/Box.svelte";
-    import { data as kadlcik_data } from "./martin-kadlcik/interview";
-    import { data as kopecky_data } from "./lubor-kopecky/interview";
-    import { data as hrda_data } from "./stanislav-hrda/interview";
-    import { data as havelka_data } from "./josef-havelka/interview";
-    import { data as robinett_data } from "./warren-robinett/interview";
-    import { data as vodak_data } from "./zdenek-vodak/interview";
-    import { data as bezdek_data } from "./vladimir-bezdek/interview";
-    import { data as hurnikova_data } from "./kamila-hurnikova/interview";
-    import { data as tomas_bartovsky } from "./tomas-bartovsky/interview";
-    import { data as rudolf_pecinovsky } from "./rudolf-pecinovsky/interview";
-    import { data as stefan_kratochvil } from "./stefan-kratochvil/interview";
-    import { data as cunas_data } from "./frantisek-starek-cunas/interview";
-    import { data as tucek_data } from "./petr-tucek/interview";
-    import { data as chovanec_data } from "./jiri-chovanec/interview";
-    import { data as kukal_data } from "./tomas-kukal/interview";
-    import { data as madejewsky_data } from "./martin-madejewsky/interview";
-    import { data as pokorny_data } from "./jan-pokorny/interview";
     import InterviewBox from "$src/lib/components/interviews/InterviewBox.svelte";
     import ProjectPage from "$src/lib/components/project/ProjectPage.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import { projectInterviews } from "./project";
-
-    let interviews_public: InterviewData[] = [
-        chovanec_data,
-        kukal_data,
-        madejewsky_data,
-        pokorny_data,
-        tucek_data,
-        cunas_data,
-        havelka_data,
-        kadlcik_data,
-        vodak_data,
-    ];
-    let interviews_unpublished: InterviewData[] = [
-        robinett_data,
-        kopecky_data,
-        hrda_data,
-        hurnikova_data,
-        bezdek_data,
-        tomas_bartovsky,
-        rudolf_pecinovsky,
-        stefan_kratochvil,
-    ];
+    import { publicInterviews, unpublishedInterviews } from "./interviews";
 </script>
 
 <ProjectPage project={projectInterviews}>
@@ -56,14 +16,14 @@
     <h3>
         <Loc cs="Veřejné rozhovory" en="Public interviews" />
     </h3>
-    {#each interviews_public as data}
+    {#each publicInterviews as data (data.slug)}
         <InterviewBox {data} />
     {/each}
     <hr />
     <h3>
         <Loc cs="Nepřepsané a neveřejné rozhovory" en="Untranscribed and unpublished interviews" />
     </h3>
-    {#each interviews_unpublished as data}
+    {#each unpublishedInterviews as data (data.slug)}
         <InterviewBox {data} />
     {/each}
 </ProjectPage>

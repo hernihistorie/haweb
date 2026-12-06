@@ -7,6 +7,8 @@
     import BulletPoint from "#lib/components/BulletPoint.svelte";
     import InterviewStatusCapsule from "./InterviewStatusCapsule.svelte";
     import PersonImage from "./PersonImage.svelte";
+    import WipBadge from "#lib/components/project/WipBadge.svelte";
+    import { isInterviewWip } from "#lib/interviews.js";
     interface Props {
         data: InterviewData;
         compact?: boolean;
@@ -21,7 +23,7 @@
             <h3>
                 <a href={localizeHref("/interviews/" + data.slug)}>
                     <Loc text={data.title} />
-                </a>
+                </a>{#if isInterviewWip(data)}<WipBadge />{/if}
                 <br />
                 <InterviewStatusCapsule status={data.status} />
             </h3>
