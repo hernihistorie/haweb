@@ -30,7 +30,8 @@ type BulanciMapJSON = {
     description: string;
     description_source: string;
     description_note?: string;
-    author: string[];
+    /** Usually a list, but some maps have a single author as a plain string */
+    author: string[] | string;
     author_eap: string;
     music: string;
     places_of_occurrences: string[];
@@ -157,7 +158,7 @@ export const bulanciMaps: BulanciMap[] = [...metadataByFilename]
         filename,
         name: normalizeWhitespace(metadata.name) || filename,
         year: parseInt(String(metadata.year), 10) || null,
-        authors: metadata.author.map(normalizeWhitespace).filter(Boolean),
+        authors: [metadata.author].flat().map(normalizeWhitespace).filter(Boolean),
         music: normalizeWhitespace(metadata.music) || null,
         description: normalizeWhitespace(metadata.description) || null,
         nsfw: metadata.nsfw,
