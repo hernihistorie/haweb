@@ -35,6 +35,45 @@ function slugify(text: string): string {
         .replace(/^-+|-+$/g, "");
 }
 
+const MAX_TITLE_LENGTH = 120;
+
+/**
+ * Splits text into sentences. A sentence ends with punctuation followed by an uppercase
+ * letter, so Czech ordinals like "19. prosince" or "90. letech" don't split.
+ */
+function splitSentences(text: string): string[] {
+    return text.split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
+}
+
+/** Whether the first line of a post is a title rather than the start of the text */
+function looksLikeTitle(line: string): boolean {
+    return line.length <= MAX_TITLE_LENGTH && splitSentences(line).length === 1;
+}
+
+/** Derives a title from a paragraph: its first sentence, shortened at a word boundary */
+function titleFromParagraph(paragraph: string): string {
+    let title = splitSentences(paragraph)[0].replace(/\.$/, "");
+    if (title.length > MAX_TITLE_LENGTH) {
+        const cut = title.slice(0, MAX_TITLE_LENGTH);
+        const lastSpace = cut.lastIndexOf(" ");
+        title = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:–-]+$/, "") + "…";
+    }
+    return title;
+}
+
+const MAX_SLUG_LENGTH = 60;
+
+/** Shortens a slug to at most `maxLength` characters, cutting at a word boundary */
+function truncateSlug(slug: string, maxLength = MAX_SLUG_LENGTH): string {
+    if (slug.length <= maxLength) return slug;
+    const cut = slug.slice(0, maxLength + 1);
+    const lastHyphen = cut.lastIndexOf("-");
+    return (lastHyphen > 0 ? cut.slice(0, lastHyphen) : slug.slice(0, maxLength)).replace(
+        /-+$/,
+        "",
+    );
+}
+
 function getNextBlogId(): number {
     const dirs = POST_DIRS.flatMap((dir) => readdirSync(dir)).filter((d) => /^\d+-/.test(d));
     const ids = dirs.map((d) => parseInt(d.split("-")[0], 10)).filter((n) => !isNaN(n));
@@ -259,16 +298,24 @@ async function main() {
         .map((l) => l.trim())
         .filter(Boolean);
 
-    // 5. Infer title & description; the first line is the title, the rest is the body
-    const title = stripEmoji(lines[0] ?? "");
-    const bodyLines = lines.slice(1);
-    const bodyText = post.text
-        .trim()
-        .replace(/^[^\n]*\n?/, "")
-        .trim();
+    // 5. Infer title & description. Usually the first line is the title and the rest
+    // is the body; if the first line looks like a paragraph, it stays in the body.
+    const firstLine = stripEmoji(lines[0] ?? "");
+    const hasTitleLine = looksLikeTitle(firstLine);
+    const title = hasTitleLine ? firstLine : titleFromParagraph(firstLine);
+    const bodyLines = hasTitleLine ? lines.slice(1) : lines;
+    const bodyText = hasTitleLine
+        ? post.text
+              .trim()
+              .replace(/^[^\n]*\n?/, "")
+              .trim()
+        : post.text.trim();
     console.log(`\nInferred title: ${title}`);
+    if (!hasTitleLine) {
+        console.log("(The first line looks like a paragraph, so it's kept in the body.)");
+    }
 
-    const slug = slugify(title);
+    const slug = truncateSlug(slugify(title));
     const nextId = getNextBlogId();
     const dirName = `${nextId}-${slug}`;
 
