@@ -14,12 +14,20 @@
     import { data as stefan_kratochvil } from "./stefan-kratochvil/interview";
     import { data as cunas_data } from "./frantisek-starek-cunas/interview";
     import { data as tucek_data } from "./petr-tucek/interview";
+    import { data as chovanec_data } from "./jiri-chovanec/interview";
+    import { data as kukal_data } from "./tomas-kukal/interview";
+    import { data as madejewsky_data } from "./martin-madejewsky/interview";
+    import { data as pokorny_data } from "./jan-pokorny/interview";
     import InterviewBox from "$src/lib/components/interviews/InterviewBox.svelte";
     import ProjectPage from "$src/lib/components/project/ProjectPage.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import { projectInterviews } from "./project";
 
     let interviews_public: InterviewData[] = [
+        chovanec_data,
+        kukal_data,
+        madejewsky_data,
+        pokorny_data,
         tucek_data,
         cunas_data,
         havelka_data,

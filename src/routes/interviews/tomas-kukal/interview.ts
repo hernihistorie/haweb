@@ -43,8 +43,8 @@ export const data: InterviewData = {
         transcriber: {name: 'Hana Procházková'},
         redaction: VJ,
         informed_agreement: true,
-        publication_date: Temporal.PlainDate.from("2026-12-07"),
-        english_translation_publication_date: Temporal.PlainDate.from("2026-12-07"),
+        publication_date: Temporal.PlainDate.from("2026-12-06"),
+        english_translation_publication_date: Temporal.PlainDate.from("2026-12-06"),
         project: projectBulanci
         // verifier: null
     },
