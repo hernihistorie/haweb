@@ -57,3 +57,22 @@ if [ -z "$(git -C "$SUBMODULE" ls-files)" ]; then
 else
     git submodule update "$SUBMODULE"
 fi
+
+# `git submodule update` leaves the submodule on a detached HEAD, so `git pull`
+# inside it (e.g. from VS Code) fails. Put it on a local branch tracking the
+# upstream branch instead, still at the commit recorded in this repository.
+BRANCH=$(git config -f .gitmodules "submodule.$SUBMODULE.branch" || echo main)
+if ! git -C "$SUBMODULE" symbolic-ref -q HEAD >/dev/null; then
+    if ! git -C "$SUBMODULE" rev-parse -q --verify "refs/heads/$BRANCH" >/dev/null ||
+        git -C "$SUBMODULE" merge-base --is-ancestor "$BRANCH" HEAD; then
+        # The branch doesn't exist yet, or is behind (or at) this commit:
+        # move it here, no commits are lost.
+        git -C "$SUBMODULE" checkout -q -B "$BRANCH"
+    else
+        echo "warning: local branch '$BRANCH' in $SUBMODULE has commits that aren't" >&2
+        echo "in the recorded commit; leaving HEAD detached. Merge or reset it by hand." >&2
+    fi
+fi
+if git -C "$SUBMODULE" symbolic-ref -q HEAD >/dev/null; then
+    git -C "$SUBMODULE" branch -q --set-upstream-to="origin/$BRANCH"
+fi
