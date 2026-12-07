@@ -72,16 +72,43 @@ Some files are too large for the repository or the server, for example the Bulá
 
 A route first checks that it may send such a file. Then `serveCoruscantFile()` in `src/lib/server/coruscant.ts` sends it. In production, nginx on hhbox sends the file from a read-only mount of that home directory (`CORUSCANT_X_ACCEL_REDIRECT`, see [hernihistorie/infra](https://github.com/hernihistorie/infra)).
 
-To add a collection:
+### Files for download
 
-1. Put its directory in that home directory on coruscant. For the Bulánci maps, `deploy_maps.py` in bulanci-map-sorter uploads them.
-2. Serve its files from a route, for example `src/routes/projects/bulanci/maps/files`.
+To offer a large file for download, upload it with `npm run nas`:
+
+```bash
+npm run nas -- upload --to bulanci/versions bulanci_v1.82.exe   # one or more files
+npm run nas -- upload --as bulanci/versions/editor.zip editor-final.zip
+npm run nas -- upload --dry-run --to bulanci/versions *.exe     # show what would change
+npm run nas -- check                                            # check all the files on the NAS
+```
+
+For each file, the tool writes a `.json` file in `src/data/nas-files/`, for example `src/data/nas-files/bulanci/versions/bulanci_v1.82.exe.json` for the name `bulanci/versions/bulanci_v1.82.exe`. Commit these files. Each file has its own `.json` file, so two branches that add files do not conflict.
+
+The website serves the file at `/download/<name>`, and the browser saves it under the last part of the name. To link to the file from a page, import its `.json` file and give it to `<NasDownload>`. After the upload, the tool prints this code for you to paste:
+
+```svelte
+<script lang="ts">
+    import NasDownload from "#lib/components/NasDownload.svelte";
+    import bulanciV182Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.82.exe.json";
+</script>
+
+<NasDownload file={bulanciV182Exe} title={{ cs: "verzi 1.82", en: "version 1.82" }} />
+```
+
+On the NAS, the tool stores each file by its content, at `blobs/blake3/<first 2 characters>/<BLAKE3>`. A stored file never changes. To put a different file under an existing name, add `--replace`. The old file stays on the NAS. The tool sends the files with rsync over SSH to `nas.herniarchiv.cz`, port 7722. Then it uses `sudo` there to store them and check their SHA-256, so it may ask for your password. The tool writes the `.json` files only after a good upload. `npm run test:nas` tests the tool.
+
+### Other collections
+
+The Bulánci maps have their own route (`src/routes/projects/bulanci/maps/files`) and their own upload script (`deploy_maps.py` in bulanci-map-sorter).
 
 In development, set `CORUSCANT_DIR` to a local directory with the same layout as that home directory. For example, use a directory with a `bulanci-maps` symlink to `_MAPS_` in bulanci-map-sorter:
 
 ```bash
 CORUSCANT_DIR=/path/to/coruscant npm run dev
 ```
+
+To put files for download into that directory, add `--local /path/to/coruscant` to `npm run nas -- upload`. This also writes their `.json` files, but does not put the files on the NAS. `npm run nas -- check` finds such files.
 
 The Play button on the page of a map loads the Bulánci web player from `/play/bulanci/` with the file of the map. The player is not part of the website. Its source is in `player/` in [hernihistorie/bulanci](https://github.com/hernihistorie/bulanci).
 

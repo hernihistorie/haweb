@@ -1,6 +1,10 @@
 <script lang="ts">
     import type { BulanciGalleryMap } from "$src/data/bulanci/maps.server";
     import Arrow from "#lib/components/Arrow.svelte";
+    import NasDownload from "#lib/components/NasDownload.svelte";
+    import bulanciV120Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.20.exe.json";
+    import bulanciV180Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.80.exe.json";
+    import bulanciV182Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.82.exe.json";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import { projectBulanci } from "../project";
@@ -134,6 +138,32 @@
             </Arrow>
         </p>
     </section>
+
+    <section class="versions">
+        <h3><Loc cs="Původní verze ke stažení" en="Download the original versions" /></h3>
+        <p>
+            <Loc
+                cs="Hra pro Windows. Port v prohlížeči vychází z verze 1.82."
+                en="The game for Windows. The browser port is based on version 1.82." />
+        </p>
+        <ul>
+            <li>
+                <NasDownload
+                    file={bulanciV182Exe}
+                    title={{ cs: "verzi 1.82", en: "version 1.82" }} />
+            </li>
+            <li>
+                <NasDownload
+                    file={bulanciV180Exe}
+                    title={{ cs: "verzi 1.80", en: "version 1.80" }} />
+            </li>
+            <li>
+                <NasDownload
+                    file={bulanciV120Exe}
+                    title={{ cs: "verzi 1.20", en: "version 1.20" }} />
+            </li>
+        </ul>
+    </section>
 </article>
 
 <style>
@@ -227,5 +257,9 @@
 
     .show-all {
         margin-top: 1.5em;
+    }
+
+    .versions {
+        margin-top: 2.5em;
     }
 </style>
