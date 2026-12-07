@@ -328,6 +328,11 @@
                                     {/if}
                                 {/snippet}
                             </Loc>
+                        {:else if data.status === "hidden"}
+                            <Loc
+                                cs="Tento rozhovor je skrytý. Zobrazuje se jen ve vývojové verzi webu."
+                                en="This interview is hidden. Only the development version of the site shows it."
+                            />
                         {/if}
                     </em>
                 </p>

@@ -40,8 +40,14 @@ export interface Language {
     name: LocalizedString;
 }
 
+/** A "hidden" interview shows only in dev. In production, its page gives 404. */
 export type InterviewStatus =
-    "in-progress" | "being-transcribed" | "request-only" | "unavailable-for-duration" | "published";
+    | "in-progress"
+    | "being-transcribed"
+    | "request-only"
+    | "unavailable-for-duration"
+    | "published"
+    | "hidden";
 
 export interface InterviewData {
     slug: string;

@@ -3,7 +3,7 @@ import { Temporal } from "@js-temporal/polyfill";
 import { dev } from "$app/env";
 import type { InterviewData } from "$src/types";
 import { BUILD_TIME } from "#lib/datetime.js";
-import { isInterviewReleased } from "#lib/interviews.js";
+import { isInterviewReleased, isInterviewShown } from "#lib/interviews.js";
 
 // Auto-discover all interviews using Vite's glob import.
 const interviewModules = import.meta.glob<{ data: InterviewData }>("./*/interview.ts", {
@@ -17,11 +17,12 @@ const allInterviews: InterviewData[] = Object.values(interviewModules).map((modu
  * whose publication date had come when the site was built. As with projects (see
  * src/data/projects.ts), this goes by the build time, so an interview shows up with the first
  * deploy after its publication date. Until then it's left out, except in dev, where it's marked
- * as WIP.
+ * as WIP. Hidden interviews are listed only in dev, also marked as WIP.
  */
 export const listedInterviews: InterviewData[] = allInterviews.filter(
     (interview) =>
-        interview.status !== "published" || dev || isInterviewReleased(interview, BUILD_TIME),
+        isInterviewShown(interview) &&
+        (interview.status !== "published" || dev || isInterviewReleased(interview, BUILD_TIME)),
 );
 
 // The published set depends on the current time, so it has to be computed per request.

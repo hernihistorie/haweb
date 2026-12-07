@@ -18,6 +18,7 @@
     import PublicationCard from "$src/lib/components/publication/PublicationCard.svelte";
     import thesis from "$src/data/publications/hrani-sdileni-vzpominani/publication";
     import InterviewBox from "$src/lib/components/interviews/InterviewBox.svelte";
+    import { isInterviewShown } from "#lib/interviews.js";
     import { data as chovanecInterview } from "$src/routes/interviews/jiri-chovanec/interview";
     import { data as kukalInterview } from "$src/routes/interviews/tomas-kukal/interview";
     import { data as madejewskyInterview } from "$src/routes/interviews/martin-madejewsky/interview";
@@ -36,7 +37,7 @@
         madejewskyInterview,
         pokornyInterview,
     ];
-    const authorInterviews = [hurnikovaInterview, kopeckyInterview];
+    const authorInterviews = [hurnikovaInterview, kopeckyInterview].filter(isInterviewShown);
 
     const websHref = $derived(localizeHref(`${WEBS_PATH}/`));
 

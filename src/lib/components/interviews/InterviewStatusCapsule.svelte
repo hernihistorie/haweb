@@ -23,6 +23,8 @@
                 <Loc cs="na vyžádání" en="on request" />
             {:else if status === "unavailable-for-duration"}
                 <Loc cs="zatím nedostupný" en="presently unavailable" />
+            {:else if status === "hidden"}
+                <Loc cs="skrytý" en="hidden" />
             {/if}
         </Capsule>
     </div>
