@@ -6,9 +6,9 @@ CS: Toto je repozitář zdrojového kódu oficiálních webových stránek pro [
 
 ## Developing
 
-This website is written in Sveltekit.
+We wrote this website in SvelteKit.
 
-To set up the project, make a clone of the repository and run:
+To set up the project, clone the repository and run these commands:
 
 ```bash
 # set up submodules
@@ -23,36 +23,40 @@ npm run dev
 
 ## Deployment
 
-If you wish to release a new version on herniarchiv.cz, run the deploy script:
+To release a new version on herniarchiv.cz, run the deploy script:
 
 ```bash
 ./ops/deploy.sh
 ```
 
-It will ask for your password on the herniarchiv.cz server.
+The script asks for your password on the herniarchiv.cz server.
 
 ## Searching the website
 
-`npm run build` also builds the Pagefind index of the website, into `build/search-index`, with `scripts/build_search_index.ts`. It crawls the built server, so every page linked on the site is searchable, whether prerendered or not. To leave a page out, return `hideFromSearch: true` from its load function, or mark parts of it with `data-pagefind-ignore`. The dev server serves the index of the last build, so run `npm run build` once to try searching in development.
+`npm run build` also runs `scripts/build_search_index.ts`. This script builds the Pagefind index of the website into `build/search-index`. It crawls the built server, so every page that the site links to is searchable, prerendered or not.
+
+To exclude a page from the search, return `hideFromSearch: true` from its load function. To exclude parts of a page, mark them with `data-pagefind-ignore`.
+
+The dev server serves the index of the last build. To try the search in development, run `npm run build` once.
 
 ## Searching the collection
 
-The search also covers public assets from rhinventory. They have their own Pagefind index, separate from the one of the website, which is built from rhinventory's `/public-search.json` and served from `ASSET_INDEX_DIR` by `src/routes/pagefind-assets`.
+The search also includes public assets from rhinventory. These assets have their own Pagefind index, separate from the index of the website. The asset index comes from rhinventory's `/public-search.json`. `src/routes/pagefind-assets` serves it from `ASSET_INDEX_DIR`.
 
-To build it locally (use `INVENTORY_ORIGIN=http://127.0.0.1:5000` for a local rhinventory):
+To build the asset index locally, run the command below. For a local rhinventory, set `INVENTORY_ORIGIN=http://127.0.0.1:5000`.
 
 ```bash
 npm run build:asset-index
 ```
 
-On the server, `haweb-asset-index.timer` from [hernihistorie/infra](https://github.com/hernihistorie/infra) rebuilds it every night. Setting it up:
+On the server, `haweb-asset-index.timer` from [hernihistorie/infra](https://github.com/hernihistorie/infra) rebuilds the asset index every night. To set up the timer:
 
 1. Deploy rhinventory with `/public-search.json`.
-2. Run the hhbox playbook in the infra repository, which sets up the timer and the directory for the index.
-3. Deploy haweb with `./ops/deploy.sh`, which also restarts it with that directory mounted.
+2. Run the hhbox playbook in the infra repository. The playbook configures the timer and the directory for the index.
+3. Deploy haweb with `./ops/deploy.sh`. The script also restarts haweb with that directory mounted.
 4. Build the first index with `sudo systemctl start haweb-asset-index.service`.
 
-An asset made private stays in the index until the next rebuild, though its page isn't accessible. If it needs to disappear sooner, rebuild the index right away:
+When an asset becomes private, it stays in the index until the next rebuild. Its page is not accessible, though. To remove the asset from the index sooner, rebuild the index immediately:
 
 ```bash
 sudo systemctl start haweb-asset-index.service
@@ -60,32 +64,51 @@ sudo systemctl start haweb-asset-index.service
 
 ## Large files
 
-Files too large for the repository or the server, such as the Bulánci maps (`/projects/bulanci/maps/files/<id>.eap`), live on coruscant, the NAS, in the home of its user `haweb`. `serveCoruscantFile()` in `src/lib/server/coruscant.ts` sends one after the route has checked that it may: in production, nginx on hhbox sends it from a read-only mount of that home (`CORUSCANT_X_ACCEL_REDIRECT`, see [hernihistorie/infra](https://github.com/hernihistorie/infra)). To add a collection, put its directory in that home on coruscant (the Bulánci maps are uploaded by `deploy_maps.py` in bulanci-map-sorter) and serve its files from a route like `src/routes/projects/bulanci/maps/files`.
+Some files are too large for the repository or the server, for example the Bulánci maps (`/projects/bulanci/maps/files/<id>.eap`). These files are on coruscant, the NAS, in the home directory of its user `haweb`.
 
-In development, point `CORUSCANT_DIR` at a local directory laid out like that home, e.g. one with a `bulanci-maps` symlink to bulanci-map-sorter's `_MAPS_`:
+A route first checks that it may send such a file. Then `serveCoruscantFile()` in `src/lib/server/coruscant.ts` sends it. In production, nginx on hhbox sends the file from a read-only mount of that home directory (`CORUSCANT_X_ACCEL_REDIRECT`, see [hernihistorie/infra](https://github.com/hernihistorie/infra)).
+
+To add a collection:
+
+1. Put its directory in that home directory on coruscant. For the Bulánci maps, `deploy_maps.py` in bulanci-map-sorter uploads them.
+2. Serve its files from a route, for example `src/routes/projects/bulanci/maps/files`.
+
+In development, set `CORUSCANT_DIR` to a local directory with the same layout as that home directory. For example, use a directory with a `bulanci-maps` symlink to `_MAPS_` in bulanci-map-sorter:
 
 ```bash
 CORUSCANT_DIR=/path/to/coruscant npm run dev
 ```
 
-The Play button on a map's page loads the Bulánci web player from `/play/bulanci/` with the map's file. The player isn't part of the website: in production nginx serves it ([hernihistorie/bulanci](https://github.com/hernihistorie/bulanci), `player/`), and the dev server proxies that path to the player's own server, so run `npm run serve` in `player/` next to `npm run dev` (or set `BULANCI_PLAYER_URL` if it runs elsewhere than `http://localhost:8080`).
+The Play button on the page of a map loads the Bulánci web player from `/play/bulanci/` with the file of the map. The player is not part of the website. Its source is in `player/` in [hernihistorie/bulanci](https://github.com/hernihistorie/bulanci).
+
+In production, nginx serves the player. In development, the dev server proxies `/play/bulanci/` to the server of the player. So run `npm run serve` in `player/` together with `npm run dev`. If the player server runs at an address other than `http://localhost:8080`, set `BULANCI_PLAYER_URL`.
 
 ## Data from spreadsheets
 
-An OpenDocument spreadsheet (`.ods`) kept in the repository can be imported with `?sheet` to get its first sheet as data: the text of each cell with its formatting, background and merged cells. `odsSheet()` in `src/lib/vite/odsSheet.ts` reads it at build time, so the spreadsheet stays the source of what the website shows.
+You can import an OpenDocument spreadsheet (`.ods`) from the repository with `?sheet`. The import gives the first sheet as data: the text of each cell, with its formatting, background and merged cells. `odsSheet()` in `src/lib/vite/odsSheet.ts` reads the spreadsheet at build time. So the spreadsheet stays the source of the data that the website shows.
 
-The games of the TV hry project (`/projects/tv-hry/games/`), with the pages of each game, game family and property, are made this way from the spreadsheet of the article _Televizní hry 100x jinak_, `src/data/articles/130-100x-jinak/src/srovnani-obvodu-tv-tenisy.ods`: `src/data/tv-hry/games.server.ts` turns its columns into games, its rows into properties and its "Rodina her" row into game families. To update the pages, replace the file. Games and properties are found by the row and column labels rather than by their position, and the build fails if those are missing or if two games end up with the same address.
+The TV hry project (`/projects/tv-hry/games/`) uses this method. Its games, and the pages for each game, game family and property, come from the spreadsheet of the article _Televizní hry 100x jinak_: `src/data/articles/130-100x-jinak/src/srovnani-obvodu-tv-tenisy.ods`. `src/data/tv-hry/games.server.ts` turns the columns of this spreadsheet into games. It turns the rows into properties and the "Rodina her" row into game families.
 
-The comparison of all games at once (`/projects/tv-hry/comparison/`) abridges the values of the spreadsheet into marks: icons and abbreviations with a legend. `src/data/tv-hry/classify.ts` reads the wording of each property's values to tell which marks they get (the marks themselves are listed in `marks.ts`, their looks in `src/routes/projects/tv-hry/markLooks.ts`). A value worded in a way it doesn't know, as may come with a newer spreadsheet, is shown as "not classified yet" and listed in a warning when the site is built or the page is first opened in development, so that it can be given its marks in `classify.ts`.
+To update the pages, replace the file. The code finds games and properties by their row and column labels, not by their position. The build fails if these labels are missing or if two games get the same address.
+
+The comparison page (`/projects/tv-hry/comparison/`) shows all games together. It shortens the values of the spreadsheet into marks: icons and abbreviations, with a legend.
+
+- `src/data/tv-hry/classify.ts` reads the wording of the values of each property and selects their marks.
+- `marks.ts` lists the marks.
+- `src/routes/projects/tv-hry/markLooks.ts` sets how each mark looks.
+
+A newer spreadsheet may contain a value with wording that `classify.ts` does not know. The comparison shows such a value as "not classified yet". A warning lists the value when the site builds, or in development when the page first opens. Use this warning to give the value its marks in `classify.ts`.
 
 ## Contributing
 
-If you think you can improve our website, feel free to open an issue or discuss matters with us on the [RetroHerna + Herní archiv Discord server](https://discord.gg/9jajeqZ).
+If you think you can improve our website, open an issue or talk with us on the [RetroHerna + Herní archiv Discord server](https://discord.gg/9jajeqZ).
 
 ## Scripts
 
-CLI to convert scheduled Facebook posts on [https://buffer.com/](Buffer) into blog post source code. Please edit the source code afterwards to ensure a good fit for the formal style we are using on our blog, and embellish it with components such as `<Arrow />`.
+`scripts/buffer_to_blog.ts` is a CLI. It converts scheduled Facebook posts on [Buffer](https://buffer.com/) into the source code of a blog post.
 
 ```bash
 npx tsx scripts/buffer_to_blog.ts
 ```
+
+After you run it, edit the source code. Make sure that it fits the formal style of our blog. Add components such as `<Arrow />`.
