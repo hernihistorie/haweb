@@ -143,8 +143,8 @@
         <h3><Loc cs="Původní verze ke stažení" en="Download the original versions" /></h3>
         <p>
             <Loc
-                cs="Hra pro Windows. Port v prohlížeči vychází z verze 1.82."
-                en="The game for Windows. The browser port is based on version 1.82." />
+                cs="Hra pro Windows."
+                en="The game for Windows." />
         </p>
         <ul>
             <li>
