@@ -51,7 +51,7 @@
             property="og:image"
             content={absoluteUrl(data.narrator.photo.url)}
             data-image={data.narrator.photo.url}
-            data-pagefind-meta="image[data-image]"
+            data-pagefind-filter="image[data-image]"
         />
     {/if}
     <meta property="og:locale" content={getLocale()} />

@@ -6,6 +6,7 @@ import {
 import { parseWaybackUrl } from "$src/lib/wayback";
 import { error, redirect } from "@sveltejs/kit";
 import type { EntryGenerator, PageServerLoad } from "./$types";
+import { fanContentPageData } from "$src/lib/searchIndexes";
 
 export const entries: EntryGenerator = () =>
     bulanciWebs.map((web) => ({ id: String(web.id), slug: web.slug }));
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
         redirect(301, url.pathname.replace(/[^/]+\/?$/, `${web.id}-${web.slug}/`));
     }
     return {
+        ...fanContentPageData,
         web,
         // Parsed when the metadata was, so it can't fail here
         snapshot: parseWaybackUrl(web.canonUrl)!,

@@ -37,7 +37,10 @@
 
 <Header menuProjects={data.menuProjects} />
 
-<main data-pagefind-ignore={page.data.hideFromSearch ? "all" : undefined}>
+<!-- scripts/build_search_index.ts reads data-search-index -->
+<main
+    data-pagefind-ignore={page.data.hideFromSearch ? "all" : undefined}
+    data-search-index={page.data.searchIndex}>
     <!-- Unreleased posts are already reachable on the production site, so they say they're drafts -->
     {#if page.data.unreleased && !dev}
         <UnreleasedNotice of={page.data.unreleased} />

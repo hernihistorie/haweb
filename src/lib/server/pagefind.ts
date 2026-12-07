@@ -1,6 +1,7 @@
 import { readFile } from "fs/promises";
-import { extname, resolve, sep } from "path";
+import { extname, join, resolve, sep } from "path";
 import { error } from "@sveltejs/kit";
+import { PAGE_SEARCH_INDEXES_DIR, searchIndexes, type SearchIndexId } from "#lib/searchIndexes.js";
 
 const CONTENT_TYPES: Record<string, string> = {
     ".js": "text/javascript",
@@ -12,12 +13,23 @@ const CONTENT_TYPES: Record<string, string> = {
 const IMMUTABLE_EXTENSIONS = [".pf_fragment", ".pf_index", ".pf_meta"];
 
 /**
- * Serves a file of a Pagefind bundle built outside of `vite build`, which therefore can't be a
- * static file.  Routes serving one need `trailingSlash = "ignore"`, since the bundle refers to
- * its files by their exact names.
+ * Returns the directory of a search index.  No index can be a static file, for these reasons:
+ * - scripts/build_search_index.ts builds the indexes of pages after `vite build`.  The server
+ *   of `vite build` serves only the static files that existed during its build.
+ * - scripts/build_asset_index.ts builds the index of the collection outside of the deployed
+ *   image.
  */
-export async function servePagefindFile(dir: string, file: string): Promise<Response> {
-    const root = resolve(dir);
+function searchIndexDir(id: SearchIndexId): string {
+    if (searchIndexes[id].source === "pages") return join(PAGE_SEARCH_INDEXES_DIR, id);
+    return join(process.env.ASSET_INDEX_DIR || "asset-index", "current");
+}
+
+/**
+ * Serves a file of a search index.  A route that uses this function needs
+ * `trailingSlash = "ignore"`, because the index refers to its files by their exact names.
+ */
+export async function servePagefindFile(index: SearchIndexId, file: string): Promise<Response> {
+    const root = resolve(searchIndexDir(index));
     const path = resolve(root, file);
     if (!path.startsWith(root + sep)) error(404);
 

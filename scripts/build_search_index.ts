@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
- * Builds the Pagefind index of the website from the output of `vite build`, so that it doesn't
- * need a build of its own.  It starts the built server and crawls it, like SvelteKit does when
- * prerendering: from the prerendered pages, following every link on the site, so it also covers
- * the pages rendered on demand.  The index is served by src/routes/pagefind.
+ * Builds the Pagefind indexes of the website's pages from the output of `vite build`, so that
+ * the indexes do not need a build of their own.  src/lib/searchIndexes.ts lists the indexes.
  *
- * Every page found is indexed, except for content marked with `data-pagefind-ignore`; a page
- * can be left out completely by returning `hideFromSearch` from its load function.
+ * The script starts the built server and crawls it, like SvelteKit does when prerendering.  It
+ * starts from the prerendered pages and follows every link on the site.  Thus, it also finds the
+ * pages that the server renders on demand.
+ *
+ * The script indexes every page that it finds, except for content marked with
+ * `data-pagefind-ignore`.  To remove a page from the search, return `hideFromSearch` from its load
+ * function.  To put a page in an index other than "website", return `searchIndex` from its load
+ * function.
  *
  * Usage:
  *   npm run build:search-index   (after `vite build`, `npm run build` runs both)
@@ -16,10 +20,15 @@ import { spawn } from "child_process";
 import { readdir, readFile, rm, writeFile } from "fs/promises";
 import { join, resolve } from "path";
 import * as pagefind from "pagefind";
+import {
+    DEFAULT_PAGE_SEARCH_INDEX,
+    isPageSearchIndexId,
+    PAGE_SEARCH_INDEXES_DIR,
+    type PageSearchIndexId,
+} from "../src/lib/searchIndexes.ts";
 
 const BUILD_DIR = resolve("build");
 const PRERENDERED_DIR = join(BUILD_DIR, "prerendered");
-const OUTPUT_DIR = join(BUILD_DIR, "search-index");
 const SERVER_START_TIMEOUT_MS = 30 * 1000;
 /** Pages rendered on demand can wait on our APIs, like when prerendering (see vite.config.ts) */
 const FETCH_CONCURRENCY = 8;
@@ -105,7 +114,15 @@ async function crawl(origin: string, paths: string[]): Promise<Page[]> {
     return [...pages.values()];
 }
 
-async function writeIndex(pages: Page[]) {
+/** Finds the index of a page.  src/routes/+layout.svelte writes it from the `searchIndex` page data. */
+function pageSearchIndex({ url, html }: Page): PageSearchIndexId {
+    const id = html.match(/<main\s[^>]*?data-search-index="([^"]*)"/)?.[1];
+    if (id === undefined) return DEFAULT_PAGE_SEARCH_INDEX;
+    if (!isPageSearchIndexId(id)) throw new Error(`${url} is in an unknown search index: ${id}`);
+    return id;
+}
+
+async function writeIndex(outputPath: string, pages: Page[]) {
     const { index } = await pagefind.createIndex();
     if (!index) throw new Error("Couldn't create a Pagefind index");
     for (const { url, html } of pages) {
@@ -113,10 +130,15 @@ async function writeIndex(pages: Page[]) {
         if (errors.length) throw new Error(`Couldn't index ${url}: ${errors.join(", ")}`);
     }
 
-    await rm(OUTPUT_DIR, { recursive: true, force: true });
-    const { errors } = await index.writeFiles({ outputPath: OUTPUT_DIR });
+    const { errors } = await index.writeFiles({ outputPath });
     if (errors.length) throw new Error(`Couldn't write the index: ${errors.join(", ")}`);
-    await writeFile(join(OUTPUT_DIR, "build-info.json"), JSON.stringify({ builtAt: new Date() }));
+    await writeFile(join(outputPath, "build-info.json"), JSON.stringify({ builtAt: new Date() }));
+
+    const entry = JSON.parse(await readFile(join(outputPath, "pagefind-entry.json"), "utf8"));
+    const languages = Object.entries<{ page_count: number }>(entry.languages);
+    for (const [language, { page_count }] of languages) {
+        console.log(`Indexed ${page_count} pages in ${language} into ${outputPath}`);
+    }
 }
 
 const server = await startServer();
@@ -129,14 +151,13 @@ try {
 }
 console.log(`Crawled ${pages.length} pages`);
 
+const pagesByIndex = Map.groupBy(pages, pageSearchIndex);
+await rm(PAGE_SEARCH_INDEXES_DIR, { recursive: true, force: true });
 try {
-    await writeIndex(pages);
+    for (const [id, indexPages] of pagesByIndex) {
+        await writeIndex(join(PAGE_SEARCH_INDEXES_DIR, id), indexPages);
+    }
 } finally {
     // Otherwise Pagefind's service keeps the process running
     await pagefind.close();
-}
-
-const entry = JSON.parse(await readFile(join(OUTPUT_DIR, "pagefind-entry.json"), "utf8"));
-for (const [language, { page_count }] of Object.entries<{ page_count: number }>(entry.languages)) {
-    console.log(`Indexed ${page_count} pages in ${language}`);
 }

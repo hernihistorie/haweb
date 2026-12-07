@@ -17,6 +17,7 @@
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import { getLocale, localizeHref, locales } from "$src/lib/paraglide/runtime";
     import { formatPostDate, SITE_TIME_ZONE } from "$src/lib/datetime";
+    import { searchIndexes, searchIndexIds, type SearchIndexId } from "$src/lib/searchIndexes";
 
     type Language = (typeof locales)[number];
     // createInstance exists since Pagefind 1.5, but vite-plugin-pagefind's types don't include it yet
@@ -24,20 +25,28 @@
         createInstance: (options?: PagefindIndexOptions) => Pagefind;
     };
 
-    /** The index of the collection, rebuilt on its own by scripts/build_asset_index.ts */
-    type AssetIndex = {
-        instance: Pagefind;
-        assetCount: number;
-        builtAt: Temporal.ZonedDateTime;
+    type LoadedIndex = {
+        pagefind: PagefindModule;
+        pageCounts: Partial<Record<string, number>>;
+        builtAt: Temporal.ZonedDateTime | null;
     };
 
-    type Hit = { result: PagefindSearchResult; score: number; lang?: Language };
+    type Hit = {
+        result: PagefindSearchResult;
+        score: number;
+        index: SearchIndexId;
+        lang: Language;
+    };
 
     const RESULTS_PER_PAGE = 20;
     const URL_UPDATE_DELAY_MS = 300;
-    // Items of the collection have short texts, which score several times higher than pages.
-    // Tuned on real queries, so that pages lead without pushing the collection out of the top.
-    const ASSET_SCORE_WEIGHT = 0.2;
+    // A result whose title is mostly the search, such as the page of a project, is usually the
+    // result that the user wants.  boostTitleMatches multiplies its score by 1 + the share of
+    // title words that match the search.
+    const TITLE_MATCH_BOOST = 1;
+    const TITLE_BOOSTED_RESULTS = 10;
+    // The collection is in Czech.  The search page searches it even when Czech is not selected.
+    const COLLECTION_LANGUAGE: Language = "cs";
     // Letters and digits, as a number alone is more likely to be a year or a model
     const CODE_QUERY = /^(?=\S*\p{L})(?=\S*\d)\S+$/u;
     // An exact code ranks high among the assets, so there's no need to load all of them
@@ -45,6 +54,8 @@
     const CODE_SEPARATOR = " | ";
     // How much of a search term a matched word has to start with to count as a match
     const MIN_MATCHED_PART = 0.4;
+    // Like MIN_MATCHED_PART, but stricter.  With this value, "Bulánků" still matches "bulánci".
+    const MIN_MATCHED_TITLE_PART = 0.7;
 
     const languageNames: Record<Language, { cs: string; en: string }> = {
         cs: { cs: "čeština", en: "Czech" },
@@ -54,73 +65,89 @@
     // The user's language comes first
     const languages = [getLocale(), ...locales.filter((l) => l !== getLocale())];
 
-    let pagefind: PagefindModule | undefined = $state();
-    let assetIndex: AssetIndex | undefined = $state.raw();
-    const instances: Partial<Record<Language, Pagefind>> = {};
+    /** Null if the index failed to load or to search */
+    let loadedIndexes: Partial<Record<SearchIndexId, LoadedIndex | null>> = $state.raw({});
+    /** Pagefind instances, by index and language */
+    const instances = new Map<string, Pagefind>();
 
-    let pageCounts: Partial<Record<Language, number>> = $state({});
-    let builtAt: Temporal.ZonedDateTime | null = $state(null);
-
-    function importPagefind(bundle: string): Promise<PagefindModule> {
-        return import(
-            // WORKAROUND: we need this templating trick to stop vite from statically analyzing this import
-            /* @vite-ignore */
-            `${"/"}${bundle}/pagefind.js`
-        );
+    function indexPath(id: SearchIndexId) {
+        return `/pagefind/${id}/`;
     }
 
-    async function loadAssetIndex(): Promise<AssetIndex | undefined> {
+    async function fetchJson(url: string) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url}: ${response.status}`);
+        return response.json();
+    }
+
+    async function loadIndex(id: SearchIndexId): Promise<LoadedIndex | null> {
+        const path = indexPath(id);
         try {
-            const [assetPagefind, buildInfo] = await Promise.all([
-                importPagefind("pagefind-assets"),
-                fetch("/pagefind-assets/build-info.json").then((r) => r.json()),
-            ]);
-            return {
-                instance: assetPagefind.createInstance(),
-                assetCount: buildInfo.assetCount,
-                builtAt: Temporal.Instant.from(buildInfo.builtAt).toZonedDateTimeISO(
-                    SITE_TIME_ZONE,
+            const [pagefind, entry, buildInfo] = await Promise.all([
+                import(
+                    // WORKAROUND: we need this templating trick to stop vite from statically analyzing this import
+                    /* @vite-ignore */
+                    `${path}pagefind.js`
                 ),
+                fetchJson(`${path}pagefind-entry.json`),
+                fetchJson(`${path}build-info.json`).catch(() => null),
+            ]);
+            const languages = Object.entries<{ page_count: number }>(entry.languages);
+            return {
+                pagefind,
+                pageCounts: Object.fromEntries(languages.map(([lang, l]) => [lang, l.page_count])),
+                builtAt: buildInfo?.builtAt
+                    ? Temporal.Instant.from(buildInfo.builtAt).toZonedDateTimeISO(SITE_TIME_ZONE)
+                    : null,
             };
         } catch (e) {
-            console.error("Failed to load the index of the collection:", e);
+            console.error(`Failed to load the ${id} search index:`, e);
+            return null;
         }
     }
 
     onMount(async () => {
-        [pagefind, assetIndex] = await Promise.all([importPagefind("pagefind"), loadAssetIndex()]);
+        const loaded = await Promise.all(
+            searchIndexIds.map(async (id) => [id, await loadIndex(id)]),
+        );
+        loadedIndexes = Object.fromEntries(loaded);
         // The query is kept in the URL through shallow navigation
         searchValue = (page.shallow?.url ?? page.url).searchParams.get("q") || "";
-
-        const [entry, buildInfo] = await Promise.all([
-            fetch("/pagefind/pagefind-entry.json").then((r) => r.json()),
-            fetch("/pagefind/build-info.json")
-                .then((r) => (r.ok ? r.json() : null))
-                .catch(() => null),
-        ]);
-        for (const lang of languages) {
-            pageCounts[lang] = entry.languages[lang]?.page_count ?? 0;
-        }
-        if (buildInfo?.builtAt) {
-            builtAt = Temporal.Instant.from(buildInfo.builtAt).toZonedDateTimeISO(SITE_TIME_ZONE);
-        }
     });
 
-    function getInstance(pagefind: PagefindModule, lang: Language): Pagefind {
+    function indexLanguages(id: SearchIndexId, searchedLanguages: Language[]): Language[] {
+        return searchIndexes[id].source === "pages" ? searchedLanguages : [COLLECTION_LANGUAGE];
+    }
+
+    function searchedPageCount(
+        id: SearchIndexId,
+        index: LoadedIndex,
+        searchedLanguages: Language[],
+    ) {
+        return indexLanguages(id, searchedLanguages).reduce(
+            (sum, lang) => sum + (index.pageCounts[lang] ?? 0),
+            0,
+        );
+    }
+
+    function getInstance(id: SearchIndexId, pagefind: PagefindModule, lang: Language): Pagefind {
         // Pagefind picks the index language from <html lang> when creating an instance,
         // so swap it briefly to get an instance for a language other than the page's.
         // (mergeIndex can't be used instead, as it would stem queries using the primary language.)
-        if (!instances[lang]) {
+        const key = `${id}-${lang}`;
+        let instance = instances.get(key);
+        if (!instance) {
             const html = document.documentElement;
             const originalLang = html.lang;
             html.lang = lang;
             try {
-                instances[lang] = pagefind.createInstance();
+                instance = pagefind.createInstance({ basePath: indexPath(id) });
+                instances.set(key, instance);
             } finally {
                 html.lang = originalLang;
             }
         }
-        return instances[lang];
+        return instance;
     }
 
     /** Pagefind ignores case, diacritics and punctuation when matching words. */
@@ -131,12 +158,16 @@
             .toLowerCase();
     }
 
-    function matchesTerm(word: string, term: string) {
+    function searchTerms(val: string) {
+        return val.split(/\s+/).map(normalizeWord).filter(Boolean);
+    }
+
+    function matchesTerm(word: string, term: string, minMatchedPart = MIN_MATCHED_PART) {
         let commonLength = 0;
         while (commonLength < term.length && word[commonLength] === term[commonLength]) {
             commonLength++;
         }
-        return commonLength >= term.length * MIN_MATCHED_PART;
+        return commonLength >= term.length * minMatchedPart;
     }
 
     /**
@@ -148,7 +179,7 @@
         if (!results.length) return results;
 
         const { content, locations, meta } = await results[0].data();
-        const terms = val.split(/\s+/).map(normalizeWord);
+        const terms = searchTerms(val);
 
         // Matches in metadata have no location, for the collection that means its codes
         if (!locations.length) {
@@ -170,52 +201,87 @@
         return meta.codes?.toLowerCase().split(CODE_SEPARATOR).includes(code.toLowerCase());
     }
 
-    async function searchAssets(val: string): Promise<Hit[]> {
-        if (!assetIndex) return [];
+    /**
+     * Puts the item with the searched code first.  A user who searches for an inventory code wants
+     * that item, not similar text.
+     */
+    async function prioritizeExactCode(hits: Hit[], val: string) {
+        const code = val.trim();
+        if (!CODE_QUERY.test(code)) return;
+        await Promise.all(
+            hits.slice(0, CODE_CHECKED_RESULTS).map(async (hit) => {
+                if (await hasCode(hit.result, code)) hit.score = Number.MAX_VALUE;
+            }),
+        );
+    }
+
+    async function searchIndex(id: SearchIndexId, val: string, languages: Language[]) {
+        const index = loadedIndexes[id];
+        if (!index) return [];
 
         try {
-            const search = await assetIndex.instance.debouncedSearch(val);
-            const results = await withoutFallbackMatches(search?.results ?? [], val);
-            const code = val.trim();
-            const exactMatches = CODE_QUERY.test(code)
-                ? await Promise.all(
-                      results.slice(0, CODE_CHECKED_RESULTS).map((r) => hasCode(r, code)),
-                  )
-                : [];
-            return results.map((result, i) => ({
-                result,
-                // Someone looking for an inventory code wants that item, not similar text
-                score: exactMatches[i] ? Number.MAX_VALUE : result.score * ASSET_SCORE_WEIGHT,
-            }));
+            const searches = await Promise.all(
+                languages.map(async (lang): Promise<Hit[]> => {
+                    const search = await getInstance(id, index.pagefind, lang).debouncedSearch(val);
+                    const results = await withoutFallbackMatches(search?.results ?? [], val);
+                    return results.map((result) => ({
+                        result,
+                        score: result.score * searchIndexes[id].scoreWeight,
+                        index: id,
+                        lang,
+                    }));
+                }),
+            );
+            const hits = searches.flat();
+            if (searchIndexes[id].source === "collection") await prioritizeExactCode(hits, val);
+            return hits;
         } catch (e) {
-            console.error("Failed to search the collection:", e);
-            assetIndex = undefined;
+            console.error(`Failed to search the ${id} search index:`, e);
+            loadedIndexes = { ...loadedIndexes, [id]: null };
             return [];
         }
     }
 
+    async function boostTitleMatches(hits: Hit[], val: string) {
+        const terms = searchTerms(val);
+        await Promise.all(
+            hits.map(async (hit) => {
+                const { meta } = await hit.result.data();
+                const words = searchTerms(stripTitle(meta.title));
+                const matched = words.filter((word) =>
+                    terms.some((term) => matchesTerm(word, term, MIN_MATCHED_TITLE_PART)),
+                );
+                if (words.length) {
+                    hit.score *= 1 + (TITLE_MATCH_BOOST * matched.length) / words.length;
+                }
+            }),
+        );
+    }
+
+    function byScore(a: Hit, b: Hit) {
+        return b.score - a.score;
+    }
+
     async function fetchHits(
         val: string,
+        searchedIndexes: SearchIndexId[],
         searchedLanguages: Language[],
-        searchCollection: boolean,
     ): Promise<Hit[]> {
-        if (!pagefind) return [];
-
-        const searches = await Promise.all([
-            ...searchedLanguages.map(async (lang) => {
-                const search = await getInstance(pagefind!, lang).debouncedSearch(val);
-                const results = await withoutFallbackMatches(search?.results ?? [], val);
-                return results.map((result) => ({ result, score: result.score, lang }));
-            }),
-            // The collection is in Czech, but it's searched whatever the chosen languages are
-            searchCollection ? searchAssets(val) : [],
-        ]);
-        return searches.flat().sort((a, b) => b.score - a.score);
+        const searches = await Promise.all(
+            searchedIndexes.map((id) =>
+                searchIndex(id, val, indexLanguages(id, searchedLanguages)),
+            ),
+        );
+        const hits = searches.flat().sort(byScore);
+        await boostTitleMatches(hits.slice(0, TITLE_BOOSTED_RESULTS), val);
+        return hits.sort(byScore);
     }
 
     function resultHref(hit: Hit, result: PagefindSearchFragment) {
         // Pages of the website are indexed in their language, unlike the collection
-        return hit.lang ? result.url.replace(".html", "") : localizeHref(result.url);
+        return searchIndexes[hit.index].source === "pages"
+            ? result.url.replace(".html", "")
+            : localizeHref(result.url);
     }
 
     function stripTitle(title: string) {
@@ -240,18 +306,16 @@
         updateUrl();
     }
 
+    let searchedIndexes: SearchIndexId[] = $state([...searchIndexIds]);
     let searchedLanguages: Language[] = $state([getLocale()]);
-    let searchWebsite = $state(true);
-    let searchCollection = $state(true);
-    let websiteLanguages = $derived(searchWebsite ? searchedLanguages : []);
-    let searchHits = $derived(fetchHits(searchValue, websiteLanguages, searchCollection));
+    let searchingPages = $derived(
+        searchedIndexes.some((id) => searchIndexes[id].source === "pages"),
+    );
+    let searchHits = $derived(fetchHits(searchValue, searchedIndexes, searchedLanguages));
     let shownCount = $derived.by(() => {
         searchHits; // Start over with every search
         return RESULTS_PER_PAGE;
     });
-    let searchedPageCount = $derived(
-        searchedLanguages.reduce((sum, lang) => sum + (pageCounts[lang] ?? 0), 0),
-    );
 </script>
 
 {#snippet indexUpdated(builtAt: Temporal.ZonedDateTime)}
@@ -274,16 +338,14 @@
         <div class="search-info">
             <fieldset class="options">
                 <legend><Loc cs="Vyhledávat:" en="Search in:" /></legend>
-                <label>
-                    <input type="checkbox" bind:checked={searchWebsite} />
-                    <Loc cs="na webu" en="Website" />
-                </label>
-                <label>
-                    <input type="checkbox" bind:checked={searchCollection} />
-                    <Loc cs="ve sbírce" en="Collection" />
-                </label>
+                {#each searchIndexIds as id (id)}
+                    <label>
+                        <input type="checkbox" value={id} bind:group={searchedIndexes} />
+                        <Loc text={searchIndexes[id].option} />
+                    </label>
+                {/each}
             </fieldset>
-            <fieldset class="options" disabled={!searchWebsite}>
+            <fieldset class="options" disabled={!searchingPages}>
                 <legend><Loc cs="Jazyky:" en="Languages:" /></legend>
                 {#each languages as lang (lang)}
                     <label>
@@ -292,7 +354,6 @@
                     </label>
                 {/each}
             </fieldset>
-            {#if pagefind}{/if}
         </div>
 
         {#await searchHits}
@@ -300,8 +361,9 @@
                 <Loc cs="Načítání..." en="Loading..." />
             </div>
         {:then hits}
-            {#each hits.slice(0, shownCount) as hit (`${hit.lang}-${hit.result.id}`)}
+            {#each hits.slice(0, shownCount) as hit (`${hit.index}-${hit.lang}-${hit.result.id}`)}
                 {#await hit.result.data() then result}
+                    {@const index = searchIndexes[hit.index]}
                     {@const image = result.filters.image?.[0] ?? result.meta.image}
                     <Box>
                         <div class="result">
@@ -313,15 +375,14 @@
                                     loading="lazy" />
                             {/if}
                             <a href={resultHref(hit, result)} class="result-link">
-                                {#if !hit.lang}
+                                {#if index.source === "collection"}
                                     <Capsule>{result.meta.codes.split(CODE_SEPARATOR)[0]}</Capsule>
                                 {/if}
                                 <strong>{stripTitle(result.meta.title)}</strong>
-                                {#if !hit.lang}
-                                    <span class="result-kind">
-                                        <Loc cs="Sbírka" en="Collection" />
-                                    </span>
-                                {:else if searchedLanguages.length > 1}
+                                {#if index.tag}
+                                    <span class="result-kind"><Loc text={index.tag} /></span>
+                                {/if}
+                                {#if index.source === "pages" && searchedLanguages.length > 1}
                                     <span class="result-lang">{hit.lang}</span>
                                 {/if}
                             </a>
@@ -337,30 +398,25 @@
             {/if}
         {/await}
         <div class="index-stats">
-            {#if searchWebsite}
-                <div>
-                    <Loc cs="Prohledávaných stránek:" en="Pages searched:" />
-                    {searchedPageCount}
-                    {#if builtAt}
-                        {@render indexUpdated(builtAt)}
-                    {/if}
-                </div>
-            {/if}
-            {#if searchCollection}
-                <div>
-                    {#if assetIndex}
+            {#each searchIndexIds.filter((id) => searchedIndexes.includes(id)) as id (id)}
+                {@const { option, counted } = searchIndexes[id]}
+                {@const index = loadedIndexes[id]}
+                {#if index}
+                    <div>
+                        <Loc text={counted} />
+                        {searchedPageCount(id, index, searchedLanguages)}
+                        {#if index.builtAt}
+                            {@render indexUpdated(index.builtAt)}
+                        {/if}
+                    </div>
+                {:else if index === null}
+                    <div>
                         <Loc
-                            cs="Prohledávaných předmětů ve sbírce:"
-                            en="Collection items searched:" />
-                        {assetIndex.assetCount}
-                        {@render indexUpdated(assetIndex.builtAt)}
-                    {:else}
-                        <Loc
-                            cs="Vyhledávání ve sbírce je momentálně nedostupné."
-                            en="Searching the collection is currently unavailable." />
-                    {/if}
-                </div>
-            {/if}
+                            cs={`Vyhledávání ${option.cs} je momentálně nedostupné.`}
+                            en={`${option.en} search is currently unavailable.`} />
+                    </div>
+                {/if}
+            {/each}
         </div>
     </div>
 </div>

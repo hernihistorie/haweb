@@ -28,7 +28,7 @@
             property="og:image"
             content={absoluteUrl(shownImage)}
             data-image={shownImage}
-            data-pagefind-meta="image[data-image]" />
+            data-pagefind-filter="image[data-image]" />
     {/if}
     <meta property="og:locale" content={getLocale()} />
 </svelte:head>

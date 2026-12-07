@@ -3,7 +3,6 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { enhancedImages } from "@sveltejs/enhanced-img";
 import { sveltekit } from "@sveltejs/kit/vite";
-import { pagefindBuild } from "vite-plugin-pagefind";
 import { defineConfig } from "vite";
 import { imagePlaceholder } from "./src/lib/vite/imagePlaceholder.ts";
 import { odsSheet } from "./src/lib/vite/odsSheet.ts";
@@ -47,7 +46,6 @@ export default defineConfig({
                 },
             ],
         }),
-        pagefindBuild({}),
     ],
     server: {
         proxy: {

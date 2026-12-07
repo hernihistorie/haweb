@@ -4,6 +4,7 @@ import { error, redirect } from "@sveltejs/kit";
 import { normalizeForSearch } from "$src/lib/list/search";
 import { compareMaps } from "../mapList";
 import type { EntryGenerator, PageServerLoad } from "./$types";
+import { fanContentPageData } from "$src/lib/searchIndexes";
 
 /** How many of the author's other maps are shown before linking to the filtered list */
 const MORE_BY_AUTHOR_LIMIT = 8;
@@ -30,6 +31,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
     const sameName = others.filter((other) => normalizeForSearch(other.name) === normalizedName);
 
     return {
+        ...fanContentPageData,
         map: getBulanciMapDetails(map),
         places: resolveBulanciPlaces(map.placesOfOccurrence),
         moreByAuthor: byAuthor.slice(0, MORE_BY_AUTHOR_LIMIT),
