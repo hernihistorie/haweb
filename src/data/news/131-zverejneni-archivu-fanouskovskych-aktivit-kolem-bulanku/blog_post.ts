@@ -12,7 +12,7 @@ const post: Post = {
         cs: "Zveřejnění archivu fanouškovských aktivit kolem Bulánků",
         en: "We have published an archive of fan activities around Bulánci",
     },
-    date: new Temporal.PlainDateTime(2026, 12, 8, 8, 0),
+    date: new Temporal.PlainDateTime(2026, 12, 7, 10, 0),
     author: HerniHistorie,
     description_html: {
         cs: "Po dvou letech usilovné práce vám přinášíme zatím náš zřejmě největší archivní projekt, který jsme věnovali fanouškovské tvorbě kolem digitální hry Bulánci. Tuto klasiku, která v nultých letech zamořila školní a firemní sítě, asi není třeba představovat.",
