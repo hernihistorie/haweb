@@ -112,7 +112,7 @@
     });
 </script>
 
-<Meta title={`${property.name} – ${loc(projectTvGames.name)}`} />
+<Meta title={property.name} section={projectTvGames.name} />
 
 <TvGamesMenu />
 

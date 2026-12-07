@@ -23,7 +23,7 @@
     const { profile, children, trailer }: Props = $props();
 </script>
 
-<Meta title="{profile.name} - Profil" />
+<Meta title={profile.name} section="Profil" />
 
 <article class="profile" class:isMember={profile.isMember}>
     <div class="card">

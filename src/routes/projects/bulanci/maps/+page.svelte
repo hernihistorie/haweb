@@ -4,6 +4,7 @@
     import Loc from "#lib/components/Loc.svelte";
     import MapList from "./MapList.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import { projectBulanci } from "../project";
     import thesis from "$src/data/publications/hrani-sdileni-vzpominani/publication";
 
     const { data } = $props();
@@ -11,10 +12,10 @@
 
 <Meta
     title={{
-        cs: "Fanouškovské mapy - Bulánci",
-        en: "Fan maps - Bulánci",
+        cs: "Fanouškovské mapy",
+        en: "Fan maps",
     }}
-/>
+    section={projectBulanci.name} />
 <BulanciOg
     title={{ cs: "Fanouškovské mapy – Bulánci", en: "Fan maps – Bulánci" }}
     description={{

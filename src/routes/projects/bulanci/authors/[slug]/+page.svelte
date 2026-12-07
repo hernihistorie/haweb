@@ -1,6 +1,7 @@
 <script lang="ts">
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import { projectBulanci } from "../../project";
     import { loc } from "$src/lib/loc";
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import IconGlobe from "@lucide/svelte/icons/globe";
@@ -37,7 +38,7 @@
     const ogImage = $derived(author.interview?.photo ?? author.topMaps[0]?.screenshot?.large);
 </script>
 
-<Meta title={{ cs: `${author.name} – Bulánci`, en: `${author.name} – Bulánci` }} />
+<Meta title={author.name} section={projectBulanci.name} />
 
 <BulanciOg title={author.name} type="profile" description={ogDescription} image={ogImage} />
 

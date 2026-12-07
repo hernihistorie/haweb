@@ -40,10 +40,11 @@
 
     const RESULTS_PER_PAGE = 20;
     const URL_UPDATE_DELAY_MS = 300;
-    // A result whose title is mostly the search, such as the page of a project, is usually the
-    // result that the user wants.  boostTitleMatches multiplies its score by 1 + the share of
-    // title words that match the search.
-    const TITLE_MATCH_BOOST = 1;
+    // A page whose own title is mostly the search, such as the page of a project, is usually the
+    // result that the user wants.  boostTitleMatches multiplies its score by
+    // 1 + TITLE_MATCH_BOOST × the share of title words that match the search.  The own title of a
+    // page does not include its section (see Meta), so "Hrát – Bulánci" does not match "Bulánci".
+    const TITLE_MATCH_BOOST = 2;
     const TITLE_BOOSTED_RESULTS = 10;
     // The collection is in Czech.  The search page searches it even when Czech is not selected.
     const COLLECTION_LANGUAGE: Language = "cs";
@@ -246,8 +247,11 @@
         const terms = searchTerms(val);
         await Promise.all(
             hits.map(async (hit) => {
-                const { meta } = await hit.result.data();
-                const words = searchTerms(stripTitle(meta.title));
+                // Only pages of the website have an own title.  The weight of the collection was
+                // tuned without this boost.
+                const title = (await hit.result.data()).filters.own_title?.[0];
+                if (title === undefined) return;
+                const words = searchTerms(title);
                 const matched = words.filter((word) =>
                     terms.some((term) => matchesTerm(word, term, MIN_MATCHED_TITLE_PART)),
                 );

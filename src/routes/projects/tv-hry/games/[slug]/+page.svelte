@@ -17,7 +17,7 @@
     const game = $derived(data.game);
 </script>
 
-<Meta title={`${game.name} – ${loc(projectTvGames.name)}`} />
+<Meta title={game.name} section={projectTvGames.name} />
 
 <TvGamesMenu />
 

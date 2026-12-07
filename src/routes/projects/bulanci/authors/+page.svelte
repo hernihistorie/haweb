@@ -3,6 +3,7 @@
     import BulanciOg from "../BulanciOg.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import { projectBulanci } from "../project";
     import AuthorList from "./AuthorList.svelte";
     import ClanCard from "./ClanCard.svelte";
     import FeaturedAuthor from "./FeaturedAuthor.svelte";
@@ -12,9 +13,10 @@
 
 <Meta
     title={{
-        cs: "Autoři a kolektivy - Bulánci",
-        en: "Creators and Collectives - Bulánci",
-    }} />
+        cs: "Autoři a kolektivy",
+        en: "Creators and Collectives",
+    }}
+    section={projectBulanci.name} />
 <BulanciOg
     title={{ cs: "Autoři a kolektivy – Bulánci", en: "Creators and Collectives – Bulánci" }}
     description={{

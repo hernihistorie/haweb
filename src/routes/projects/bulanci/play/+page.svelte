@@ -3,6 +3,7 @@
     import Arrow from "#lib/components/Arrow.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import { projectBulanci } from "../project";
     import IconMaximize from "@lucide/svelte/icons/maximize";
     import IconShuffle from "@lucide/svelte/icons/shuffle";
     import IconX from "@lucide/svelte/icons/x";
@@ -46,7 +47,7 @@
     }
 </script>
 
-<Meta title={{ cs: "Hrát – Bulánci", en: "Play – Bulánci" }} />
+<Meta title={{ cs: "Hrát", en: "Play" }} section={projectBulanci.name} />
 <BulanciOg
     title={{ cs: "Zahrajte si Bulánky", en: "Play Bulánci" }}
     description={{

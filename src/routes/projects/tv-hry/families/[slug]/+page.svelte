@@ -2,7 +2,6 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
-    import { loc } from "$src/lib/loc";
     import { SECTION_ICONS } from "../../icons";
     import Matrix from "../../Matrix.svelte";
     import { gameCountLabel } from "../../paths";
@@ -14,7 +13,7 @@
     const family = $derived(data.family);
 </script>
 
-<Meta title={`${family.name} – ${loc(projectTvGames.name)}`} />
+<Meta title={family.name} section={projectTvGames.name} />
 
 <TvGamesMenu />
 

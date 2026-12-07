@@ -54,7 +54,7 @@
     );
 </script>
 
-<Meta title={{ cs: `${name} – Weby o Buláncích`, en: `${name} – Bulánci fan websites` }} />
+<Meta title={name} section={{ cs: "Weby o Buláncích", en: "Bulánci fan websites" }} />
 
 <BulanciOg title={name} description={ogDescription} image={web.screenshot?.large} />
 

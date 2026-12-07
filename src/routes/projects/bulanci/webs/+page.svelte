@@ -3,6 +3,7 @@
     import BulanciOg from "../BulanciOg.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
+    import { projectBulanci } from "../project";
     import WebList from "./WebList.svelte";
 
     const { data } = $props();
@@ -10,9 +11,10 @@
 
 <Meta
     title={{
-        cs: "Fanouškovské weby - Bulánci",
-        en: "Fan websites - Bulánci",
-    }} />
+        cs: "Fanouškovské weby",
+        en: "Fan websites",
+    }}
+    section={projectBulanci.name} />
 <BulanciOg
     title={{ cs: "Fanouškovské weby – Bulánci", en: "Fan websites – Bulánci" }}
     description={{

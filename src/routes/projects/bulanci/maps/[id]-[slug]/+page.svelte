@@ -104,7 +104,7 @@
     ] as const;
 </script>
 
-<Meta title={{ cs: `${map.name} – Mapy Bulánků`, en: `${map.name} – Bulánci maps` }} />
+<Meta title={map.name} section={{ cs: "Mapy Bulánků", en: "Bulánci maps" }} />
 
 <BulanciOg
     title={map.name}

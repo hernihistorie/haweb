@@ -2,7 +2,6 @@
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
-    import { loc } from "$src/lib/loc";
     import FamilyCard from "../FamilyCard.svelte";
     import { SECTION_ICONS } from "../icons";
     import Legend from "../Legend.svelte";
@@ -29,7 +28,7 @@
     let table: HTMLElement | undefined = $state();
 </script>
 
-<Meta title={`${loc(GAMES)} – ${loc(projectTvGames.name)}`} />
+<Meta title={GAMES} section={projectTvGames.name} />
 
 <TvGamesMenu />
 
