@@ -162,7 +162,7 @@
                 {/if}
             </MapMonitor>
             {#if playing}
-                <div class="player-controls">
+                <div class="player-controls" data-pagefind-ignore>
                     <button class="link" onclick={stop}>
                         <IconImage size="1em" />
                         <Loc cs="Zpět na snímek" en="Back to the screenshot" />
@@ -217,7 +217,7 @@
                 </dl>
 
                 {#if map.file}
-                    <div class="actions">
+                    <div class="actions" data-pagefind-ignore>
                         <ActionButton variant="filled" onclick={play}>
                             <IconPlay size="1.1em" />
                             <Loc cs="Hrát" en="Play" />
@@ -242,7 +242,9 @@
             {:else if map.loadingScreen}
                 <!-- Fills the space left below the metadata, flush with the bottom of the screenshot -->
                 <figure class="loading-screen">
-                    <figcaption><Loc cs="Načítací obrazovka" en="Loading screen" /></figcaption>
+                    <figcaption data-pagefind-ignore>
+                        <Loc cs="Načítací obrazovka" en="Loading screen" />
+                    </figcaption>
                     <div class="loading-screen-image">
                         <MapMonitor size="large">
                             <MapImage
@@ -383,7 +385,7 @@
             </h3>
             <MapGallery maps={data.moreByAuthor} />
             {#if data.moreByAuthorCount > data.moreByAuthor.length}
-                <p class="show-all">
+                <p class="show-all" data-pagefind-ignore>
                     <a href={authorHref(map.authors[0]) + "#maps"}>
                         <Loc cs="Zobrazit všech" en="Show all" />
                         {data.moreByAuthorCount}

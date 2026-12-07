@@ -24,7 +24,7 @@
     <div class="asset-container">
         <div class="asset">
             {#await data}
-                <em><Loc cs="Načítá se předmět..." en="Loading item..." /></em>
+                <em data-pagefind-ignore><Loc cs="Načítá se předmět..." en="Loading item..." /></em>
             {:then data}
                 {#if data}
                     <!-- Floated, so it comes first and the text flows around it -->

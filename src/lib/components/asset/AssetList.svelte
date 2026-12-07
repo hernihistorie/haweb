@@ -31,7 +31,7 @@
     </div>
     {#await assetsDataPromise}
         <!-- TODO placeholder AssetBoxes -->
-        <p><em><Loc cs="Načítá se..." en="Loading..." /></em></p>
+        <p data-pagefind-ignore><em><Loc cs="Načítá se..." en="Loading..." /></em></p>
     {:then assetsData}
         {#each assetsData.assets as asset}
             <AssetBox data={asset} />

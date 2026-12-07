@@ -11,7 +11,7 @@
 </script>
 
 {#snippet summary()}
-    <p aria-live="polite">{@render children()}</p>
+    <p aria-live="polite" data-pagefind-ignore>{@render children()}</p>
 {/snippet}
 
 <!-- Without pagination, the margin of the summary collapses with what follows, as elsewhere -->

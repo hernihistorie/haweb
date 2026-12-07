@@ -33,7 +33,7 @@
 
 <div class="data-table-scroll">
     <table class="data-table">
-        <thead>
+        <thead data-pagefind-ignore>
             <tr>
                 <th><Loc cs="Foto" en="Photo" /></th>
                 <SortableHeader

@@ -57,7 +57,7 @@
     {/if}
     {@render children?.()}
     <hr />
-    <p>
+    <p data-pagefind-ignore>
         <Loc
             cs="V případě otázek či nejasností se nám ozvěte na <a href='mailto:info@herniarchiv.cz'>info@herniarchiv.cz</a>."
             en="If you have any questions, feel free to contact us at <a href='mailto:info@herniarchiv.cz'>info@herniarchiv.cz</a>." />

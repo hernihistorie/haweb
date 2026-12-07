@@ -34,7 +34,7 @@
 
 <div class="data-table-scroll">
     <table class="data-table">
-        <thead>
+        <thead data-pagefind-ignore>
             <tr>
                 <th><Loc cs="Náhled" en="Preview" /></th>
                 <th><Loc cs="Načítací obrazovka" en="Loading screen" /></th>

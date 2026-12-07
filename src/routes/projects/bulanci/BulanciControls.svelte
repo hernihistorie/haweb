@@ -59,7 +59,7 @@
     </tr>
 {/snippet}
 
-<section class="controls">
+<section class="controls" data-pagefind-ignore>
     <h3><IconKeyboard size="1em" /> <Loc cs="Ovládání" en="Controls" /></h3>
     <table>
         <thead>

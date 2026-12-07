@@ -28,7 +28,7 @@
 </script>
 
 <table class="data-table">
-    <thead>
+    <thead data-pagefind-ignore>
         <tr>
             <th><Loc cs="Náhled" en="Preview" /></th>
             <SortableHeader

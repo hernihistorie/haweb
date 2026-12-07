@@ -151,7 +151,7 @@
     }
 </script>
 
-<figure class="archived-site">
+<figure class="archived-site" data-pagefind-ignore>
     <BrowserWindow
         title={windowTitle}
         {url}

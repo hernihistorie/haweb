@@ -19,7 +19,7 @@
 
 <div class="data-table-scroll">
     <table class="data-table">
-        <thead>
+        <thead data-pagefind-ignore>
             <tr>
                 <SortableHeader
                     key="name"

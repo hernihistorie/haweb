@@ -4,7 +4,7 @@
     import IconKeyboard from "@lucide/svelte/icons/keyboard";
 </script>
 
-<p class="keyboard-note">
+<p class="keyboard-note" data-pagefind-ignore>
     <IconKeyboard size="1.1em" />
     <Loc cs="Hra se ovládá jen klávesnicí." en="The game is played with a keyboard only." />
 </p>

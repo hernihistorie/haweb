@@ -68,7 +68,8 @@
     onblur={hide}>
     <IconInfo size="1em" aria-hidden="true" />
 </button>
-<span bind:this={tip} {id} role="tooltip" popover="manual" class="tip">{loc(text)}</span>
+<span bind:this={tip} {id} role="tooltip" popover="manual" class="tip" data-pagefind-ignore
+    >{loc(text)}</span>
 
 <style>
     .info-tip {

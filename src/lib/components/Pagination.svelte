@@ -47,7 +47,10 @@
 </script>
 
 {#if pageCount > 1}
-    <nav class="pagination" aria-label={loc({ cs: "Stránkování", en: "Pagination" })}>
+    <nav
+        class="pagination"
+        aria-label={loc({ cs: "Stránkování", en: "Pagination" })}
+        data-pagefind-ignore>
         {#each getVisiblePages(page, pageCount) as pageNum, i (pageNum ?? `dots${i}`)}
             {#if pageNum === null}
                 <span class="dots">…</span>

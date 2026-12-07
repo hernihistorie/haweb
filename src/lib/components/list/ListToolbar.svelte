@@ -8,7 +8,7 @@
     let { children }: { children: Snippet } = $props();
 </script>
 
-<div class="toolbar">
+<div class="toolbar" data-pagefind-ignore>
     {@render children()}
 </div>
 

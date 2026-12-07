@@ -204,7 +204,7 @@
         />
     </p>
     <MapGallery maps={data.topMaps} />
-    <p class="show-all">
+    <p class="show-all" data-pagefind-ignore>
         <Arrow href={mapListHref({})}>
             <Loc cs="Zobrazit všech" en="Show all" />
             {data.mapCount}
@@ -220,7 +220,7 @@
         />
     </p>
     <AuthorGallery authors={data.topAuthors} />
-    <p class="show-all">
+    <p class="show-all" data-pagefind-ignore>
         <Arrow href={localizeHref(`${AUTHORS_PATH}/`)}>
             <Loc cs="Zobrazit všech" en="Show all" />
             {data.authorCount}
@@ -238,7 +238,7 @@
     <a class="web-network" href={websHref} tabindex="-1" aria-hidden="true">
         <WebNetworkPreview graph={data.webGraph} webs={data.webs} />
     </a>
-    <p class="show-all">
+    <p class="show-all" data-pagefind-ignore>
         <Arrow href={websHref}>
             <Loc cs="Zobrazit všech" en="Show all" />
             {data.webCount}

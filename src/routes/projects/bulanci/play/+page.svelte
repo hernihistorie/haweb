@@ -81,7 +81,7 @@
                         }} />
                 {/key}
             </MapMonitor>
-            <div class="player-controls">
+            <div class="player-controls" data-pagefind-ignore>
                 {#if chosen}
                     <span class="chosen">
                         <Loc cs="Mapa" en="Map" />
@@ -115,16 +115,18 @@
         <h4><Loc cs="Nejrozšířenější" en="The most widespread" /></h4>
         <MapGallery maps={data.topMaps} onplay={play} />
 
-        <div class="random-heading">
+        <div class="random-heading" data-pagefind-ignore>
             <h4><Loc cs="Náhodný výběr" en="A random selection" /></h4>
             <button class="link" onclick={shuffle}>
                 <IconShuffle size="1em" />
                 <Loc cs="Zamíchat" en="Shuffle" />
             </button>
         </div>
-        <MapGallery maps={randomMaps} onplay={play} />
+        <div data-pagefind-ignore>
+            <MapGallery maps={randomMaps} onplay={play} />
+        </div>
 
-        <p class="show-all">
+        <p class="show-all" data-pagefind-ignore>
             <Arrow href={mapListHref({})}>
                 <Loc cs="Zobrazit všech" en="Show all" />
                 {data.mapCount}
