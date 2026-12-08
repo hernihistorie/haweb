@@ -3,6 +3,18 @@ declare global {
     /** ISO timestamp of when the site was built, see vite.config.ts */
     const __BUILD_TIME__: string;
 
+    interface Window {
+        /** GoatCounter, loaded by count.js in src/app.html */
+        goatcounter?: {
+            count?: (vars?: {
+                path?: string;
+                title?: string;
+                referrer?: string;
+                event?: boolean;
+            }) => void;
+        };
+    }
+
     namespace App {
         interface PageData {
             /** Leaves the page out of the search index, see scripts/build_search_index.ts */

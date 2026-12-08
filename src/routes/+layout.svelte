@@ -9,7 +9,7 @@
     import { dev } from "$app/env";
     import UnreleasedNotice from "$src/lib/components/layout/UnreleasedNotice.svelte";
     import { onMount } from "svelte";
-    import { invalidate } from "$app/navigation";
+    import { afterNavigate, invalidate } from "$app/navigation";
     import { MAGDB_ORIGIN } from "$src/lib/magdb";
     import NavigatingIndicator from "$src/lib/components/layout/NavigatingIndicator.svelte";
     import type { LayoutProps } from "./$types";
@@ -28,6 +28,12 @@
     // Pick up fresh remote data after hydration
     onMount(() => {
         invalidate((url) => url.origin === MAGDB_ORIGIN);
+    });
+
+    // count.js counts the first page itself; this counts SvelteKit's client-side navigations.
+    // referrer: "" stops every later page from being credited to the original outside referrer.
+    afterNavigate(({ type }) => {
+        if (type !== "enter") window.goatcounter?.count?.({ referrer: "" });
     });
 
     // export const prerender = true;
