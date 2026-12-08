@@ -372,6 +372,8 @@
     );
     let hasQuery = $derived(searchValue.trim() !== "");
     let loading = $derived(hasQuery && search?.query !== searchValue);
+    /** No search finished yet, so there are no counts, not even old ones */
+    let countsPending = $derived(hasQuery && !search?.query);
     let allHits = $derived(search?.hits ?? []);
 
     function inSearchedLanguage(hit: Hit) {
@@ -450,6 +452,11 @@
     );
 </script>
 
+<!-- Takes the space of text that is not loaded yet -->
+{#snippet placeholder(width: string)}
+    <span class="placeholder" style:width aria-hidden="true"></span>
+{/snippet}
+
 {#snippet filters()}
     <fieldset class="facet">
         <legend><Loc cs="Vyhledávat v" en="Search in" /></legend>
@@ -463,7 +470,9 @@
                         disabled={index === null}
                         bind:group={searchedIndexes} />
                     <span class="facet-name"><Loc text={searchIndexes[id].name} /></span>
-                    {#if hasQuery && index !== null}
+                    {#if countsPending && index !== null}
+                        {@render placeholder("1.5em")}
+                    {:else if hasQuery && index !== null}
                         <span class="facet-count">{numberFormat.format(indexHitCounts[id])}</span>
                     {/if}
                 </label>
@@ -483,6 +492,11 @@
                     <div class="facet-info">
                         <Loc cs="momentálně nedostupné" en="currently unavailable" />
                     </div>
+                {:else}
+                    <div class="facet-info">
+                        {@render placeholder("8em")}
+                        {@render placeholder("5em")}
+                    </div>
                 {/if}
             </div>
         {/each}
@@ -494,7 +508,9 @@
                 <label>
                     <input type="checkbox" value={lang} bind:group={searchedLanguages} />
                     <span class="facet-name"><Loc text={languageNames[lang]} /></span>
-                    {#if hasQuery}
+                    {#if countsPending}
+                        {@render placeholder("1.5em")}
+                    {:else if hasQuery}
                         <span class="facet-count">
                             {numberFormat.format(languageHitCounts[lang])}
                         </span>
@@ -602,7 +618,7 @@
     }
     .search-layout {
         display: grid;
-        grid-template-columns: 300px minmax(0, 1fr);
+        grid-template-columns: 260px minmax(0, 1fr);
         gap: 32px;
     }
     .folded-filters {
@@ -679,6 +695,9 @@
         padding-left: calc(13px + 8px);
         font-size: 0.7em;
         line-height: 1.3;
+        /* As high as a line of text, also with only placeholders in it */
+        min-height: 1.3em;
+        align-items: center;
         color: var(--color-text-muted);
     }
     .facet-updated {
@@ -689,6 +708,12 @@
     /* Overrides the global icon margin, which would push it above the middle of the text */
     .facet-updated :global(.lucide-icon) {
         margin: 0;
+    }
+    .placeholder {
+        display: inline-block;
+        height: 0.8em;
+        border-radius: 0.4em;
+        background: var(--color-secondary-transparent);
     }
     .unavailable .facet-info {
         color: var(--color-error);
