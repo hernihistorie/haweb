@@ -1,4 +1,4 @@
-import type { IconProps } from "@lucide/svelte";
+import type { LucideIcon } from "@lucide/svelte";
 import IconBook from "@lucide/svelte/icons/book";
 import IconBookOpen from "@lucide/svelte/icons/book-open";
 import IconBrickWall from "@lucide/svelte/icons/brick-wall";
@@ -33,13 +33,12 @@ import IconTv from "@lucide/svelte/icons/tv";
 import IconUsers from "@lucide/svelte/icons/users";
 import IconVolume from "@lucide/svelte/icons/volume-2";
 import IconWrench from "@lucide/svelte/icons/wrench";
-import type { Component } from "svelte";
 
 /** The shapes of an icon drawn for the project, on Lucide's 24×24 grid and in its style */
 export type CustomIcon = [tag: "path" | "circle", attrs: Record<string, string>][];
 
 /** An icon of Lucide, or one drawn for the project. Shown by TvIcon.svelte. */
-export type TvIconSource = Component<IconProps> | CustomIcon;
+export type TvIconSource = LucideIcon | CustomIcon;
 
 // Lucide has no icons for what happens on the court of a TV game, so these are drawn after it
 

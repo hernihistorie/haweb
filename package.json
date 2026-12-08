@@ -58,7 +58,7 @@
     "dependencies": {
         "@humanspeak/svelte-markdown": "^0.8.13",
         "@js-temporal/polyfill": "^0.5.1",
-        "@lucide/svelte": "^0.484.0",
+        "@lucide/svelte": "^1.89.0",
         "copy-to-clipboard": "^3.3.3",
         "htmlparser2": "^10.1.0",
         "pagefind": "^1.4.0",

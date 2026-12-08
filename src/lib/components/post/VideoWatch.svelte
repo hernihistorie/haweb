@@ -9,7 +9,7 @@
     import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
     import PresentationIcon from "@lucide/svelte/icons/presentation";
     import DownloadIcon from "@lucide/svelte/icons/download";
-    import YoutubeIcon from "@lucide/svelte/icons/youtube";
+    import YoutubeIcon from "./YoutubeIcon.svelte";
     import VideoOffIcon from "@lucide/svelte/icons/video-off";
     import LinkIcon from "@lucide/svelte/icons/link";
     import CheckIcon from "@lucide/svelte/icons/check";
