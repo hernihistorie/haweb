@@ -17,10 +17,13 @@ type SearchIndex = {
      *   builds it outside of the website's build.
      */
     source: "pages" | "collection";
-    /** The label of its checkbox on the search page, after "Vyhledávat:" / "Search in:" */
-    option: Text;
-    /** The label before the number of searched pages or items, below the results */
-    counted: Text;
+    /** The label of its checkbox on the search page */
+    name: Text;
+    /**
+     * The word for the pages or items of the index, in the forms that `czechPlural` and
+     * `englishPlural` use
+     */
+    unit: { cs: [string, string, string]; en: [string, string] };
     /** The tag next to the title of each result, if any */
     tag: Text | null;
     /**
@@ -33,8 +36,8 @@ type SearchIndex = {
 export const searchIndexes = {
     website: {
         source: "pages",
-        option: { cs: "na webu", en: "Website" },
-        counted: { cs: "Prohledávaných stránek:", en: "Pages searched:" },
+        name: { cs: "Web", en: "Website" },
+        unit: { cs: ["stránka", "stránky", "stránek"], en: ["page", "pages"] },
         tag: null,
         scoreWeight: 1,
     },
@@ -44,18 +47,15 @@ export const searchIndexes = {
     // "bulanci", would then rank them far above the pages about them.
     "fan-content": {
         source: "pages",
-        option: { cs: "ve fanouškovském obsahu", en: "Fan content" },
-        counted: {
-            cs: "Prohledávaných stránek fanouškovského obsahu:",
-            en: "Fan content pages searched:",
-        },
+        name: { cs: "Fanouškovský obsah", en: "Fan content" },
+        unit: { cs: ["stránka", "stránky", "stránek"], en: ["page", "pages"] },
         tag: { cs: "Fanouškovský obsah", en: "Fan content" },
         scoreWeight: 0.2,
     },
     collection: {
         source: "collection",
-        option: { cs: "ve sbírce", en: "Collection" },
-        counted: { cs: "Prohledávaných předmětů ve sbírce:", en: "Collection items searched:" },
+        name: { cs: "Sbírka", en: "Collection" },
+        unit: { cs: ["předmět", "předměty", "předmětů"], en: ["item", "items"] },
         tag: { cs: "Sbírka", en: "Collection" },
         // Items of the collection have short texts, which score several times higher than pages.
         // We tuned this value on real queries.  With it, pages come first, and the collection stays

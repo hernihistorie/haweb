@@ -135,6 +135,30 @@ export function formatPostDate(date: Temporal.PlainDate | Temporal.PlainDateTime
     return `${date.day}. ${date.month}. ${date.year}`;
 }
 
+const RELATIVE_TIME_UNITS = [
+    ["year", 365 * 24 * 60 * 60],
+    ["month", 30 * 24 * 60 * 60],
+    ["week", 7 * 24 * 60 * 60],
+    ["day", 24 * 60 * 60],
+    ["hour", 60 * 60],
+    ["minute", 60],
+] as const;
+
+/** A time relative to now, in the largest unit that fits, e.g. "2 hours ago" or "last month" */
+export function formatRelativeTime(
+    instant: Temporal.Instant,
+    now: Temporal.Instant = Temporal.Now.instant(),
+): string {
+    const seconds = (instant.epochMilliseconds - now.epochMilliseconds) / 1000;
+    const format = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto" });
+    for (const [unit, unitSeconds] of RELATIVE_TIME_UNITS) {
+        if (Math.abs(seconds) >= unitSeconds) {
+            return format.format(Math.round(seconds / unitSeconds), unit);
+        }
+    }
+    return format.format(0, "second");
+}
+
 /** A video length as shown on its thumbnail, e.g. "4:17:57" or "9:09" */
 export function formatVideoDuration(seconds: number): string {
     const pad = (value: number) => String(value).padStart(2, "0");

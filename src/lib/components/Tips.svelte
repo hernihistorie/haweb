@@ -14,6 +14,13 @@
      * thousands of them. Without scripts, the `title` is left to the browser.
      */
 
+    interface Props {
+        /** Put the tooltips below their elements, as InfoTip.svelte does */
+        below?: boolean;
+    }
+
+    let { below = false }: Props = $props();
+
     /** Pointing at an element shows its tooltip after a while, not to flash along the way */
     const SHOW_AFTER = 150;
     /** ...and at once after another tooltip, so that elements can be gone through */
@@ -49,7 +56,8 @@
 
     /**
      * Beside the element: above it, where it doesn't cover what the element is the heading or
-     * the summary of, or below it where there's no room above.
+     * the summary of, or below it where there's no room above. With `below`, it is the other
+     * way around.
      */
     function place() {
         if (!anchor || !tip) return;
@@ -66,7 +74,8 @@
         );
         const fitsBelow = box.bottom + gap + height <= window.innerHeight - margin;
         const fitsAbove = box.top - gap - height >= margin;
-        const top = fitsAbove || !fitsBelow ? box.top - gap - height : box.bottom + gap;
+        const placeAbove = below ? !fitsBelow && fitsAbove : fitsAbove || !fitsBelow;
+        const top = placeAbove ? box.top - gap - height : box.bottom + gap;
         tip.style.left = `${left}px`;
         tip.style.top = `${top}px`;
         placedAt = { left: box.left, top: box.top };
