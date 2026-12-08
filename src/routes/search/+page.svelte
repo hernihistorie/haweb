@@ -662,7 +662,6 @@
     }
     .facet-option input {
         margin: 0;
-        accent-color: var(--color-primary);
         align-self: center;
     }
     .facet-name {

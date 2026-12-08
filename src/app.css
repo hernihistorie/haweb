@@ -41,6 +41,8 @@
 html {
     color-scheme: light;
     scrollbar-color: var(--color-secondary) var(--color-bg);
+    /* Checkboxes, radio buttons and other native controls inherit this color */
+    accent-color: var(--color-primary);
     transition:
         background-color 0.3s ease,
         color 0.3s ease;
