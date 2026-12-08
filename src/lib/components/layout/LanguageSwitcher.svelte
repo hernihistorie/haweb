@@ -4,9 +4,9 @@
 
 <div>
     {#if getLocale() == "cs"}
-        <button class="link" onclick={() => setLocale("en")}>EN</button>
+        <button class="link" lang="en" title="English" onclick={() => setLocale("en")}>EN</button>
     {:else}
-        <button class="link" onclick={() => setLocale("cs")}>CS</button>
+        <button class="link" lang="cs" title="Čeština" onclick={() => setLocale("cs")}>CS</button>
     {/if}
 </div>
 

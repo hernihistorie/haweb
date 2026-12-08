@@ -1,75 +1,70 @@
 <!--
     Original code (c) 2021 Joris Barkema under ISC License
-    
+
     https://github.com/jorisBarkema/svelte-burger-menu
 -->
 <script lang="ts">
-    let { open = $bindable(), duration } = $props();
+    interface Props {
+        open: boolean;
+        /** The id of the element that the button opens */
+        controls: string;
+        element?: HTMLButtonElement;
+    }
+
+    let { open = $bindable(), controls, element = $bindable() }: Props = $props();
 </script>
 
 <button
+    bind:this={element}
+    class="burger"
     class:open
     onclick={() => (open = !open)}
-    aria-label="{open ? 'close' : 'open'} menu"
-    style="transition: color {duration}s ease-in-out; color: {open
-        ? 'var(--color-bg)'
-        : 'var(--color-primary)'};">
-    <svg width="32" height="32">
-        <line
-            id="top"
-            x1="0"
-            y1="9"
-            x2="32"
-            y2="9"
-            style="transition: transform {duration}s ease-in-out, opacity {duration}s ease-in-out;" />
-        <line
-            id="mid"
-            x1="0"
-            y1="18.5"
-            x2="32"
-            y2="18.5"
-            style="transition: transform {duration}s ease-in-out, opacity {duration}s ease-in-out;" />
-        <line
-            id="bot"
-            x1="0"
-            y1="28"
-            x2="32"
-            y2="28"
-            style="transition: transform {duration}s ease-in-out, opacity {duration}s ease-in-out;" />
+    aria-label="Menu"
+    aria-expanded={open}
+    aria-controls={controls}>
+    <svg width="32" height="32" aria-hidden="true">
+        <line id="top" x1="0" y1="9" x2="32" y2="9" />
+        <line id="mid" x1="0" y1="18.5" x2="32" y2="18.5" />
+        <line id="bot" x1="0" y1="28" x2="32" y2="28" />
     </svg>
 </button>
 
 <style>
-    button {
-        margin: 5px;
-        position: absolute;
-        right: 32px;
-        top: 92px;
-        z-index: 15;
-        background-color: transparent;
-        background-repeat: no-repeat;
-        border: none;
+    button.burger {
+        display: block;
+        margin: 0;
+        padding: 8px 16px;
+        border: 2px solid var(--color-primary);
+        background: transparent;
         cursor: pointer;
         overflow: hidden;
-        outline: none;
+        color: var(--color-primary);
     }
+
+    /* The open drawer scrolls under the button, so the button hides the text below it */
+    button.burger.open {
+        background: var(--color-surface);
+    }
+
+    svg {
+        display: block;
+    }
+
     svg line {
         stroke: currentColor;
         stroke-width: 3;
+        transition:
+            transform 0.4s ease-in-out,
+            opacity 0.4s ease-in-out;
     }
 
-    button.open {
-        position: fixed;
-    }
-    /* rotate the top line */
+    /* The top and bottom lines turn into an X */
     .open #top {
         transform: translate(10px, 0px) rotate(45deg);
     }
-    /* hide the middle */
     .open #mid {
         opacity: 0;
     }
-    /* rotate the bottom line */
     .open #bot {
         transform: translate(-15px, 8px) rotate(-45deg);
     }

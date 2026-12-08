@@ -1,10 +1,13 @@
 <script lang="ts">
     import { localizeHref } from "$src/lib/paraglide/runtime";
+    import { loc } from "#lib/loc.js";
     import IconSearch from "@lucide/svelte/icons/search";
+
+    let label = $derived(loc({ cs: "Hledat", en: "Search" }));
 </script>
 
-<a href={localizeHref("/search")}>
-    <IconSearch class="icon" />
+<a href={localizeHref("/search")} aria-label={label} title={label}>
+    <IconSearch class="icon" aria-hidden="true" />
 </a>
 
 <style>

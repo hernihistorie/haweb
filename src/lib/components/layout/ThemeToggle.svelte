@@ -3,6 +3,8 @@
     import SunIcon from "@lucide/svelte/icons/sun";
     import MoonIcon from "@lucide/svelte/icons/moon";
     import SunMoonIcon from "@lucide/svelte/icons/sun-moon";
+    import { loc } from "#lib/loc.js";
+    import type { LocalizedString } from "$src/types";
 
     type Theme = "light" | "dark";
     type ThemeChoice = Theme | "auto";
@@ -62,18 +64,18 @@
         }
     }
 
-    const labels: Record<ThemeChoice, string> = {
-        auto: "Auto (system)",
-        light: "Light mode",
-        dark: "Dark mode",
+    const labels: Record<ThemeChoice, LocalizedString> = {
+        auto: { cs: "Motiv: automaticky (podle systému)", en: "Theme: auto (system)" },
+        light: { cs: "Motiv: světlý", en: "Theme: light" },
+        dark: { cs: "Motiv: tmavý", en: "Theme: dark" },
     };
 </script>
 
 <button
     class="theme-toggle"
     onclick={cycleTheme}
-    aria-label={labels[themeChoice]}
-    title={labels[themeChoice]}
+    aria-label={loc(labels[themeChoice])}
+    title={loc(labels[themeChoice])}
 >
     {#if themeChoice === "auto"}
         <SunMoonIcon />
