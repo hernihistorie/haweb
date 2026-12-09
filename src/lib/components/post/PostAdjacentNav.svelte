@@ -79,10 +79,6 @@
         font-size: 0.85em;
     }
 
-    .label :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
-
     .title {
         font-weight: bold;
         line-height: 1.3;

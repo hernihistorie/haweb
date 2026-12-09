@@ -9,7 +9,7 @@
 </script>
 
 <p class="photo-credit">
-    <IconCamera />
+    <IconCamera size="1em" />
     <Loc cs="Foto" en="Photo" />:
     {@render props.children?.()}
 </p>

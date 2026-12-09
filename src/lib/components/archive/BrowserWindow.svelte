@@ -192,7 +192,6 @@
 
     .window :global(.lucide-icon) {
         flex: none;
-        margin: 0;
         vertical-align: baseline;
     }
 

@@ -246,10 +246,6 @@
         text-decoration: none;
     }
 
-    .control :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
-
     .counter {
         min-width: 4em;
         text-align: center;

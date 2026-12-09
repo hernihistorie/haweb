@@ -150,8 +150,7 @@
     }
 
     .kind :global(.lucide-icon) {
-        margin: 0 0.15em 0 0;
-        vertical-align: -0.15em;
+        margin-right: 0.15em;
         color: var(--color-text-muted);
     }
 
@@ -200,7 +199,6 @@
 
     .links :global(.lucide-icon) {
         flex: none;
-        margin: 0;
     }
 
     .next {

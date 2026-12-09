@@ -49,8 +49,4 @@
         display: inline-flex;
         color: var(--color-error);
     }
-
-    .flags :global(.lucide-icon) {
-        margin: 0;
-    }
 </style>

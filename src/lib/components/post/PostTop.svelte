@@ -45,7 +45,7 @@
 </a>
 {#if unpublished}
     <div class="unpublished-notice">
-        <CircleAlertIcon />
+        <CircleAlertIcon size="1em" />
         <Loc cs="Tento příspěvek zatím není publikován." en="This post is not published yet." />
     </div>
 {/if}
@@ -55,10 +55,6 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-    }
-
-    .backlink :global(.lucide-icon) {
-        margin-bottom: 0;
     }
 
     .unpublished-notice {

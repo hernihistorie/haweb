@@ -152,10 +152,6 @@
         font-size: 0.9em;
     }
 
-    .copy-link :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
-
     .author-bio {
         margin-top: 2em;
     }

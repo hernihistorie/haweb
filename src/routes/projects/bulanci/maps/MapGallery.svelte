@@ -132,8 +132,4 @@
     .play:focus-visible {
         transform: scale(1.1);
     }
-
-    .play :global(.lucide-icon) {
-        margin: 0;
-    }
 </style>

@@ -148,10 +148,6 @@
         font-weight: bold;
     }
 
-    .missing :global(.lucide-icon) {
-        margin: 0;
-    }
-
     .play {
         position: absolute;
         top: 50%;
@@ -169,7 +165,7 @@
     }
 
     .play :global(.lucide-icon) {
-        margin: 0 0 0 0.15em;
+        margin-left: 0.15em;
     }
 
     :global(.media-card.compact) .missing {

@@ -124,11 +124,6 @@
         color: var(--color-text-muted);
     }
 
-    /* Overrides the global icon margin, which would push it above the middle of the text */
-    button :global(.lucide-icon) {
-        margin: 0;
-    }
-
     button:hover,
     button:focus-visible,
     button[aria-expanded="true"] {

@@ -337,10 +337,6 @@
         text-shadow: 0 1px 2px #000;
     }
 
-    .play-label :global(.lucide-icon) {
-        margin: 0;
-    }
-
     figcaption {
         display: flex;
         flex-wrap: wrap;
@@ -366,9 +362,5 @@
     figcaption button:hover,
     figcaption button:focus-visible {
         text-decoration: underline;
-    }
-
-    figcaption :global(.lucide-icon) {
-        margin: 0;
     }
 </style>

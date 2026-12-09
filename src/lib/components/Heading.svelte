@@ -25,7 +25,7 @@
                     copy(url.toString());
                 }
             }}>
-            <IconLink />
+            <IconLink size="1em" />
         </a>
     {/if}
 </svelte:element>

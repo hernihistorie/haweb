@@ -26,7 +26,7 @@
 
 <section>
     <p>
-        <IconInfo />
+        <IconInfo size="1em" />
         <strong>
             <Loc
                 cs="Katalog časopisů zatím není kompletní."

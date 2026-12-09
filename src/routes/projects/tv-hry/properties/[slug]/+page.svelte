@@ -286,8 +286,7 @@
     }
 
     .kicker :global(.lucide-icon) {
-        margin: 0 0.15em 0 0;
-        vertical-align: -0.15em;
+        margin-right: 0.15em;
     }
 
     /* The icon keeps to the first line of a name which wraps */
@@ -303,7 +302,6 @@
     .name :global(.lucide-icon) {
         position: relative;
         top: 0.1em;
-        margin: 0;
         color: var(--color-primary);
     }
 
@@ -363,10 +361,6 @@
         border-left: none;
     }
 
-    .order :global(.lucide-icon) {
-        margin: 0;
-    }
-
     /* The heading of the games which solve the property alike */
     .solution th {
         padding-top: 1.2em;
@@ -418,7 +412,6 @@
 
     .neighbours :global(.lucide-icon) {
         flex: none;
-        margin: 0;
     }
 
     .next {

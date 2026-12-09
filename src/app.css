@@ -434,9 +434,12 @@ ul.styled li::marker {
     color: var(--color-secondary);
 }
 
+/*
+ * Puts the center of a 1em icon at the center of Barlow's capital letters (0.35em above the baseline).
+ * This has no effect on flex and grid items. Their containers align them.
+ */
 .lucide-icon {
-    vertical-align: middle;
-    margin-bottom: 4px;
+    vertical-align: -0.15em;
 }
 
 blockquote {

@@ -23,10 +23,6 @@
         font-weight: bold;
     }
 
-    .badge :global(.lucide-icon) {
-        margin: 0;
-    }
-
     :global(.media-card.compact) .badge {
         right: 4px;
         bottom: 4px;

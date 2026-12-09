@@ -11,13 +11,13 @@
 
 <span class="status status-{status?.toLowerCase()}">
     {#if status === "have"}
-        <IconCheck />
+        <IconCheck size="1em" />
     {:else if status === "dont_have"}
-        <IconSquareDashed />
+        <IconSquareDashed size="1em" />
     {:else if status === "problems"}
-        <IconCircleAlert />
+        <IconCircleAlert size="1em" />
     {:else if status === "existence_unconfirmed"}
-        <IconFileQuestion />
+        <IconFileQuestion size="1em" />
     {/if}
 
     <span class="status-text">
@@ -40,10 +40,6 @@
         gap: 0.45em;
         font-size: 0.9em;
         white-space: nowrap;
-    }
-
-    .status-text {
-        margin-bottom: 6px;
     }
 
     .status-have {

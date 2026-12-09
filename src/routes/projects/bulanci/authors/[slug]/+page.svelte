@@ -235,15 +235,11 @@
         font-weight: normal;
     }
 
-    /*
-     * Icons override the global icon alignment, which doesn't suit Barlow's low-set letters.
-     * Baseline-aligned, an icon's bottom sits on the baseline, so it's moved slightly below.
-     */
+    /* Baseline-aligned, an icon's bottom sits on the baseline, so it's moved slightly below */
     .meta dt :global(.lucide-icon) {
         display: block;
         position: relative;
         top: 0.15em;
-        margin: 0;
     }
 
     .meta dd {
@@ -267,8 +263,6 @@
     }
 
     h3 :global(.lucide-icon) {
-        margin: 0;
-        vertical-align: -0.15em;
         color: var(--color-text-muted);
     }
 </style>

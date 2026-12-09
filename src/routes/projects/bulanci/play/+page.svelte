@@ -219,10 +219,6 @@
         color: var(--color-text);
     }
 
-    .player-controls :global(.lucide-icon) {
-        margin: 0;
-    }
-
     .maps {
         margin-top: 2.5em;
     }
@@ -249,10 +245,6 @@
     .random-heading button:hover,
     .random-heading button:focus-visible {
         color: var(--color-text);
-    }
-
-    .random-heading :global(.lucide-icon) {
-        margin: 0;
     }
 
     .show-all {

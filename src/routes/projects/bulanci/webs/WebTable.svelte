@@ -211,8 +211,7 @@
     }
 
     .authors :global(.lucide-icon) {
-        margin: 0 0.2em 0 0;
-        vertical-align: -0.15em;
+        margin-right: 0.2em;
     }
 
     .description {

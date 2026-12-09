@@ -704,10 +704,6 @@
         align-items: center;
         gap: 3px;
     }
-    /* Overrides the global icon margin, which would push it above the middle of the text */
-    .facet-updated :global(.lucide-icon) {
-        margin: 0;
-    }
     .placeholder {
         display: inline-block;
         height: 0.8em;

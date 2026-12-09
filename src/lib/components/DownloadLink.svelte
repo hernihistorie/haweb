@@ -9,7 +9,7 @@
 </script>
 
 <a href={url} class="download">
-    <LucideDownload style="vertical-align: top;" />
+    <LucideDownload size="1em" />
     <Loc>
         {#snippet cs()}
             Stáhnout <Loc text={title} />

@@ -140,13 +140,6 @@
         color: var(--color-text-muted);
     }
 
-    /* Overrides the global icon alignment, which doesn't suit Barlow's low-set letters */
-    .label :global(.lucide-icon),
-    .links :global(.lucide-icon) {
-        margin: 0;
-        vertical-align: -0.15em;
-    }
-
     /* A margin rather than a space, so that the link's underline doesn't extend past the text */
     .links :global(.lucide-icon) {
         margin-right: 0.3em;

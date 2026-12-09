@@ -65,6 +65,5 @@
 
     .action-button :global(.lucide-icon) {
         flex: none;
-        margin: 0;
     }
 </style>
