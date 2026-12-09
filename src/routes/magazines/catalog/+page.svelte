@@ -2,10 +2,10 @@
     import IconInfo from "@lucide/svelte/icons/info";
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import Loc from "$src/lib/components/Loc.svelte";
-    import MagazineBlock from "$src/lib/components/magazines/MagazineBlock.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import type { PageProps } from "./$types";
+    import CatalogList from "./CatalogList.svelte";
 
     let { data }: PageProps = $props();
 </script>
@@ -22,11 +22,7 @@
     <Loc cs="Katalog časopisů" en="Magazine Catalog" />
 </h2>
 
-<div class="magazines">
-    {#each data.magazines as magazine}
-        <MagazineBlock {magazine} />
-    {/each}
-</div>
+<CatalogList magazines={data.magazines} />
 
 <section>
     <p>
@@ -52,12 +48,3 @@
         </Loc>
     </p>
 </section>
-
-<style>
-    .magazines {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2em;
-        justify-content: flex-start;
-    }
-</style>
