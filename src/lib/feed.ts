@@ -77,18 +77,20 @@ ${latestPosts
         const description = descriptionHtml ? escapeXml(htmlToText(descriptionHtml)) : "";
         const date = post.date ? dateToISOString(post.date) : new Date().toISOString();
         const image = postImage(post);
+        const summaryHtml =
+            (image ? `<p><img src="${escapeXml(absoluteUrl(image))}" /></p>` : "") +
+            `<p>${description}</p>`;
 
         return `    <entry>
         <title>${postTitle}</title>
         <link href="${url}" rel="alternate" type="text/html"/>
         <id>${id}</id>
-        <author>${post.author.name}</author>
+        <author>
+            <name>${escapeXml(post.author.name)}</name>
+        </author>
         <published>${date}</published>
         <updated>${date}</updated>
-        <summary>
-            ${image ? `<p><img src="${absoluteUrl(image)}" /></p>` : ""}
-            <p>${description}</p>
-        </summary>
+        <summary type="html">${escapeXml(summaryHtml)}</summary>
     </entry>`;
     })
     .join("\n")}
