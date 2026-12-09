@@ -10,6 +10,7 @@
         "serve-static": "python -m http.server build",
         "test": "playwright test",
         "test:nas": "node --test scripts/nas.test.ts",
+        "test:buffer": "node --test scripts/buffer/convert.test.ts",
         "nas": "node scripts/nas.ts",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",

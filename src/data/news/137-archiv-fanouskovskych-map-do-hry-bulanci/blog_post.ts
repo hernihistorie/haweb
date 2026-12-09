@@ -21,6 +21,7 @@ const post: Post = {
         en: "The centerpiece of our archival project dedicated to fan activities around <i>Bulánci</i> is without doubt the collection of player-made maps. They started to appear in 2006, when the developers released an official map editor and so gave players the means to expand the game on their own.",
     },
     bufferPostId: "6b0954f3be011b99e587dbf4",
+    hashtags: ["bulanci", "retro", "herniarchiv", "retrogames", "combatpillows"],
 };
 
 export default post;

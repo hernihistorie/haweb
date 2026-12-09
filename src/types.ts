@@ -142,6 +142,8 @@ interface PostBase {
     author: Author;
     description_html?: LocalizedString;
     bufferPostId?: string;
+    /** The hashtags of the social media post, without "#". The site does not show them. */
+    hashtags?: string[];
 }
 
 export interface NewsPost extends PostBase {

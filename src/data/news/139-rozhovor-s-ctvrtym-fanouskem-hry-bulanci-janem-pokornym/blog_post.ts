@@ -21,6 +21,7 @@ const post: Post = {
         en: "The fourth <i>Bulánci</i> fan we had the opportunity to interview is Jan Pokorný. Compared to other creators, Jan (also known as JP3035) got into <i>Bulánci</i> relatively late. Like the other interviewees, he made maps and shared them on his website.",
     },
     bufferPostId: "6af9e08857cb29ac81b0e2c2",
+    hashtags: ["bulanci", "herniarchiv", "modding", "retro", "games"],
 };
 
 export default post;

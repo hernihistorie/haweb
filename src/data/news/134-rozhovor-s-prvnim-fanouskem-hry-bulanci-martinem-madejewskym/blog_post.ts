@@ -21,6 +21,7 @@ const post: Post = {
         en: "The first of the <i>Bulánci</i> veterans who gave us an interview was Martin Madejewský. Martin (also known as Made) was born in 1994 and discovered <i>Bulánci</i> around 2006. The game excited him so much that he became one of the most prolific map makers for this Czech classic.",
     },
     bufferPostId: "6af8e7f43b672e331d4dd7e0",
+    hashtags: ["bulanci", "herniarchiv", "modding", "retro", "games"],
 };
 
 export default post;

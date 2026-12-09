@@ -21,6 +21,7 @@ const post: Post = {
         en: "The third of the <i>Bulánci</i> veterans we had the opportunity to interview was Tomáš Kukal. Tomáš was born in 1992 and discovered <i>Bulánci</i> in primary school. He played the game with his classmates and friends, and together they formed Klan svobodných Bulánků (the Clan of Free Bulánci).",
     },
     bufferPostId: "6af9d2eb68bc851beb59a632",
+    hashtags: ["bulanci", "herniarchiv", "modding", "retro", "games"],
 };
 
 export default post;

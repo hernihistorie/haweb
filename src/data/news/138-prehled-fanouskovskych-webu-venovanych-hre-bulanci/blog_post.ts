@@ -21,6 +21,7 @@ const post: Post = {
         en: "If the collection of player-made maps is the first thematic half of our archival project dedicated to <i>Bulánci</i>, the second (and no less important) half is the overview of fan websites dedicated to this classic.",
     },
     bufferPostId: "6b0714b4d63cff7296b6cb8f",
+    hashtags: ["bulanci", "retro", "herniarchiv", "retrogames", "combatpillows"],
 };
 
 export default post;

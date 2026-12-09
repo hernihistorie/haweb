@@ -8,12 +8,30 @@
  * On first run it will ask for your Buffer API key and save it to .env.
  */
 
-import { input, select, confirm } from "@inquirer/prompts";
-import { existsSync, mkdirSync, writeFileSync, appendFileSync, readdirSync } from "fs";
-import { join, extname } from "path";
+import { input, select, checkbox } from "@inquirer/prompts";
+import { execFileSync } from "child_process";
+import {
+    existsSync,
+    mkdirSync,
+    writeFileSync,
+    appendFileSync,
+    readdirSync,
+    readFileSync,
+} from "fs";
+import { join } from "path";
 import { config } from "dotenv";
 import { getOrganizations, getChannels, getPosts } from "./buffer/buffer.js";
-import type { Organization, Channel } from "./buffer/buffer.js";
+import type { BufferPost, Organization, Channel } from "./buffer/buffer.js";
+import {
+    convertBody,
+    descriptionFromBody,
+    generatePageSvelte,
+    generatePostTs,
+    slugify,
+    splitTitle,
+    truncateSlug,
+    type InterviewLookup,
+} from "./buffer/convert.ts";
 import { postKinds } from "../src/lib/posts.js";
 
 // ── Configuration ──────────────────────────────────────────────────────────
@@ -23,56 +41,10 @@ const ENV_PATH = join(BASE_PATH, ".env");
 // Posts imported from Buffer are news; IDs are shared between all post kinds
 const NEWS_DIR = join(BASE_PATH, "src/data/news");
 const POST_DIRS = Object.values(postKinds).map((kind) => join(BASE_PATH, "src/data", kind.section));
+const INTERVIEWS_DIR = join(BASE_PATH, "src/routes/interviews");
 
 const NUM_POSTS = 20; // Number of recent posts to fetch from Buffer
-
-function slugify(text: string): string {
-    return text
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-}
-
-const MAX_TITLE_LENGTH = 120;
-
-/**
- * Splits text into sentences. A sentence ends with punctuation followed by an uppercase
- * letter, so Czech ordinals like "19. prosince" or "90. letech" don't split.
- */
-function splitSentences(text: string): string[] {
-    return text.split(/(?<=[.!?…])\s+(?=\p{Lu})/u);
-}
-
-/** Whether the first line of a post is a title rather than the start of the text */
-function looksLikeTitle(line: string): boolean {
-    return line.length <= MAX_TITLE_LENGTH && splitSentences(line).length === 1;
-}
-
-/** Derives a title from a paragraph: its first sentence, shortened at a word boundary */
-function titleFromParagraph(paragraph: string): string {
-    let title = splitSentences(paragraph)[0].replace(/\.$/, "");
-    if (title.length > MAX_TITLE_LENGTH) {
-        const cut = title.slice(0, MAX_TITLE_LENGTH);
-        const lastSpace = cut.lastIndexOf(" ");
-        title = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:–-]+$/, "") + "…";
-    }
-    return title;
-}
-
-const MAX_SLUG_LENGTH = 60;
-
-/** Shortens a slug to at most `maxLength` characters, cutting at a word boundary */
-function truncateSlug(slug: string, maxLength = MAX_SLUG_LENGTH): string {
-    if (slug.length <= maxLength) return slug;
-    const cut = slug.slice(0, maxLength + 1);
-    const lastHyphen = cut.lastIndexOf("-");
-    return (lastHyphen > 0 ? cut.slice(0, lastHyphen) : slug.slice(0, maxLength)).replace(
-        /-+$/,
-        "",
-    );
-}
+const MAX_MENU_TEXT_LENGTH = 70;
 
 function getNextBlogId(): number {
     const dirs = POST_DIRS.flatMap((dir) => readdirSync(dir)).filter((d) => /^\d+-/.test(d));
@@ -80,12 +52,29 @@ function getNextBlogId(): number {
     return Math.max(0, ...ids) + 1;
 }
 
-function stripEmoji(text: string): string {
-    return text
-        .replace(/\p{Emoji_Presentation}|\p{Extended_Pictographic}/gu, "")
-        .replace(/\s{2,}/g, " ")
-        .trim();
+/** Finds the Buffer post IDs of the posts that are already in the repository */
+function getImportedBufferPostIds(): Set<string> {
+    const ids = new Set<string>();
+    for (const dir of POST_DIRS) {
+        for (const postDir of readdirSync(dir)) {
+            const path = join(dir, postDir, "blog_post.ts");
+            if (!existsSync(path)) continue;
+            const match = /bufferPostId:\s*"([^"]+)"/.exec(readFileSync(path, "utf8"));
+            if (match) ids.add(match[1]);
+        }
+    }
+    return ids;
 }
+
+/** Reads the title of an interview from its interview.ts file */
+const lookupInterview: InterviewLookup = (slug) => {
+    const path = join(INTERVIEWS_DIR, slug, "interview.ts");
+    if (!existsSync(path)) return undefined;
+    const match = /title:\s*\{\s*cs:\s*"([^"]*)",\s*en:\s*"([^"]*)"/.exec(
+        readFileSync(path, "utf8"),
+    );
+    return match ? { cs: match[1], en: match[2] } : undefined;
+};
 
 async function downloadImage(url: string, destPath: string): Promise<void> {
     const res = await fetch(url);
@@ -136,94 +125,73 @@ async function getToken(): Promise<string> {
     return token;
 }
 
-// ── Blog post generation ───────────────────────────────────────────────────
+// ── Blog post creation ─────────────────────────────────────────────────────
 
-function generatePostTs(
-    id: number,
-    slug: string,
-    title: string,
-    description: string,
-    dueAt: string | null,
-    bufferPostId: string,
-    mainImage?: string,
-): string {
-    const date = dueAt ? new Date(dueAt) : new Date();
-    const y = date.getFullYear();
-    const m = date.getMonth() + 1;
-    const d = date.getDate();
-    const h = date.getHours();
-    const min = date.getMinutes();
-    const imageImport = mainImage
-        ? `\nimport img01 from "./img/${mainImage}?w=1200&format=jpg&imagetools";`
-        : "";
-    const imageLine = mainImage ? `\n    image: img01,` : "";
+async function createBlogPost(post: BufferPost): Promise<void> {
+    const { title: inferredTitle, hasTitleLine, body: bodyText } = splitTitle(post.text);
+    console.log(`\n── ${inferredTitle}`);
+    if (!hasTitleLine) {
+        console.log("(The first line looks like a paragraph, so it's kept in the body.)");
+    }
+    const title = (
+        await input({ message: "Title:", default: inferredTitle, prefill: "editable" })
+    ).trim();
 
-    return `import { Temporal } from "@js-temporal/polyfill";
+    const slug = truncateSlug(slugify(title));
+    const id = getNextBlogId();
+    const dirName = `${id}-${slug}`;
+    const postDir = join(NEWS_DIR, dirName);
+    mkdirSync(postDir, { recursive: true });
 
-import type { Post } from "$src/types";
-import HerniHistorie from "$src/data/authors/herni-historie/author";${imageImport}
+    // Download images into img/ next to the blog post
+    const imageAssets = post.assets?.filter((a) => a.mimeType?.startsWith("image/")) ?? [];
+    const downloadedImages: string[] = [];
 
-const post: Post = {
-    published: true,
-    id: ${id},
-    slug: "${slug}",
-    kind: "news",${imageLine}
-    title: {
-        cs: ${JSON.stringify(title)},
-    },
-    date: new Temporal.PlainDateTime(${y}, ${m}, ${d}, ${h}, ${min}),
-    author: HerniHistorie,
-    description_html: ${JSON.stringify(description)},
-    bufferPostId: "${bufferPostId}",
-};
+    if (imageAssets.length > 0) {
+        mkdirSync(join(postDir, "img"), { recursive: true });
+        for (let i = 0; i < imageAssets.length; i++) {
+            const asset = imageAssets[i];
+            const url = asset.source || asset.thumbnail;
+            if (!url) continue;
+            const filename = `${String(i + 1).padStart(2, "0")}${extFromMime(asset.mimeType)}`;
+            console.log(`  Downloading image ${i + 1}/${imageAssets.length}...`);
+            try {
+                await downloadImage(url, join(postDir, "img", filename));
+                downloadedImages.push(filename);
+            } catch (e) {
+                console.error(`    Failed: ${(e as Error).message}`);
+            }
+        }
+    }
 
-export default post;
-`;
-}
+    const body = convertBody(bodyText, lookupInterview);
 
-function generatePageSvelte(text: string, imageFilenames: string[]): string {
-    // Convert double newlines in the Buffer text to paragraph breaks
-    const paragraphs = text
-        .split(/\n\n+/)
-        .map((p) => p.trim())
-        .filter(Boolean)
-        .map((p) => `            <p>${p.replace(/\n/g, "<br/>")}</p>`)
-        .join("\n");
+    writeFileSync(
+        join(postDir, "blog_post.ts"),
+        generatePostTs({
+            id,
+            slug,
+            title,
+            description: descriptionFromBody(body),
+            date: post.dueAt ? new Date(post.dueAt) : new Date(),
+            bufferPostId: post.id,
+            hashtags: body.hashtags,
+            mainImage: downloadedImages[0],
+        }),
+    );
+    writeFileSync(join(postDir, "+page.svelte"), generatePageSvelte(body, downloadedImages));
 
-    const figures = imageFilenames.map((f) => `    <Figure image={img["${f}"]} />`).join("\n");
+    try {
+        execFileSync("npx", ["prettier", "--write", postDir], { cwd: BASE_PATH, stdio: "ignore" });
+    } catch {
+        console.error("  Prettier failed. The files are not formatted.");
+    }
 
-    const needsFigure = imageFilenames.length > 0;
-    const imports = [
-        '    import PageLang from "$src/lib/components/PageLang.svelte";',
-        '    import Loc from "$src/lib/components/Loc.svelte";',
-        ...(needsFigure
-            ? [
-                  '    import Figure from "$src/lib/components/Figure.svelte";',
-                  '    import { articleImages } from "$src/lib/articleImages";',
-                  "",
-                  "    const img = articleImages(",
-                  "        import.meta.glob('./img/*', { eager: true, query: '?w=1600;800&enhanced', import: 'default' }),",
-                  "        import.meta.glob('./img/*', { eager: true, import: 'default' }),",
-                  "        import.meta.glob('./img/*', { eager: true, query: '?as=meta:width;height', import: 'default' }),",
-                  "    );",
-              ]
-            : []),
-    ].join("\n");
-
-    return `<script lang="ts">
-${imports}
-</script>
-
-<PageLang cs />
-
-<section>
-    <Loc>
-        {#snippet cs()}
-${paragraphs}
-        {/snippet}
-    </Loc>
-${figures ? "\n" + figures + "\n" : ""}</section>
-`;
+    console.log(`  Created src/data/news/${dirName}/`);
+    if (downloadedImages.length > 0) {
+        console.log(`  ${downloadedImages.length} image(s) in img/`);
+    }
+    console.log(`  View (if you have a dev server running): http://localhost:5174/news/${dirName}`);
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────
@@ -281,108 +249,36 @@ async function main() {
         process.exit(0);
     }
 
-    // 4. Let user pick a post
-    const postId = await select({
-        message: "Select a post to convert to a blog post:",
+    // 4. Let user pick posts
+    const importedIds = getImportedBufferPostIds();
+    const postIds = await checkbox({
+        message: "Select posts to convert to blog posts:",
+        pageSize: NUM_POSTS,
         choices: posts.map((p) => {
-            const firstLine = p.text.split("\n")[0].trim();
+            const fullFirstLine = p.text.split("\n")[0].trim();
+            const firstLine =
+                fullFirstLine.length > MAX_MENU_TEXT_LENGTH
+                    ? fullFirstLine.slice(0, MAX_MENU_TEXT_LENGTH - 1) + "…"
+                    : fullFirstLine;
             const status = p.status === "sent" ? "✓" : "⏳";
             const date = p.dueAt ? new Date(p.dueAt).toLocaleDateString() : "no date";
             const type = p.metadata?.type;
             const typeLabel = type && type !== "post" ? ` [${type}]` : "";
+            const imported = importedIds.has(p.id) ? " (imported)" : "";
             return {
-                name: `${status} [${date}]${typeLabel} ${firstLine}`,
+                name: `${status} [${date}]${typeLabel} ${firstLine}${imported}`,
                 value: p.id,
+                disabled: p.text.trim() ? false : "(no text)",
             };
         }),
     });
 
-    const post = posts.find((p) => p.id === postId)!;
-    const lines = post.text
-        .split("\n")
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-    // 5. Infer title & description. Usually the first line is the title and the rest
-    // is the body; if the first line looks like a paragraph, it stays in the body.
-    const firstLine = stripEmoji(lines[0] ?? "");
-    const hasTitleLine = looksLikeTitle(firstLine);
-    const title = hasTitleLine ? firstLine : titleFromParagraph(firstLine);
-    const bodyLines = hasTitleLine ? lines.slice(1) : lines;
-    const bodyText = hasTitleLine
-        ? post.text
-              .trim()
-              .replace(/^[^\n]*\n?/, "")
-              .trim()
-        : post.text.trim();
-    console.log(`\nInferred title: ${title}`);
-    if (!hasTitleLine) {
-        console.log("(The first line looks like a paragraph, so it's kept in the body.)");
+    // 5. Create the blog posts
+    for (const postId of postIds) {
+        await createBlogPost(posts.find((p) => p.id === postId)!);
     }
 
-    const slug = truncateSlug(slugify(title));
-    const nextId = getNextBlogId();
-    const dirName = `${nextId}-${slug}`;
-
-    console.log(`\nWill create: src/data/news/${dirName}/`);
-    // const proceed = await confirm({ message: 'Create blog post draft?' });
-    // if (!proceed) {
-    //     console.log('Cancelled.');
-    //     process.exit(0);
-    // }
-
-    // 6. Create blog post files
-    const postDir = join(NEWS_DIR, dirName);
-    mkdirSync(postDir, { recursive: true });
-
-    // Download images into img/ next to the blog post
-    const imageAssets = post.assets?.filter((a) => a.mimeType?.startsWith("image/")) ?? [];
-    const imageDirAbs = join(postDir, "img");
-    const downloadedImages: string[] = [];
-
-    if (imageAssets.length > 0) {
-        mkdirSync(imageDirAbs, { recursive: true });
-        for (let i = 0; i < imageAssets.length; i++) {
-            const asset = imageAssets[i];
-            const url = asset.source || asset.thumbnail;
-            console.log(url);
-            if (!url) continue;
-            const ext = extFromMime(asset.mimeType);
-            const filename = `${String(i + 1).padStart(2, "0")}${ext}`;
-            const absPath = join(imageDirAbs, filename);
-            console.log(`  Downloading image ${i + 1}/${imageAssets.length}...`);
-            try {
-                await downloadImage(url, absPath);
-                downloadedImages.push(filename);
-                console.log(`    → src/data/news/${dirName}/img/${filename}`);
-            } catch (e) {
-                console.error(`    Failed: ${(e as Error).message}`);
-            }
-        }
-    }
-
-    const mainImage = downloadedImages[0];
-
-    // Description from the first two lines of the body
-    const description = bodyLines.slice(0, 2).map(stripEmoji).join(" ").slice(0, 300);
-
-    writeFileSync(
-        join(postDir, "blog_post.ts"),
-        generatePostTs(nextId, slug, title, description, post.dueAt, post.id, mainImage),
-    );
-
-    writeFileSync(join(postDir, "+page.svelte"), generatePageSvelte(bodyText, downloadedImages));
-
-    console.log(`\nCreated blog post draft:`);
-    console.log(`  src/data/news/${dirName}/blog_post.ts`);
-    console.log(`  src/data/news/${dirName}/+page.svelte`);
-    if (downloadedImages.length > 0) {
-        console.log(
-            `  ${downloadedImages.length} image(s) downloaded to src/data/news/${dirName}/img/`,
-        );
-    }
-    console.log(`\nView (if you have a dev server running): http://localhost:5174/news/${dirName}`);
-    console.log(`\nNote: The post is created with published: true and the scheduled due date.`);
+    console.log(`\nNote: The posts are created with published: true and the scheduled due date.`);
 }
 
 main().catch((err) => {
