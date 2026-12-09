@@ -19,6 +19,8 @@ export interface BufferPost {
     status: string;
     dueAt: string | null;
     assets: { source: string; thumbnail: string; mimeType: string }[];
+    /** The format of the post, for example "post", "reel" or "story" */
+    metadata: { type?: string } | null;
 }
 
 // ── GraphQL helper ─────────────────────────────────────────────────────────
@@ -90,6 +92,7 @@ export async function getPosts(
                         status
                         dueAt
                         assets { source thumbnail mimeType }
+                        metadata { ... on FacebookPostMetadata { type } }
                     }
                 }
             }
@@ -101,6 +104,7 @@ export async function getPosts(
                     channelIds: [channelId],
                     status: statuses,
                 },
+                sort: [{ field: "dueAt", direction: "desc" }],
             },
             first: numPosts,
         },

@@ -24,7 +24,7 @@ const ENV_PATH = join(BASE_PATH, ".env");
 const NEWS_DIR = join(BASE_PATH, "src/data/news");
 const POST_DIRS = Object.values(postKinds).map((kind) => join(BASE_PATH, "src/data", kind.section));
 
-const NUM_POSTS = 6; // Number of recent posts to fetch from Buffer
+const NUM_POSTS = 20; // Number of recent posts to fetch from Buffer
 
 function slugify(text: string): string {
     return text
@@ -271,7 +271,10 @@ async function main() {
 
     // 3. Fetch latest posts (sent + scheduled)
     console.log("\nFetching latest posts...");
-    const posts = await getPosts(token, org.id, channel.id, ["sent", "scheduled"], NUM_POSTS);
+    // The API gives the newest posts first. Show them from the soonest to the latest.
+    const posts = (
+        await getPosts(token, org.id, channel.id, ["sent", "scheduled"], NUM_POSTS)
+    ).reverse();
 
     if (posts.length === 0) {
         console.log("No posts found for this channel.");
@@ -285,8 +288,10 @@ async function main() {
             const firstLine = p.text.split("\n")[0].trim();
             const status = p.status === "sent" ? "✓" : "⏳";
             const date = p.dueAt ? new Date(p.dueAt).toLocaleDateString() : "no date";
+            const type = p.metadata?.type;
+            const typeLabel = type && type !== "post" ? ` [${type}]` : "";
             return {
-                name: `${status} [${date}] ${firstLine}`,
+                name: `${status} [${date}]${typeLabel} ${firstLine}`,
                 value: p.id,
             };
         }),
