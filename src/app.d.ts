@@ -24,6 +24,9 @@ declare global {
             /** A post not released yet: production builds show a notice saying so
              * (see src/lib/components/layout/UnreleasedNotice.svelte) */
             unreleased?: import("$src/types").PostKind;
+            /** The query string selects different content, so the canonical address keeps it
+             * (see src/routes/+layout.svelte) */
+            queryIsContent?: boolean;
         }
 
         interface PageState {

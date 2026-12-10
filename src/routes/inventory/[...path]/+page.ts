@@ -9,5 +9,6 @@ export function load({ params, url }) {
         src: `${INVENTORY.framePrefix}/${encodePath(params.path)}${url.search}`,
         // The collection has its own search index, see src/routes/pagefind-assets
         hideFromSearch: true,
+        queryIsContent: true,
     };
 }

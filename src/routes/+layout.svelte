@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { locales, localizeHref } from "#lib/paraglide/runtime.js";
+    import { baseLocale, locales, localizeHref } from "#lib/paraglide/runtime.js";
+    import { absoluteUrl } from "$src/lib/site";
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import Header from "$src/lib/components/layout/Header.svelte";
     import Footer from "$src/lib/components/layout/Footer.svelte";
@@ -36,10 +37,33 @@
         if (type !== "enter") window.goatcounter?.count?.({ referrer: "" });
     });
 
+    // The query string on most pages only changes how the page shows its content.  Search
+    // engines must not index each query string as a different page.  Prerendering also
+    // forbids access to the query string.
+    let pageHref = $derived(
+        page.data.queryIsContent ? page.url.pathname + page.url.search : page.url.pathname,
+    );
+
     // export const prerender = true;
 </script>
 
 <Meta title="" />
+
+<svelte:head>
+    {#if !page.error}
+        <link rel="canonical" href={absoluteUrl(localizeHref(pageHref))} />
+        {#each locales as locale (locale)}
+            <link
+                rel="alternate"
+                hreflang={locale}
+                href={absoluteUrl(localizeHref(pageHref, { locale }))} />
+        {/each}
+        <link
+            rel="alternate"
+            hreflang="x-default"
+            href={absoluteUrl(localizeHref(pageHref, { locale: baseLocale }))} />
+    {/if}
+</svelte:head>
 
 <Header menuProjects={data.menuProjects} />
 
