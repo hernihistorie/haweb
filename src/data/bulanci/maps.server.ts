@@ -1,5 +1,5 @@
-import mapFilesJSON from "../bulanci-map-sorter/maps_files.json";
 import { publicAuthorNames } from "./authorNames.server";
+import { mapSorterFile } from "./mapSorter.server";
 import { bulanciSlug } from "./slug";
 import { basename, normalizeName, normalizeWhitespace } from "./util";
 
@@ -17,7 +17,7 @@ export type BulanciMapFile = {
 };
 
 /** By file name, with the extension */
-const mapFiles: Record<string, BulanciMapFile> = mapFilesJSON;
+const mapFiles: Record<string, BulanciMapFile> = JSON.parse(mapSorterFile("maps_files.json"));
 
 /** Metadata for a single map as stored in bulanci-map-sorter/maps_metadata/*.json */
 type BulanciMapJSON = {

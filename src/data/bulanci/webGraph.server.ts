@@ -1,4 +1,5 @@
 import { forceLink, forceManyBody, forceSimulation, forceX, forceY } from "d3-force";
+import { hasMapSorter } from "./mapSorter.server";
 import { webMetadata } from "./webs.server";
 
 export type BulanciWebLink = {
@@ -110,6 +111,9 @@ function separateVertically(nodes: LayoutNode[]): boolean {
  * each other. The layout is deterministic, so it only changes with the data.
  */
 function buildWebGraph(): BulanciWebGraph {
+    if (!hasMapSorter) {
+        return { officialId: 0, nodes: [], links: [], columns: [], width: WIDTH, height: HEIGHT };
+    }
     const webs = webMetadata.toSorted((a, b) => a.startYear.year - b.startYear.year || a.id - b.id);
     const official = webs.find((web) => web.domain === OFFICIAL_DOMAIN);
     if (!official) throw new Error(`web_metadata.yaml: ${OFFICIAL_DOMAIN} is missing`);

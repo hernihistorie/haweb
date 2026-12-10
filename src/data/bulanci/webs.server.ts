@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { parseWaybackUrl, waybackDate } from "$src/lib/wayback";
-import webMetadataRaw from "../bulanci-map-sorter/web_metadata.yaml?raw";
+import { mapSorterFile } from "./mapSorter.server";
 import { bulanciPlaceGroup } from "./places";
 import { bulanciSlug } from "./slug";
 import { normalizeWhitespace } from "./util";
@@ -278,7 +278,7 @@ export const toWeb = ({ domain, id, slug, shownName }: WebMetadata): BulanciWeb 
 export const hostingService = ({ services }: Pick<WebMetadata, "services">): string | null =>
     services[0]?.key ?? null;
 
-export const webMetadata = parseWebMetadata(webMetadataRaw);
+export const webMetadata = parseWebMetadata(mapSorterFile("web_metadata.yaml"));
 
 export const bulanciWebsByDomain: Record<string, BulanciWeb> = Object.fromEntries(
     webMetadata.map((web) => [web.domain, toWeb(web)]),

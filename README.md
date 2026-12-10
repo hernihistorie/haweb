@@ -23,6 +23,8 @@ npm run dev
 
 The submodule `src/data/magdb-transcriptions` is a private repository. If you do not have access to it, `./update_submodules.sh` shows a warning, and the site builds without the magazine transcriptions.
 
+The build does not need the submodule `src/data/bulanci-map-sorter`. If it is not checked out, the build shows a warning, and the site builds without the Bulánci maps, authors and websites. The deploy needs this submodule: `./update_submodules.sh` stops if it cannot fetch it, and the Dockerfile copies `maps_images/` from it. In code, read its files with `import.meta.glob` (see `src/data/bulanci/mapSorter.server.ts`), not with a static import. A static import of a missing file fails the build.
+
 ## Deployment
 
 To release a new version on herniarchiv.cz, run the deploy script:

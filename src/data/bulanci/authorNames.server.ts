@@ -3,7 +3,7 @@
  * authors.server.ts, which needs the maps, so that maps.server.ts can use it too.
  */
 import { parse } from "yaml";
-import authorMetadataRaw from "../bulanci-map-sorter/authors_metadata.yaml?raw";
+import { mapSorterFile } from "./mapSorter.server";
 import { normalizeName, normalizeWhitespace } from "./util";
 
 /** An author's entry in authors_metadata.yaml, parsed */
@@ -73,7 +73,7 @@ function parseAuthorMetadata(raw: string): AuthorMetadata[] {
     });
 }
 
-export const authorMetadata = parseAuthorMetadata(authorMetadataRaw);
+export const authorMetadata = parseAuthorMetadata(mapSorterFile("authors_metadata.yaml"));
 
 const authorAliases = authorMetadata.flatMap((author) => author.aliases);
 

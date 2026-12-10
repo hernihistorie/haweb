@@ -5,6 +5,7 @@ import { data as madejewskyInterview } from "$src/routes/interviews/martin-madej
 import { data as pokornyInterview } from "$src/routes/interviews/jan-pokorny/interview";
 import { authorMetadata, visibleAliases, type AuthorMetadata } from "./authorNames.server";
 import { bulanciMaps, groupMaps, type BulanciMap } from "./maps.server";
+import { hasMapSorter } from "./mapSorter.server";
 import { bulanciSlug } from "./slug";
 import { bulanciWebsByDomain, type BulanciWebRef } from "./webs.server";
 
@@ -145,7 +146,7 @@ for (const map of bulanciMaps) {
 }
 
 for (const name of Object.keys(authorInterviews)) {
-    if (!bulanciAuthorsByName[name]) {
+    if (hasMapSorter && !bulanciAuthorsByName[name]) {
         throw new Error(`The interviewed author '${name}' is missing from authors_metadata.yaml`);
     }
 }
