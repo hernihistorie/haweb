@@ -2,14 +2,13 @@
     import "../../table.css";
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
+    import AdjacentNav from "#lib/components/AdjacentNav.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
     import { PROPERTY_GROUPS } from "$src/data/tv-hry/groups";
     import type { MarkId } from "$src/data/tv-hry/marks";
     import { loc } from "$src/lib/loc";
-    import IconArrowLeft from "@lucide/svelte/icons/arrow-left";
-    import IconArrowRight from "@lucide/svelte/icons/arrow-right";
     import IconGroup from "@lucide/svelte/icons/group";
     import IconListOrdered from "@lucide/svelte/icons/list-ordered";
     import { onMount, tick } from "svelte";
@@ -261,22 +260,16 @@
         </div>
     </section>
 
-    <nav
-        class="neighbours"
-        aria-label={loc({ cs: "Sousední vlastnosti", en: "Neighbouring properties" })}>
-        {#if data.previous}
-            <a href={propertyHref(data.previous.slug)}>
-                <IconArrowLeft size="1em" />
-                {data.previous.name}
-            </a>
-        {/if}
-        {#if data.next}
-            <a class="next" href={propertyHref(data.next.slug)}>
-                {data.next.name}
-                <IconArrowRight size="1em" />
-            </a>
-        {/if}
-    </nav>
+    <div class="neighbours">
+        <AdjacentNav
+            previous={data.previous && {
+                href: propertyHref(data.previous.slug),
+                title: data.previous.name,
+            }}
+            next={data.next && { href: propertyHref(data.next.slug), title: data.next.name }}
+            variant="compact"
+            label={{ cs: "Sousední vlastnosti", en: "Neighbouring properties" }} />
+    </div>
 </article>
 
 <style>
@@ -401,28 +394,8 @@
     }
 
     .neighbours {
-        display: flex;
-        justify-content: space-between;
-        gap: 1em 2em;
         margin-top: 2.5em;
         padding-top: 1em;
         border-top: 1px solid var(--color-secondary);
-    }
-
-    /* An icon beside the name, without the space between them being underlined */
-    .neighbours a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3em;
-    }
-
-    .neighbours :global(.lucide-icon) {
-        flex: none;
-        margin: 0;
-    }
-
-    .next {
-        margin-left: auto;
-        text-align: right;
     }
 </style>

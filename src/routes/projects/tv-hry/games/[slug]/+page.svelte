@@ -1,10 +1,8 @@
 <script lang="ts">
+    import AdjacentNav from "#lib/components/AdjacentNav.svelte";
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import PageLang from "#lib/components/PageLang.svelte";
-    import { loc } from "$src/lib/loc";
-    import IconArrowLeft from "@lucide/svelte/icons/arrow-left";
-    import IconArrowRight from "@lucide/svelte/icons/arrow-right";
     import { kindIcon } from "../../icons";
     import { familyHref, gameHref } from "../../paths";
     import { projectTvGames } from "../../project";
@@ -99,27 +97,24 @@
         </section>
     {/if}
 
-    <nav class="neighbours" aria-label={loc({ cs: "Sousední hry", en: "Neighbouring games" })}>
+    <div class="neighbours">
         <p class="hint">
             <Loc
                 cs="Sousední hry v přehledu, na které se odvolávají údaje jako „(totéž)“:"
                 en="The neighbouring games of the overview, which values such as “(totéž)” (the same) refer to:" />
         </p>
-        <div class="links">
-            {#if data.neighbours.previous}
-                <a href={gameHref(data.neighbours.previous.slug)}>
-                    <IconArrowLeft size="1em" />
-                    {data.neighbours.previous.name}
-                </a>
-            {/if}
-            {#if data.neighbours.next}
-                <a class="next" href={gameHref(data.neighbours.next.slug)}>
-                    {data.neighbours.next.name}
-                    <IconArrowRight size="1em" />
-                </a>
-            {/if}
-        </div>
-    </nav>
+        <AdjacentNav
+            previous={data.neighbours.previous && {
+                href: gameHref(data.neighbours.previous.slug),
+                title: data.neighbours.previous.name,
+            }}
+            next={data.neighbours.next && {
+                href: gameHref(data.neighbours.next.slug),
+                title: data.neighbours.next.name,
+            }}
+            variant="compact"
+            label={{ cs: "Sousední hry", en: "Neighbouring games" }} />
+    </div>
 </article>
 
 <style>
@@ -183,28 +178,5 @@
         margin: 0 0 0.5em;
         color: var(--color-text-muted);
         font-size: 0.9em;
-    }
-
-    .links {
-        display: flex;
-        justify-content: space-between;
-        gap: 1em 2em;
-    }
-
-    /* An icon beside the name, without the space between them being underlined */
-    .links a {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3em;
-    }
-
-    .links :global(.lucide-icon) {
-        flex: none;
-        margin: 0;
-    }
-
-    .next {
-        margin-left: auto;
-        text-align: right;
     }
 </style>

@@ -1,13 +1,13 @@
 <script lang="ts">
     import { localizeHref } from "#lib/paraglide/runtime.js";
+    import AdjacentNav, { type AdjacentLink } from "$src/lib/components/AdjacentNav.svelte";
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import Loc from "$src/lib/components/Loc.svelte";
-    import MagazineIssueAdjacentNav from "$src/lib/components/magazines/MagazineIssueAdjacentNav.svelte";
     import MagazineIssueDetails from "$src/lib/components/magazines/MagazineIssueDetails.svelte";
     import MagazineIssueVersionBox from "$src/lib/components/magazines/MagazineIssueVersionBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
     import MagazineTranscription from "$src/lib/components/magazines/MagazineTranscription.svelte";
-    import { issueLabel, magdbFileId, type MagDBFile } from "$src/lib/magdb";
+    import { issueLabel, magdbFileId, type MagazineIssue, type MagDBFile } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
@@ -15,6 +15,18 @@
     const magazineId = $derived(data.magazine.slug ?? data.magazine.id);
     const magazineHref = $derived(`/magazines/catalog/${magazineId}/`);
     const title = $derived(`${data.issue.current_magazine_name} ${issueLabel(data.issue)}`);
+
+    type IssueLink = Pick<
+        MagazineIssue,
+        "id" | "current_magazine_name" | "calendar_id" | "issue_number" | "issue_title"
+    >;
+    const issueLink = (issue: IssueLink | undefined): AdjacentLink | undefined =>
+        issue && {
+            href: localizeHref(`${magazineHref}${issue.id}/`),
+            title: `${issue.current_magazine_name} ${issueLabel(issue)}`,
+        };
+    const previous = $derived(issueLink(data.previous));
+    const next = $derived(issueLink(data.next));
     const hasScans = $derived(
         data.issue.versions.some(
             (version) => version.cover_pages.length > 0 || version.index_pages.length > 0,
@@ -48,7 +60,9 @@
     {/if}
 </nav>
 
-<MagazineIssueAdjacentNav {magazineId} previous={data.previous} next={data.next} compact />
+<div class="top-nav">
+    <AdjacentNav {previous} {next} variant="compact" />
+</div>
 
 <h2>
     {data.issue.current_magazine_name} <em>{issueLabel(data.issue)}</em>
@@ -83,13 +97,22 @@
     </p>
 {/if}
 
-<MagazineIssueAdjacentNav {magazineId} previous={data.previous} next={data.next} />
+<AdjacentNav
+    {previous}
+    {next}
+    previousLabel={{ cs: "Předchozí číslo", en: "Previous issue" }}
+    nextLabel={{ cs: "Následující číslo", en: "Next issue" }} />
 
 <style>
     .breadcrumb {
         margin: 1em 0 0;
         font-size: 0.9em;
         color: var(--color-secondary);
+    }
+
+    .top-nav {
+        margin: 0.5em 0;
+        font-size: 0.9em;
     }
 
     h2 {
