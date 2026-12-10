@@ -13,6 +13,7 @@
     import Loc from "$src/lib/components/Loc.svelte";
     import Box from "$src/lib/components/Box.svelte";
     import Capsule from "$src/lib/components/Capsule.svelte";
+    import InfoTip from "$src/lib/components/InfoTip.svelte";
     import IconRotateCwClock from "@lucide/svelte/icons/rotate-cw-clock";
     import IconSearch from "@lucide/svelte/icons/search";
     import Meta from "$src/lib/components/layout/Meta.svelte";
@@ -530,6 +531,30 @@
     <div class="search-input">
         <IconSearch />
         <input type="text" autofocus bind:value={() => searchValue, setSearchValue} />
+        <InfoTip icon="help">
+            <ul>
+                <li>
+                    <Loc
+                        cs="Celý dotaz v <code>&quot;uvozovkách&quot;</code> hledá přesnou frázi."
+                        en="The whole query in <code>&quot;quotes&quot;</code> finds the exact phrase." />
+                </li>
+                <li>
+                    <Loc
+                        cs="Slova se hledají podle začátku (<code>magaz</code> najde magazín) a výsledky obsahují všechna."
+                        en="Words match by their beginning (<code>magaz</code> finds magazín) and results contain all of them." />
+                </li>
+                <li>
+                    <Loc
+                        cs="Na velikosti písmen a diakritice nezáleží."
+                        en="Case and diacritics don't matter." />
+                </li>
+                <li>
+                    <Loc
+                        cs="Operátory jako <code>-</code> <code>+</code> <code>*</code> <code>OR</code> nefungují."
+                        en="Operators such as <code>-</code> <code>+</code> <code>*</code> <code>OR</code> don't work." />
+                </li>
+            </ul>
+        </InfoTip>
     </div>
 
     <div class="search-layout" class:loading>

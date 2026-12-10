@@ -1,14 +1,27 @@
 <script lang="ts">
     import { loc } from "$src/lib/loc";
     import type { LocalizedString } from "$src/types";
+    import type { Snippet } from "svelte";
+    import IconCircleHelp from "@lucide/svelte/icons/circle-help";
     import IconInfo from "@lucide/svelte/icons/info";
 
-    interface Props {
-        /** The explanation shown in the tooltip */
-        text: LocalizedString;
-    }
+    type Props = {
+        /** The icon of the button: "info" for an explanation, "help" for instructions */
+        icon?: "info" | "help";
+    } & (
+        | {
+              /** The explanation shown in the tooltip */
+              text: LocalizedString;
+              children?: never;
+          }
+        | {
+              text?: never;
+              /** Markup for the tooltip, used in place of `text` */
+              children: Snippet;
+          }
+    );
 
-    let { text }: Props = $props();
+    let { text, children, icon = "info" }: Props = $props();
 
     const id = $props.id();
     let button: HTMLButtonElement;
@@ -59,17 +72,23 @@
     bind:this={button}
     type="button"
     class="link info-tip"
-    aria-label={loc({ cs: "Vysvětlivka", en: "Explanation" })}
+    aria-label={icon === "help"
+        ? loc({ cs: "Nápověda", en: "Help" })
+        : loc({ cs: "Vysvětlivka", en: "Explanation" })}
     aria-describedby={id}
     onclick={toggle}
     onmouseenter={show}
     onmouseleave={() => pinned || hide()}
     onfocus={show}
     onblur={hide}>
-    <IconInfo size="1em" aria-hidden="true" />
+    {#if icon === "help"}
+        <IconCircleHelp size="1em" aria-hidden="true" />
+    {:else}
+        <IconInfo size="1em" aria-hidden="true" />
+    {/if}
 </button>
 <span bind:this={tip} {id} role="tooltip" popover="manual" class="tip" data-pagefind-ignore
-    >{loc(text)}</span>
+    >{#if children}{@render children()}{:else if text}{loc(text)}{/if}</span>
 
 <style>
     .info-tip {
@@ -99,5 +118,17 @@
         text-align: left;
         white-space: normal;
         box-shadow: 0 2px 6px #0003;
+    }
+
+    .tip :global(ul) {
+        margin: 0;
+        padding-left: 1.2em;
+    }
+
+    .tip :global(code) {
+        padding: 0 0.2em;
+        border-radius: 2px;
+        background: #fff3;
+        color: inherit;
     }
 </style>
