@@ -95,7 +95,7 @@ test("the properties are listed by their category, as in the comparison", async 
     // A property's page, which leads to the properties listed before and after it
     await page.goto("/projects/tv-hry/properties/zmena-smeru-na-siti/");
     await expect(page.locator(".kicker")).toHaveText(/Vlastnost\s*·\s*Hra očima hráče/);
-    await expect(page.locator("nav.neighbours a")).toHaveText([
+    await expect(page.locator(".neighbours nav a")).toHaveText([
         /Generátor středové sítě/,
         "Mantinely",
     ]);
@@ -334,7 +334,7 @@ test("a property's legend counts the games of each mark and highlights them", as
     // The mark picked for a property isn't carried over to the next one
     await marks.first().click();
     await expect(page.getByRole("status")).toBeVisible();
-    await page.locator("nav.neighbours a").last().click();
+    await page.locator(".neighbours nav a").last().click();
     await expect(page).not.toHaveURL(/\/properties\/zvuk\//);
     await expect(page.locator("#legend")).toBeVisible();
     await expect(page.getByRole("status")).toHaveCount(0);
