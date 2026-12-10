@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
+import type { RenderedMagazineTranscription } from "$src/data/magazineTranscriptions/model/transcription";
+import { renderTranscription } from "$src/data/magazineTranscriptions/render.server";
 import { transcriptionOf } from "$src/data/magazineTranscriptions/transcriptions.server";
-import type { MagazineTranscription } from "$src/data/magazineTranscriptions/model/transcription";
 import { magdbFileId, type MagazineIssue } from "$src/lib/magdb";
 import { fetchCatalog, fetchMagazineDetail } from "$src/lib/server/magdb";
 import type { EntryGenerator, PageServerLoad } from "./$types";
@@ -40,12 +41,13 @@ export const load: PageServerLoad = async ({ params }) => {
     }
 
     /** Transcriptions of this issue's scans, by MagDB file id */
-    const transcriptions: Record<number, MagazineTranscription> = {};
+    const transcriptions: Record<number, RenderedMagazineTranscription> = {};
     for (const version of issue.versions) {
         for (const file of [...version.cover_pages, ...version.index_pages]) {
             const transcription = transcriptionOf(file);
             if (transcription) {
-                transcriptions[magdbFileId(file)!] = transcription;
+                const { body, path: _path, ...rest } = transcription;
+                transcriptions[magdbFileId(file)!] = { ...rest, html: renderTranscription(body) };
             }
         }
     }

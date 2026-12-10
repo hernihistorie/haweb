@@ -12,3 +12,14 @@ export type TranscriptionReadability = (typeof TRANSCRIPTION_READABILITIES)[numb
 export function isTranscriptionReadability(value: unknown): value is TranscriptionReadability {
     return (TRANSCRIPTION_READABILITIES as readonly unknown[]).includes(value);
 }
+
+/** The value in the label "Strojová čitelnost: …" (machine readability) */
+export const TRANSCRIPTION_READABILITY_NAMES: Record<
+    TranscriptionReadability,
+    { cs: string; en: string }
+> = {
+    good: { cs: "dobrá", en: "good" },
+    partial: { cs: "částečná", en: "partial" },
+    poor: { cs: "špatná", en: "poor" },
+    unreadable: { cs: "nečitelný sken", en: "unreadable scan" },
+};

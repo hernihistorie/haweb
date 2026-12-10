@@ -1,25 +1,20 @@
 <script lang="ts">
     import IconScanText from "@lucide/svelte/icons/scan-text";
-    import SvelteMarkdown from "@humanspeak/svelte-markdown";
-    import type { MagazineTranscription } from "$src/data/magazineTranscriptions/model/transcription";
+    import type { RenderedMagazineTranscription } from "$src/data/magazineTranscriptions/model/transcription";
     import Loc from "../Loc.svelte";
     import MagazineIssueVersionNameSuffix from "./MagazineIssueVersionNameSuffix.svelte";
-    import TranscriptionHeading from "./TranscriptionHeading.svelte";
-    import TranscriptionLink from "./TranscriptionLink.svelte";
+    import TranscriptionReadability from "./TranscriptionReadability.svelte";
 
     const {
         transcription,
         versionNameSuffix = null,
     }: {
-        transcription: MagazineTranscription;
+        transcription: RenderedMagazineTranscription;
         /** The name suffix of the issue version that the scan belongs to, if the issue has more versions */
         versionNameSuffix?: string | null;
     } = $props();
 
     const pages = $derived(transcription.pages.join("–"));
-
-    // Text such as "<ENTER>" is printed in the magazine. It is not HTML.
-    const source = $derived(transcription.body.replaceAll("<", "&lt;"));
 </script>
 
 <section class="transcription">
@@ -38,18 +33,17 @@
         {/if}
     </h3>
     <div class="ocr">
-        <p class="ocr-note">
-            <IconScanText class="text-secondary" />
-            <Loc
-                cs="Text byl převeden pomocí OCR a může obsahovat chyby."
-                en="This text was made with OCR and can contain errors." />
-        </p>
-        <div class="text" lang="cs">
-            <SvelteMarkdown
-                {source}
-                options={{ breaks: true }}
-                renderers={{ heading: TranscriptionHeading, link: TranscriptionLink }} />
+        <div class="ocr-head">
+            <p class="ocr-note">
+                <IconScanText size="1.25em" />
+                <Loc
+                    cs="Text byl převeden pomocí OCR a může obsahovat chyby."
+                    en="This text was made with OCR and can contain errors." />
+            </p>
+            <TranscriptionReadability readability={transcription.readability} />
         </div>
+        <!-- HTML from render.server.ts. It escapes HTML in the transcription. -->
+        <div class="text" lang="cs">{@html transcription.html}</div>
     </div>
 </section>
 
@@ -73,14 +67,56 @@
         border-radius: 12px;
     }
 
-    .ocr-note {
+    .ocr-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.3em 1.5em;
         margin: 0 0 1em;
         font-size: 0.85em;
         color: var(--color-secondary);
     }
 
-    .ocr-note :global(.lucide-icon) {
-        margin-right: 0.3em;
+    .ocr-note {
+        margin: 0;
+    }
+
+    .ocr-head :global(.lucide-icon) {
+        margin: 0 0.3em 0 0;
+        vertical-align: -0.3em;
+    }
+
+    /* The markers of uncertain, illegible and cut-off text (see render.server.ts) */
+
+    .text :global(.lucide-icon) {
+        margin: 0;
+        vertical-align: -0.125em;
+    }
+
+    .text :global(.ocr-uncertain) {
+        margin-left: 0.1em;
+        color: var(--color-secondary);
+    }
+
+    .text :global(.ocr-marker) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25em;
+        padding: 0.1em 0.55em 0.1em 0.4em;
+        border: 1px solid var(--color-secondary);
+        border-radius: 999px;
+        margin: 0 0.15em;
+        font-size: 0.8em;
+        font-weight: normal;
+        font-style: normal;
+        line-height: 1.1;
+        white-space: nowrap;
+        color: var(--color-text-muted);
+    }
+
+    .text :global(.ocr-marker .lucide-icon) {
+        color: var(--color-secondary);
     }
 
     .text {

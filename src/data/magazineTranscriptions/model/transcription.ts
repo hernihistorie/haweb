@@ -17,3 +17,11 @@ export type MagazineTranscription = {
     /** Path of the file in the submodule, for error messages */
     path: string;
 };
+
+/**
+ * A transcription as the issue page gets it: the Markdown body is already HTML
+ * (see render.server.ts).
+ */
+export type RenderedMagazineTranscription = Omit<MagazineTranscription, "body" | "path"> & {
+    html: string;
+};
