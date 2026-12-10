@@ -1,6 +1,6 @@
 <script lang="ts">
     import { localizeHref } from "#lib/paraglide/runtime.js";
-    import type { MagazineIssue } from "$src/lib/magdb";
+    import { issuePath, type MagazineIssue } from "$src/lib/magdb";
     import Box from "../Box.svelte";
     import MagazineIssueDetails from "./MagazineIssueDetails.svelte";
     import MagazineIssueVersionBox from "./MagazineIssueVersionBox.svelte";
@@ -20,9 +20,7 @@
     <div class="issue" id={"issue-" + issue.id}>
         <div class="name-date">
             <h4>
-                <a
-                    class="plain"
-                    href={localizeHref(`/magazines/catalog/${magazineId}/${issue.id}/`)}>
+                <a class="plain" href={localizeHref(issuePath(magazineId, issue))}>
                     {issue.current_magazine_name}
                     {#if issue.issue_number}
                         #{issue.issue_number}

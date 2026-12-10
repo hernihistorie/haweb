@@ -8,7 +8,14 @@
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
     import MagazineTranscription from "$src/lib/components/magazines/MagazineTranscription.svelte";
     import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
-    import { issueLabel, magdbFileId, type MagazineIssue, type MagDBFile } from "$src/lib/magdb";
+    import {
+        issueLabel,
+        issuePath,
+        magdbFileId,
+        type IssueIdentity,
+        type MagazineIssue,
+        type MagDBFile,
+    } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
@@ -17,13 +24,10 @@
     const magazineHref = $derived(`/magazines/catalog/${magazineId}/`);
     const title = $derived(`${data.issue.current_magazine_name} ${issueLabel(data.issue)}`);
 
-    type IssueLink = Pick<
-        MagazineIssue,
-        "id" | "current_magazine_name" | "calendar_id" | "issue_number" | "issue_title"
-    >;
+    type IssueLink = IssueIdentity & Pick<MagazineIssue, "current_magazine_name">;
     const issueLink = (issue: IssueLink | undefined): AdjacentLink | undefined =>
         issue && {
-            href: localizeHref(`${magazineHref}${issue.id}/`),
+            href: localizeHref(issuePath(magazineId, issue)),
             title: `${issue.current_magazine_name} ${issueLabel(issue)}`,
         };
     const previous = $derived(issueLink(data.previous));

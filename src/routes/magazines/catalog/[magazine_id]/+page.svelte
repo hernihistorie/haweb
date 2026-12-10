@@ -11,19 +11,28 @@
     import MagazineIssueBox from "$src/lib/components/magazines/MagazineIssueBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
     import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
-    import { magdbFileId } from "$src/lib/magdb";
+    import { issuePath, magdbFileId } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
     import BulletPoint from "$src/lib/components/BulletPoint.svelte";
     import { building } from "$app/env";
 
     let { data }: PageProps = $props();
 
+    const issuesById = $derived(
+        new Map(
+            Object.values(data.issues_by_year ?? {})
+                .flat()
+                .map((issue) => [issue.id, issue]),
+        ),
+    );
+
     setTranscriptionHref((file) => {
         const fileId = magdbFileId(file);
         const issueId = fileId === null ? undefined : data.transcriptionIssueIds.get(fileId);
-        if (issueId === undefined) return undefined;
+        const issue = issueId === undefined ? undefined : issuesById.get(issueId);
+        if (!issue) return undefined;
         const magazineId = data.magazine.slug ?? data.magazine.id;
-        return `${localizeHref(`/magazines/catalog/${magazineId}/${issueId}/`)}#transcription-${fileId}`;
+        return `${localizeHref(issuePath(magazineId, issue))}#transcription-${fileId}`;
     });
 
     let displayedYear: string | null = $derived.by(

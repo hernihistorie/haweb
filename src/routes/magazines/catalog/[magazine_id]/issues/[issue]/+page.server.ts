@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import type { RenderedMagazineTranscription } from "$src/data/magazineTranscriptions/model/transcription";
 import { renderTranscription } from "$src/data/magazineTranscriptions/render.server";
 import { transcriptionOf } from "$src/data/magazineTranscriptions/transcriptions.server";
-import { magdbFileId, type MagazineIssue } from "$src/lib/magdb";
+import { issueUrlSegment, magdbFileId, type MagazineIssue } from "$src/lib/magdb";
 import { fetchCatalog, fetchMagazineDetail } from "$src/lib/server/magdb";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -15,27 +15,36 @@ export const entries: EntryGenerator = async () => {
     const details = await Promise.all(
         catalog.magazines.map((magazine) => fetchMagazineDetail(magazine.slug ?? magazine.id)),
     );
-    return details.flatMap((detail) =>
-        Object.values(detail.issues_by_year ?? {}).flatMap((issues) =>
-            issues.map((issue) => ({
-                magazine_id: String(detail.magazine.slug ?? detail.magazine.id),
-                issue_id: String(issue.id),
-            })),
-        ),
-    );
+    return details.flatMap((detail) => {
+        const magazineId = String(detail.magazine.slug ?? detail.magazine.id);
+        const segments = new Set<string>();
+        return Object.values(detail.issues_by_year ?? {}).flatMap((issues) =>
+            issues.map((issue) => {
+                const segment = issueUrlSegment(issue);
+                if (segments.has(segment)) {
+                    throw new Error(
+                        `Magazine ${magazineId} has two issues with the URL segment "${segment}". ` +
+                            "Change the issue number or title in MagDB, or change issueUrlSegment().",
+                    );
+                }
+                segments.add(segment);
+                return { magazine_id: magazineId, issue: segment };
+            }),
+        );
+    });
 };
 
 export const load: PageServerLoad = async ({ params }) => {
     const detail = await fetchMagazineDetail(params.magazine_id);
-    const issueId = Number(params.issue_id);
+    const isThisIssue = (issue: MagazineIssue) => issueUrlSegment(issue) === params.issue;
     // The year as in `issues_by_year`, for the link back to the magazine page
     let year: string | null = null;
     for (const [issuesYear, issues] of Object.entries(detail.issues_by_year ?? {})) {
-        if (issues.some((issue) => issue.id === issueId)) {
+        if (issues.some(isThisIssue)) {
             year = issuesYear;
         }
     }
-    const issue = year && detail.issues_by_year?.[year].find((issue) => issue.id === issueId);
+    const issue = year && detail.issues_by_year?.[year].find(isThisIssue);
     if (!issue) {
         error(404, "Issue not found");
     }

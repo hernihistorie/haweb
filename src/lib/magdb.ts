@@ -89,6 +89,45 @@ export function issueLabel(
     return [number, title].filter((part) => part !== null).join(" – ");
 }
 
+/** Lowercase ASCII words with hyphens between them: "speciál HoMM V" → "special-homm-v" */
+function slugify(text: string): string {
+    return text
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+/** The fields that identify an issue in its magazine */
+export type IssueIdentity = Pick<
+    MagazineIssue,
+    "id" | "issue_number" | "issue_title" | "calendar_id"
+>;
+
+/**
+ * The part of an issue page URL that identifies the issue in its magazine. In this order:
+ * the issue number ("212"), the slug of the issue title ("special-homm-v", "7-8" from "#7+#8"),
+ * the slug of the calendar id ("5-2002"), the MagDB id ("id-1047").
+ * The build fails if two issues of one magazine get the same segment.
+ */
+export function issueUrlSegment(issue: IssueIdentity): string {
+    if (issue.issue_number !== null) return String(issue.issue_number);
+    for (const text of [issue.issue_title, issue.calendar_id]) {
+        const slug = slugify(text ?? "");
+        if (slug) return slug;
+    }
+    return `id-${issue.id}`;
+}
+
+/**
+ * The path of an issue page, without the language prefix
+ * @param magazineId The magazine's slug, or its id if it has no slug
+ */
+export function issuePath(magazineId: string | number, issue: IssueIdentity): string {
+    return `/magazines/catalog/${magazineId}/issues/${issueUrlSegment(issue)}/`;
+}
+
 export type MagazineLinks = {
     archive_org: string | null;
     oldgames_sk: string | null;
