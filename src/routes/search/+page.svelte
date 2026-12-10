@@ -24,9 +24,10 @@
     import { searchIndexes, searchIndexIds, type SearchIndexId } from "$src/lib/searchIndexes";
 
     type Language = (typeof locales)[number];
-    // createInstance exists since Pagefind 1.5, but vite-plugin-pagefind's types don't include it yet
+    // The types of vite-plugin-pagefind don't have createInstance (Pagefind 1.5) or excerptEllipsis
+    // (Pagefind 1.6) yet
     type PagefindModule = Pagefind & {
-        createInstance: (options?: PagefindIndexOptions) => Pagefind;
+        createInstance: (options?: PagefindIndexOptions & { excerptEllipsis?: string }) => Pagefind;
     };
 
     type LoadedIndex = {
@@ -157,7 +158,10 @@
                 const originalLang = html.lang;
                 html.lang = lang;
                 try {
-                    return pagefind.createInstance({ basePath: indexPath(id) });
+                    return pagefind.createInstance({
+                        basePath: indexPath(id),
+                        excerptEllipsis: "…",
+                    });
                 } finally {
                     html.lang = originalLang;
                 }
