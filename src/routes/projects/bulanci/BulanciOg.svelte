@@ -3,6 +3,7 @@
     import { loc } from "#lib/loc.js";
     import { getLocale } from "#lib/paraglide/runtime.js";
     import { absoluteUrl } from "#lib/site.js";
+    import MetaDescription from "#lib/components/layout/MetaDescription.svelte";
     import { projectBulanci } from "./project";
 
     interface Props {
@@ -21,7 +22,6 @@
 <svelte:head>
     <meta property="og:title" content={loc(title)} />
     <meta property="og:type" content={type} />
-    <meta property="og:description" content={loc(description)} />
     {#if shownImage}
         <!-- Absolute for other sites, relative for the search results shown here -->
         <meta
@@ -32,3 +32,5 @@
     {/if}
     <meta property="og:locale" content={getLocale()} />
 </svelte:head>
+
+<MetaDescription {description} />

@@ -20,14 +20,13 @@
     let image = $derived((project.image ?? project.bannerImage)?.img.src);
 </script>
 
-<Meta title={project.fullname ?? project.name} />
+<Meta
+    title={project.fullname ?? project.name}
+    description={project.description && htmlToText(loc(project.description))} />
 
 <svelte:head>
     <meta property="og:title" content={loc(project.fullname ?? project.name)} />
     <meta property="og:type" content="website" />
-    {#if project.description}
-        <meta property="og:description" content={htmlToText(loc(project.description))} />
-    {/if}
     {#if image}
         <meta
             property="og:image"

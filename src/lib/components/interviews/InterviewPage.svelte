@@ -50,9 +50,6 @@
             content={data.interview.english_translation_publication_date.toString()}
         />
     {/if}
-    {#if data.narrator.bio}
-        <meta property="og:description" content={htmlToText(loc(data.narrator.bio))} />
-    {/if}
     {#if data.narrator.photo?.url}
         <meta
             property="og:image"
@@ -64,7 +61,12 @@
     <meta property="og:locale" content={getLocale()} />
 </svelte:head>
 
-<Interview title={data.title} stickySide class="interview-page" published={true}>
+<Interview
+    title={data.title}
+    description={data.narrator.bio && htmlToText(loc(data.narrator.bio))}
+    stickySide
+    class="interview-page"
+    published={true}>
     {#snippet side()}
         <div class="side">
             {#if data.narrator.photo}

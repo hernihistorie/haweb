@@ -17,7 +17,10 @@
 </script>
 
 <!-- Unpublished posts are shown in dev, or by their address when unlisted -->
-<Meta title={pageTitle} noindex={!post.published} />
+<Meta
+    title={pageTitle}
+    description={post.description_html && htmlToText(loc(post.description_html))}
+    noindex={!post.published} />
 
 <svelte:head>
     <meta property="og:title" content={pageTitle} />
@@ -31,9 +34,6 @@
         <meta
             property="og:article:modified_time"
             content={post.english_translation_date.toString()} />
-    {/if}
-    {#if post.description_html}
-        <meta property="og:description" content={htmlToText(loc(post.description_html))} />
     {/if}
     {#if image}
         <meta

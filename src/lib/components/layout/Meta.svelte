@@ -2,6 +2,7 @@
     import type { LocalizedString } from "$src/types";
     import { loc } from "#lib/loc.js";
     import { getLocale } from "#lib/paraglide/runtime.js";
+    import MetaDescription from "./MetaDescription.svelte";
 
     interface Props {
         title?: string | LocalizedString;
@@ -10,10 +11,12 @@
          * shows it after the title of the page.
          */
         section?: LocalizedString;
+        /** See MetaDescription.svelte */
+        description?: string | LocalizedString;
         noindex?: boolean;
     }
 
-    let { title = "", section, noindex = false }: Props = $props();
+    let { title = "", section, description, noindex = false }: Props = $props();
 
     let localizedTitle = $derived(loc(title));
 
@@ -44,3 +47,7 @@
         <meta name="robots" content="noindex" />
     {/if}
 </svelte:head>
+
+{#if description}
+    <MetaDescription {description} />
+{/if}

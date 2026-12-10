@@ -4,6 +4,8 @@
 
     interface Props {
         title: LocalizedString;
+        /** See MetaDescription.svelte */
+        description?: string;
         published: boolean;
         side?: import("svelte").Snippet;
         content?: import("svelte").Snippet;
@@ -11,11 +13,19 @@
         class?: string;
     }
 
-    let { title, published, side, content, stickySide = false, class: className }: Props = $props();
+    let {
+        title,
+        description,
+        published,
+        side,
+        content,
+        stickySide = false,
+        class: className,
+    }: Props = $props();
 </script>
 
 {#if published}
-    <Meta {title} />
+    <Meta {title} {description} />
 {:else}
     <Meta title={""} noindex={true} />
 {/if}
