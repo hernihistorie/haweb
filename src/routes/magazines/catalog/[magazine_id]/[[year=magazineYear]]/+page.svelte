@@ -1,20 +1,20 @@
 <script lang="ts">
-    import MagazineYearNavigation from "../../../../lib/components/magazines/MagazineYearNavigation.svelte";
-
     import IconQuote from "@lucide/svelte/icons/quote";
     import IconBookOpenText from "@lucide/svelte/icons/book-open-text";
     import IconGlobe from "@lucide/svelte/icons/globe";
+    import { onMount } from "svelte";
+    import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import { localizeHref } from "#lib/paraglide/runtime.js";
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import Loc from "$src/lib/components/Loc.svelte";
     import MagazineIssueBox from "$src/lib/components/magazines/MagazineIssueBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
+    import MagazineYearNavigation from "$src/lib/components/magazines/MagazineYearNavigation.svelte";
     import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
-    import { issuePath, magdbFileId } from "$src/lib/magdb";
+    import { issuePath, magazinePath, magdbFileId, yearLabel } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
     import BulletPoint from "$src/lib/components/BulletPoint.svelte";
-    import { building } from "$app/env";
 
     let { data }: PageProps = $props();
 
@@ -35,20 +35,24 @@
         return `${localizeHref(issuePath(magazineId, issue))}#transcription-${fileId}`;
     });
 
-    let displayedYear: string | null = $derived.by(
-        () =>
-            (building ? null : page.url.searchParams.get("year")) ??
-            (data.issues_by_year && Object.keys(data.issues_by_year).length == 1
-                ? Object.keys(data.issues_by_year)[0]
-                : null),
-    );
+    const displayedYear = $derived(data.displayedYear);
+
+    // Before the year pages, the URL had the year as ?year=1994
+    onMount(() => {
+        const year = page.url.searchParams.get("year");
+        if (year !== null && Object.hasOwn(data.issues_by_year ?? {}, year)) {
+            const magazineId = data.magazine.slug ?? data.magazine.id;
+            goto(localizeHref(magazinePath(magazineId, year)), { replaceState: true });
+        }
+    });
 </script>
 
 <Meta
     title={{
         cs: `Časopis ${data.magazine.title}`,
         en: `Magazine ${data.magazine.title}`,
-    }} />
+    }}
+    section={displayedYear ? yearLabel(displayedYear) : undefined} />
 
 <MagazinesMenu />
 

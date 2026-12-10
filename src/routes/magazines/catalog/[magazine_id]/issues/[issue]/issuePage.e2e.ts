@@ -12,7 +12,7 @@ const HAS_TRANSCRIPTIONS = existsSync("src/data/magdb-transcriptions/transcripti
  * of the contents is "partial", and they have the markers [?] and [nečitelné].
  */
 const TRANSCRIBED = "/magazines/catalog/pcgamer/issues/1/";
-const TRANSCRIBED_CATALOG = "/magazines/catalog/pcgamer/?year=1999";
+const TRANSCRIBED_CATALOG = "/magazines/catalog/pcgamer/1999/";
 /** Level #1 has no scans, thus no transcriptions */
 const NOT_TRANSCRIBED = "/magazines/catalog/level/issues/1/";
 

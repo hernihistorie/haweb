@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { MAGDB_ORIGIN } from "$src/lib/magdb";
+    import { localizeHref } from "#lib/paraglide/runtime.js";
+    import { MAGDB_ORIGIN, magazinePath } from "$src/lib/magdb";
     import Loc from "$src/lib/components/Loc.svelte";
     import BoldStable from "$src/lib/components/BoldStable.svelte";
     import Logo from "$src/lib/components/Logo.svelte";
@@ -27,7 +28,13 @@
             <PipeList>
                 {#each years as year}
                     <li class="year" class:active={displayedYear === year}>
-                        <a href={displayedYear === year ? `?` : `?year=${year}`}>
+                        <a
+                            href={localizeHref(
+                                magazinePath(
+                                    magazine.slug ?? magazine.id,
+                                    displayedYear === year ? null : year,
+                                ),
+                            )}>
                             <BoldStable>
                                 {#if year === "None"}
                                     <Loc cs="zbytek" en="the rest" />

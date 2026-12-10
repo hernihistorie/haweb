@@ -155,6 +155,38 @@ export type MagazineInfo = {
 // export type IssueYear = `${number}` | "Speciály" | "null";
 export type IssueYear = string;
 
+/** The URL segments of the groups in `issues_by_year` that are not years */
+const YEAR_GROUP_URL_SEGMENTS: Record<IssueYear, string> = {
+    Speciály: "specials",
+    None: "other",
+};
+
+/** The URL segment of a group in `issues_by_year`: "1994", "specials" or "other" */
+export function yearUrlSegment(year: IssueYear): string {
+    return YEAR_GROUP_URL_SEGMENTS[year] ?? year;
+}
+
+/** True if the text can be the URL segment of a group in `issues_by_year` */
+export function isYearUrlSegment(text: string): boolean {
+    return /^\d{4}$/.test(text) || Object.values(YEAR_GROUP_URL_SEGMENTS).includes(text);
+}
+
+/** The name of a group in `issues_by_year`, as a title: "1994", "Speciály" */
+export function yearLabel(year: IssueYear): LocalizedString {
+    if (year === "Speciály") return { cs: "Speciály", en: "Special issues" };
+    if (year === "None") return { cs: "Zbytek", en: "The rest" };
+    return year;
+}
+
+/**
+ * The path of a magazine page, without the language prefix
+ * @param magazineId The magazine's slug, or its id if it has no slug
+ * @param year The group in `issues_by_year` that the page shows
+ */
+export function magazinePath(magazineId: string | number, year?: IssueYear | null): string {
+    return `/magazines/catalog/${magazineId}/${year ? `${yearUrlSegment(year)}/` : ""}`;
+}
+
 export type IssuesByYear = Record<IssueYear, MagazineIssue[]>;
 
 export type MagazineDetail = {

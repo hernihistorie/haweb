@@ -11,18 +11,19 @@
     import {
         issueLabel,
         issuePath,
+        magazinePath,
         magdbFileId,
         MAGDB_ORIGIN,
         type IssueIdentity,
         type MagazineIssue,
         type MagDBFile,
+        yearLabel,
     } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
 
     let { data }: PageProps = $props();
 
     const magazineId = $derived(data.magazine.slug ?? data.magazine.id);
-    const magazineHref = $derived(`/magazines/catalog/${magazineId}/`);
     const title = $derived(`${data.issue.current_magazine_name} ${issueLabel(data.issue)}`);
 
     type IssueLink = IssueIdentity & Pick<MagazineIssue, "current_magazine_name">;
@@ -70,15 +71,11 @@
 <nav class="breadcrumb" data-pagefind-ignore>
     <a href={localizeHref("/magazines/catalog/")}><Loc cs="Katalog" en="Catalog" /></a>
     ›
-    <a href={localizeHref(magazineHref)}>{data.magazine.title}</a>
+    <a href={localizeHref(magazinePath(magazineId))}>{data.magazine.title}</a>
     {#if data.year}
         ›
-        <a href={localizeHref(`${magazineHref}?year=${encodeURIComponent(data.year)}`)}>
-            {#if data.year === "Speciály"}
-                <Loc cs="Speciály" en="Special issues" />
-            {:else}
-                {data.year}
-            {/if}
+        <a href={localizeHref(magazinePath(magazineId, data.year))}>
+            <Loc text={yearLabel(data.year)} />
         </a>
     {/if}
 </nav>
