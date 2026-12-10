@@ -5,6 +5,10 @@
     import bulanciV120Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.20.exe.json";
     import bulanciV180Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.80.exe.json";
     import bulanciV182Exe from "$src/data/nas-files/bulanci/versions/bulanci_v1.82.exe.json";
+    import bulanciEditorZip from "$src/data/nas-files/bulanci/versions/bulanci_editor.zip.json";
+    import bulanciV100Zip from "$src/data/nas-files/bulanci/versions/bulanci_v1.00.zip.json";
+    import combatpillows14Zip from "$src/data/nas-files/bulanci/versions/combatpillows_1.4.zip.json";
+
     import Loc from "#lib/components/Loc.svelte";
     import Meta from "#lib/components/layout/Meta.svelte";
     import { projectBulanci } from "../project";
@@ -161,6 +165,29 @@
                 <NasDownload
                     file={bulanciV120Exe}
                     title={{ cs: "verzi 1.20", en: "version 1.20" }} />
+            </li>
+            <li>
+                <NasDownload file={bulanciV100Zip} title={{ cs: "verzi 1.00", en: "version 1.00" }} />
+            </li>
+        </ul>
+        <p>
+            <Loc
+                cs="Anglická mutace hry (shareware)"
+                en="The English version of the game (shareware)" />
+        </p>
+        <ul>
+            <li>
+                <NasDownload file={combatpillows14Zip} title={{ cs: "Combat Pillows v1.40", en: "Combat Pillows v1.40" }} />
+            </li>
+        </ul>
+        <p>
+            <Loc
+                cs="Editor map."
+                en="The map editor." />
+        </p>
+        <ul>
+            <li>
+                <NasDownload file={bulanciEditorZip} title={{ cs: "editor map", en: "the map editor" }} />
             </li>
         </ul>
     </section>
