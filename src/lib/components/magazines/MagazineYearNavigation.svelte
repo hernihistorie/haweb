@@ -17,7 +17,11 @@
 <div class="logo-years">
     <div class="magazine-logo-wrapper">
         {#if magazine.logos && magazine.logos.length > 0}
-            <Logo logo={magazine.logos[0]} origin={MAGDB_ORIGIN} title={magazine.title} />
+            <a
+                href={localizeHref(magazinePath(magazine.slug ?? magazine.id))}
+                aria-label={magazine.title}>
+                <Logo logo={magazine.logos[0]} origin={MAGDB_ORIGIN} title={magazine.title} />
+            </a>
         {/if}
     </div>
     <div class="years {displayedYear ? 'with-selected' : ''}">

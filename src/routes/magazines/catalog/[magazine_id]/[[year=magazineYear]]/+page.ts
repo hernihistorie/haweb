@@ -21,6 +21,7 @@ export const load: PageLoad = async ({ data, fetch, params }) => {
         ...detail,
         displayedYear,
         transcriptionIssueIds: data.transcriptionIssueIds,
+        colophons: data.colophons,
         // The search index of magazines has the issues.  In the search of the website, the
         // year pages would only repeat their details.
         hideFromSearch: params.year !== undefined,

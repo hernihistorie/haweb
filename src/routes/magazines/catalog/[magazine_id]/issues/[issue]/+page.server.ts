@@ -55,7 +55,7 @@ export const load: PageServerLoad = async ({ params }) => {
         for (const file of [...version.cover_pages, ...version.index_pages]) {
             const transcription = transcriptionOf(file);
             if (transcription) {
-                const { body, path: _path, ...rest } = transcription;
+                const { body, path: _path, colophon: _colophon, ...rest } = transcription;
                 transcriptions[magdbFileId(file)!] = { ...rest, html: renderTranscription(body) };
             }
         }

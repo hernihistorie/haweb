@@ -21,8 +21,9 @@ const files = import.meta.glob<string>("../magdb-transcriptions/transcriptions/*
 });
 
 /**
- * Parses one transcription file. The front matter has more fields (`extracted`, `notes`),
- * but the site does not show them. An error in a field that the site uses fails the build.
+ * Parses one transcription file. The site uses only some fields of the front matter; for
+ * example, of `extracted` it uses only the colophon facts. An error in a field that the site
+ * uses fails the build.
  */
 function parseTranscription(path: string, raw: string): MagazineTranscription {
     const fail = (message: string): never => {
@@ -35,9 +36,17 @@ function parseTranscription(path: string, raw: string): MagazineTranscription {
     const meta = parse(match[1]) as Record<string, unknown> | null;
     const source = meta?.source as Record<string, unknown> | undefined;
     const issue = meta?.issue as Record<string, unknown> | undefined;
+    const extracted = meta?.extracted as Record<string, unknown> | undefined;
 
     const integer = (value: unknown, name: string): number =>
         Number.isInteger(value) ? (value as number) : fail(`${name} is not an integer`);
+    const extractedText = (name: string): string | null => {
+        const value = extracted?.[name] ?? null;
+        if (value === null) return null;
+        return typeof value === "string"
+            ? value.trim() || null
+            : fail(`extracted.${name} is not text`);
+    };
 
     const kind = meta?.kind;
     if (!isTranscriptionKind(kind)) {
@@ -64,6 +73,11 @@ function parseTranscription(path: string, raw: string): MagazineTranscription {
         magazineSlug: magazineSlug as string,
         issueId: integer(issue?.issue_id, "issue.issue_id"),
         versionId: integer(issue?.version_id, "issue.version_id"),
+        colophon: {
+            editorInChief: extractedText("editor_in_chief"),
+            publisher: extractedText("publisher"),
+            issn: extractedText("issn"),
+        },
         body: match[2].trim(),
         path,
     };

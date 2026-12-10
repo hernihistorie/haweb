@@ -10,6 +10,7 @@
     import Loc from "$src/lib/components/Loc.svelte";
     import MagazineIssueBox from "$src/lib/components/magazines/MagazineIssueBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
+    import MagazineSummary from "$src/lib/components/magazines/MagazineSummary.svelte";
     import MagazineYearNavigation from "$src/lib/components/magazines/MagazineYearNavigation.svelte";
     import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
     import { issuePath, magazinePath, magdbFileId, yearLabel } from "$src/lib/magdb";
@@ -36,6 +37,8 @@
     });
 
     const displayedYear = $derived(data.displayedYear);
+    // A year page shows only the issues; the magazine page shows the facts about the magazine
+    const isYearPage = $derived(page.params.year !== undefined);
 
     // Before the year pages, the URL had the year as ?year=1994
     onMount(() => {
@@ -60,16 +63,34 @@
     <Loc cs="Časopis" en="Magazine" /> <em>{data.magazine.title}</em>
 </h2>
 
-{#if data.magazine.blurb.cs || data.magazine.blurb.en}
+{#if !isYearPage && (data.magazine.blurb.cs || data.magazine.blurb.en)}
     <blockquote class="blurb">
         <IconQuote class="text-secondary" />
         <Loc cs={data.magazine.blurb.cs} en={data.magazine.blurb.en} />
     </blockquote>
 {/if}
 
-<p>
-    <Loc cs={data.magazine.description.cs} en={data.magazine.description.en} />
-</p>
+{#if data.issues_by_year}
+    <MagazineYearNavigation
+        magazine={data.magazine}
+        years={Object.keys(data.issues_by_year)}
+        {displayedYear} />
+
+    {#if !displayedYear}
+        <div class="guide">
+            <small>
+                <Loc cs="zvolte ročník" en="select a year" />
+            </small>
+            <span class="arrow">⤴</span>
+        </div>
+    {/if}
+{/if}
+
+{#if !isYearPage}
+    <p>
+        <Loc cs={data.magazine.description.cs} en={data.magazine.description.en} />
+    </p>
+{/if}
 
 {#if data.magazine.links.archive_org && data.magazine.links.archive_org.trim() !== ""}
     <p>
@@ -89,7 +110,13 @@
     </p>
 {/if}
 
-{#if Object.entries(data.magazine.links).some(([key, link]) => key != "archive_org" && link && link.trim() !== "")}
+{#if data.issues_by_year && !isYearPage}
+    <MagazineSummary
+        issues={Object.values(data.issues_by_year).flat()}
+        colophons={data.colophons} />
+{/if}
+
+{#if !isYearPage && Object.entries(data.magazine.links).some(([key, link]) => key != "archive_org" && link && link.trim() !== "")}
     <p>
         <IconGlobe class="text-secondary" />
         <Loc cs="Další informace:" en="More information:" />
@@ -120,37 +147,23 @@
     </p>
 {/if}
 
-{#if data.issues_by_year}
+{#if data.issues_by_year && displayedYear}
+    <section class="thin">
+        <ul class="issues unstyled">
+            {#each data.issues_by_year[displayedYear] as issue}
+                <li>
+                    <MagazineIssueBox
+                        magazineId={data.magazine.slug ?? data.magazine.id}
+                        {issue}
+                        issueScanTemplate={data.magazine.url_issue_scan_template} />
+                </li>
+            {/each}
+        </ul>
+    </section>
     <MagazineYearNavigation
         magazine={data.magazine}
         years={Object.keys(data.issues_by_year)}
         {displayedYear} />
-
-    {#if displayedYear}
-        <section class="thin">
-            <ul class="issues unstyled">
-                {#each data.issues_by_year[displayedYear] as issue}
-                    <li>
-                        <MagazineIssueBox
-                            magazineId={data.magazine.slug ?? data.magazine.id}
-                            {issue}
-                            issueScanTemplate={data.magazine.url_issue_scan_template} />
-                    </li>
-                {/each}
-            </ul>
-        </section>
-        <MagazineYearNavigation
-            magazine={data.magazine}
-            years={Object.keys(data.issues_by_year)}
-            {displayedYear} />
-    {:else}
-        <div class="guide">
-            <small>
-                <Loc cs="zvolte ročník" en="select a year" />
-            </small>
-            <span class="arrow">⤴</span>
-        </div>
-    {/if}
 {/if}
 
 <style>
