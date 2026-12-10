@@ -21,6 +21,8 @@ npm install --force
 npm run dev
 ```
 
+The submodule `src/data/magdb-transcriptions` is a private repository. If you do not have access to it, `./update_submodules.sh` shows a warning, and the site builds without the magazine transcriptions.
+
 ## Deployment
 
 To release a new version on herniarchiv.cz, run the deploy script:

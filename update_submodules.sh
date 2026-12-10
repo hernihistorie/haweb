@@ -1,6 +1,9 @@
 #!/bin/bash
-# Check out the bulanci-map-sorter submodule without its gigabytes of map data.
+# Check out the submodules:
+#   - bulanci-map-sorter, without its gigabytes of map data (see below), and
+#   - magdb-transcriptions, a private repository (see the end of this script).
 #
+# bulanci-map-sorter:
 # Two things are needed for that:
 #   - a partial ("blobless") clone, so file contents are only downloaded
 #     when they actually get checked out, and
@@ -18,6 +21,28 @@
 #   ./update_submodules.sh
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# `git submodule update` leaves a submodule on a detached HEAD, so `git pull`
+# inside it (e.g. from VS Code) fails. Put it on a local branch tracking the
+# upstream branch instead, still at the commit recorded in this repository.
+attach_branch() {
+    local submodule=$1 branch
+    branch=$(git config -f .gitmodules "submodule.$submodule.branch" || echo main)
+    if ! git -C "$submodule" symbolic-ref -q HEAD >/dev/null; then
+        if ! git -C "$submodule" rev-parse -q --verify "refs/heads/$branch" >/dev/null ||
+            git -C "$submodule" merge-base --is-ancestor "$branch" HEAD; then
+            # The branch doesn't exist yet, or is behind (or at) this commit:
+            # move it here, no commits are lost.
+            git -C "$submodule" checkout -q -B "$branch"
+        else
+            echo "warning: local branch '$branch' in $submodule has commits that aren't" >&2
+            echo "in the recorded commit; leaving HEAD detached. Merge or reset it by hand." >&2
+        fi
+    fi
+    if git -C "$submodule" symbolic-ref -q HEAD >/dev/null; then
+        git -C "$submodule" branch -q --set-upstream-to="origin/$branch"
+    fi
+}
 
 SUBMODULE=src/data/bulanci-map-sorter
 SPARSE_DIRS=(maps_metadata maps_images web_images)
@@ -58,21 +83,19 @@ else
     git submodule update "$SUBMODULE"
 fi
 
-# `git submodule update` leaves the submodule on a detached HEAD, so `git pull`
-# inside it (e.g. from VS Code) fails. Put it on a local branch tracking the
-# upstream branch instead, still at the commit recorded in this repository.
-BRANCH=$(git config -f .gitmodules "submodule.$SUBMODULE.branch" || echo main)
-if ! git -C "$SUBMODULE" symbolic-ref -q HEAD >/dev/null; then
-    if ! git -C "$SUBMODULE" rev-parse -q --verify "refs/heads/$BRANCH" >/dev/null ||
-        git -C "$SUBMODULE" merge-base --is-ancestor "$BRANCH" HEAD; then
-        # The branch doesn't exist yet, or is behind (or at) this commit:
-        # move it here, no commits are lost.
-        git -C "$SUBMODULE" checkout -q -B "$BRANCH"
-    else
-        echo "warning: local branch '$BRANCH' in $SUBMODULE has commits that aren't" >&2
-        echo "in the recorded commit; leaving HEAD detached. Merge or reset it by hand." >&2
-    fi
-fi
-if git -C "$SUBMODULE" symbolic-ref -q HEAD >/dev/null; then
-    git -C "$SUBMODULE" branch -q --set-upstream-to="origin/$BRANCH"
+attach_branch "$SUBMODULE"
+
+# magdb-transcriptions is a private repository. If you do not have access,
+# the site builds without the magazine transcriptions.
+# On the server, deploy.sh sets REQUIRE_MAGDB_TRANSCRIPTIONS=1. Then a failed
+# fetch stops the deploy, and the site does not go live without transcriptions.
+MAGDB=src/data/magdb-transcriptions
+if git submodule update --init "$MAGDB"; then
+    attach_branch "$MAGDB"
+elif [ "${REQUIRE_MAGDB_TRANSCRIPTIONS:-}" = 1 ]; then
+    echo "error: could not fetch $MAGDB, and REQUIRE_MAGDB_TRANSCRIPTIONS=1." >&2
+    exit 1
+else
+    echo "warning: could not fetch $MAGDB (a private repository)." >&2
+    echo "The site builds without magazine transcriptions." >&2
 fi

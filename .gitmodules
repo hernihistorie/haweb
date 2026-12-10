@@ -2,3 +2,7 @@
 	path = src/data/bulanci-map-sorter
 	url = https://github.com/hernihistorie/bulanci-map-sorter
 	branch = main
+[submodule "src/data/magdb-transcriptions"]
+	path = src/data/magdb-transcriptions
+	url = git@github.com:hernihistorie/magdb-transcriptions.git
+	branch = main

@@ -8,10 +8,9 @@ ssh -t hhbox.hernihistorie.cz "
     echo 'Please enter password for $USER@hhbox.hernihistorie.cz' &&
     sudo -u deploy -i bash -c '
         cd /home/deploy/haweb &&
-        export GIT_SSH_COMMAND=\"ssh -i /home/deploy/keys/haweb-read -o IdentitiesOnly=yes\" &&
-        git fetch origin $DEPLOY_BRANCH &&
+        git -c core.sshCommand=\"ssh -i /home/deploy/keys/haweb-read -o IdentitiesOnly=yes\" fetch origin $DEPLOY_BRANCH &&
         git reset --hard origin/$DEPLOY_BRANCH &&
-        ./update_submodules.sh &&
+        REQUIRE_MAGDB_TRANSCRIPTIONS=1 ./update_submodules.sh &&
         docker image prune -f --filter label=project=haweb &&
         docker build --label project=haweb -t haweb . &&
         (docker builder prune -f --filter type=regular --filter until=1h ||
