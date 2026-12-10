@@ -12,6 +12,7 @@
         issueLabel,
         issuePath,
         magdbFileId,
+        MAGDB_ORIGIN,
         type IssueIdentity,
         type MagazineIssue,
         type MagDBFile,
@@ -38,6 +39,9 @@
         ),
     );
 
+    /** The first cover scan, for the image of the search result */
+    const cover = $derived(data.issue.versions.flatMap((version) => version.cover_pages)[0]);
+
     /** The transcription of a scan, if there is one */
     function transcriptionOf(file: MagDBFile) {
         const fileId = magdbFileId(file);
@@ -51,6 +55,15 @@
 </script>
 
 <Meta {title} />
+
+<svelte:head>
+    <meta data-pagefind-filter="magazine[content]" content={data.magazine.title} />
+    {#if cover}
+        <meta
+            data-pagefind-meta="image[content]"
+            content={`${MAGDB_ORIGIN}/${cover.thumbnail_path}`} />
+    {/if}
+</svelte:head>
 
 <MagazinesMenu />
 
@@ -78,14 +91,18 @@
     {data.issue.current_magazine_name} <em>{issueLabel(data.issue)}</em>
 </h2>
 
-<MagazineIssueDetails
-    issue={data.issue}
-    issueScanTemplate={data.magazine.url_issue_scan_template}
-    inline />
+<div data-pagefind-ignore>
+    <MagazineIssueDetails
+        issue={data.issue}
+        issueScanTemplate={data.magazine.url_issue_scan_template}
+        inline />
+</div>
 
 {#each data.issue.versions as version (version.id)}
     <section class="version">
-        <MagazineIssueVersionBox {version} sole={data.issue.versions.length === 1} />
+        <div data-pagefind-ignore>
+            <MagazineIssueVersionBox {version} sole={data.issue.versions.length === 1} />
+        </div>
         {#each [...version.cover_pages, ...version.index_pages] as file (file.path)}
             {@const transcription = transcriptionOf(file)}
             {#if transcription}
@@ -100,7 +117,7 @@
 {/each}
 
 {#if !hasScans}
-    <p class="text-secondary">
+    <p class="text-secondary" data-pagefind-ignore>
         <Loc
             cs="Obálku a obsah tohoto čísla zatím nemáme naskenované."
             en="We have not scanned the cover and contents of this issue yet." />

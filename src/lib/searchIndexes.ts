@@ -41,6 +41,16 @@ export const searchIndexes = {
         tag: null,
         scoreWeight: 1,
     },
+    // The issue pages of the magazine catalog that have transcriptions of the cover and the
+    // contents.  There are hundreds of them, and their texts name many games.  In the "website"
+    // index, they would push the articles about these games down.
+    magazines: {
+        source: "pages",
+        name: { cs: "Časopisy", en: "Magazines" },
+        unit: { cs: ["číslo", "čísla", "čísel"], en: ["issue", "issues"] },
+        tag: { cs: "Časopis", en: "Magazine" },
+        scoreWeight: 0.2,
+    },
     // Pages about things that fans made, such as the maps of Bulánci.  There are many of these
     // pages.  If they were in the "website" index, the words that they share, such as "Bulánci",
     // would count for almost nothing.  Their unique words, such as domains that start with

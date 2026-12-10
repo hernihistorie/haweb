@@ -49,11 +49,11 @@ const MARKERS: [marker: string, html: string][] = [
     ],
     [
         "[nečitelné]",
-        `<span class="ocr-marker" title="nečitelné">${iconSvg(IconEyeOff)}nečitelné</span>`,
+        `<span class="ocr-marker" data-pagefind-ignore title="nečitelné">${iconSvg(IconEyeOff)}nečitelné</span>`,
     ],
     [
         "[oříznuto]",
-        `<span class="ocr-marker" title="oříznuto okrajem skenu">` +
+        `<span class="ocr-marker" data-pagefind-ignore title="oříznuto okrajem skenu">` +
             `${iconSvg(IconCrop)}oříznuto</span>`,
     ],
 ];

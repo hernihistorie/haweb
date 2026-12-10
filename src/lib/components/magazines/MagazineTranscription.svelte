@@ -18,7 +18,7 @@
 </script>
 
 <section class="transcription" id={`transcription-${transcription.fileId}`}>
-    <h3>
+    <h3 data-pagefind-ignore>
         {#if transcription.kind === "cover"}
             <Loc cs="Obálka" en="Cover" />
         {:else if transcription.pages.length > 1}
@@ -33,7 +33,7 @@
         {/if}
     </h3>
     <div class="ocr">
-        <div class="ocr-head">
+        <div class="ocr-head" data-pagefind-ignore>
             <p class="ocr-note">
                 <IconScanText size="1.25em" />
                 <Loc

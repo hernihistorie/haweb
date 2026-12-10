@@ -85,6 +85,9 @@ export const load: PageServerLoad = async ({ params }) => {
         year,
         issue,
         transcriptions,
+        searchIndex: "magazines" as const,
+        // Only the transcriptions make an issue page worth finding
+        hideFromSearch: Object.keys(transcriptions).length === 0,
         previous: summarize(allIssues[index - 1]),
         next: summarize(allIssues[index + 1]),
     };
