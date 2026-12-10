@@ -33,6 +33,10 @@
         left: calc(-30px - 0.2em);
         padding-right: 0.5em;
         top: 0;
+        /* Puts the icon at the center of the first line of the heading */
+        display: flex;
+        align-items: center;
+        height: 1lh;
         transition: opacity 0.2s;
     }
 

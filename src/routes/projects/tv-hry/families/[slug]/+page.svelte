@@ -43,8 +43,7 @@
     }
 
     .kicker :global(.lucide-icon) {
-        margin: 0 0.15em 0 0;
-        vertical-align: -0.15em;
+        margin-right: 0.15em;
     }
 
     h2 {

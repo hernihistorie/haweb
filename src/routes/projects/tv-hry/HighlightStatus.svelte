@@ -49,10 +49,6 @@
         vertical-align: -0.12em;
     }
 
-    .pen :global(.lucide-icon) {
-        margin: 0;
-    }
-
     strong {
         font-weight: 600;
     }

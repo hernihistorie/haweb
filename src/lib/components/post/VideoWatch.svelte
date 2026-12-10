@@ -232,10 +232,6 @@
         font-weight: bold;
     }
 
-    .missing :global(.lucide-icon) {
-        margin: 0;
-    }
-
     .missing.with-image {
         position: relative;
         background: black;
@@ -333,10 +329,6 @@
     .pill:hover {
         background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
         text-decoration: none;
-    }
-
-    .pill :global(.lucide-icon) {
-        margin-bottom: 0;
     }
 
     .description {

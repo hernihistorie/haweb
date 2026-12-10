@@ -470,7 +470,6 @@
     }
 
     .property :global(.lucide-icon) {
-        margin: 0;
         color: var(--color-text-muted);
     }
 
@@ -516,10 +515,6 @@
     .kind {
         display: inline-flex;
         color: var(--color-text-muted);
-    }
-
-    .kind :global(.lucide-icon) {
-        margin: 0;
     }
 
     .meta {
@@ -609,10 +604,6 @@
             gap: 0.4em;
             margin: 0 0 0.6em;
             font-size: 1rem;
-        }
-
-        .switch :global(.lucide-icon) {
-            margin: 0;
         }
 
         .list .frame {
@@ -749,10 +740,6 @@
     .pick.active {
         background: var(--color-primary);
         color: var(--color-primary-contrast);
-    }
-
-    .details :global(button .lucide-icon) {
-        margin: 0;
     }
 
     .game-name {

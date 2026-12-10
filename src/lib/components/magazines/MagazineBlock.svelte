@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { CatalogMagazine, MagazineInfo, MissListMagazine } from "$src/lib/magdb";
-    import { MAGDB_ORIGIN } from "$src/lib/magdb";
+    import { MAGDB_ORIGIN, magazinePath } from "$src/lib/magdb";
     import { localizeHref } from "$src/lib/paraglide/runtime";
     import LogoBlock from "../LogoBlock.svelte";
 
@@ -14,6 +14,6 @@
 
 <LogoBlock
     entity={magazine}
-    href={localizeHref(`/magazines/catalog/${magazine.slug}`)}
+    href={localizeHref(magazinePath(magazine.slug ?? magazine.id))}
     origin={MAGDB_ORIGIN}
     {...restProps} />

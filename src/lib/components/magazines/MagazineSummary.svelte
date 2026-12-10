@@ -76,7 +76,7 @@
 <section class="summary">
     <p class="facts">
         <span>
-            <IconCalendar class="text-secondary" />
+            <IconCalendar size="1em" class="text-secondary" />
             {#if summary.firstYear !== null}
                 {years(summary.firstYear, summary.lastYear)}<span class="separator">·</span>
             {/if}
@@ -90,7 +90,7 @@
 
         {#if summary.pageCount}
             <span class="nowrap">
-                <IconBookOpenText class="text-secondary" />
+                <IconBookOpenText size="1em" class="text-secondary" />
                 {#if summary.pageCount.min === summary.pageCount.max}
                     {summary.pageCount.min}
                 {:else}
@@ -105,7 +105,7 @@
         {#if summary.prices}
             {@const { first, last } = summary.prices}
             <span class="nowrap">
-                <IconBanknote class="text-secondary" />
+                <IconBanknote size="1em" class="text-secondary" />
                 <Price price={first.price} />{#if first.year !== null}&nbsp;({first.year}){/if}
                 {#if first !== last}
                     <Loc cs="až" en="to" />
@@ -116,7 +116,7 @@
 
         {#if summary.editions.length}
             <span class="nowrap">
-                <IconDisc3 class="text-secondary" />
+                <IconDisc3 size="1em" class="text-secondary" />
                 {#each summary.editions as edition, i}
                     {#if i > 0}<span class="separator">·</span>{/if}
                     <MagazineIssueVersionNameSuffix nameSuffix={edition} />
@@ -126,7 +126,7 @@
 
         {#if have}
             <span class="nowrap">
-                <IconArchive class="text-secondary" />
+                <IconArchive size="1em" class="text-secondary" />
                 <Loc text={have} />
             </span>
         {/if}
@@ -134,7 +134,7 @@
 
     {#if summary.issuers.length}
         <p class="hanging">
-            <IconBuilding2 class="text-secondary" />
+            <IconBuilding2 size="1em" class="text-secondary" />
             <span>
                 <span class="label">
                     {#if summary.issuers.length > 1}
@@ -159,7 +159,7 @@
     {#if colophons}
         {#if colophons.editorsInChief.length}
             <p class="hanging">
-                <IconUserPen class="text-secondary" />
+                <IconUserPen size="1em" class="text-secondary" />
                 <span>
                     <span class="label">
                         {#if colophons.editorsInChief.length > 1}
@@ -178,7 +178,7 @@
         {/if}
         {#if colophons.publishers.length || colophons.issns.length}
             <p class="hanging">
-                <IconNewspaper class="text-secondary" />
+                <IconNewspaper size="1em" class="text-secondary" />
                 <span>
                     {#if colophons.publishers.length}
                         <span class="label">
@@ -232,7 +232,7 @@
     }
 
     .hanging > :global(.lucide-icon) {
-        margin: calc((1lh - 24px) / 2) 0 0;
+        margin: calc((1lh - 1em) / 2) 0 0;
     }
 
     .label {

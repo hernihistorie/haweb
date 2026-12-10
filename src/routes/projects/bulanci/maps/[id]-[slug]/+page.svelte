@@ -717,11 +717,8 @@
         margin: 0.2em 0;
     }
 
-    /* Overrides the global icon alignment, which doesn't suit Barlow's low-set letters */
     .places :global(.place-icon),
     h3 :global(.lucide-icon) {
-        margin: 0;
-        vertical-align: -0.15em;
         color: var(--color-text-muted);
     }
 

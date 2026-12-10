@@ -44,10 +44,8 @@
         white-space: nowrap;
     }
 
-    /* Overrides the global alignment of icons, which is for icons within a line of text */
     .tv-mark :global(.lucide-icon) {
         flex: none;
-        margin: 0;
     }
 
     .sign {

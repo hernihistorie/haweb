@@ -159,7 +159,7 @@
     </p>
     <h3>
         <a href="/files/starek/archiv_starek.zip" class="download">
-            <LucideDownload />
+            <LucideDownload size="1em" />
             <Loc cs="Archiv originálních programů" en="Archive of original programs" />
         </a>
     </h3>

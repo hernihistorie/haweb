@@ -124,7 +124,6 @@
     }
 
     h5 :global(.lucide-icon) {
-        margin: 0;
         color: var(--color-text-muted);
     }
 </style>

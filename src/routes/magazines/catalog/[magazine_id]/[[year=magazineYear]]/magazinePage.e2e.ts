@@ -16,6 +16,12 @@ async function staticLinks(
 }
 
 test("crawlers find every issue through the year pages", async ({ request }) => {
+    expect(await staticLinks(request, "/magazines/catalog/")).toContain(
+        "/magazines/catalog/score/",
+    );
+    expect(await staticLinks(request, "/en/magazines/catalog/")).toContain(
+        "/en/magazines/catalog/score/",
+    );
     const magazineLinks = await staticLinks(request, "/magazines/catalog/score/");
     expect(magazineLinks).toContain("/magazines/catalog/score/1994/");
     expect(await staticLinks(request, "/magazines/catalog/doupe/")).toContain(

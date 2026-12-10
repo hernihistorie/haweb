@@ -57,10 +57,6 @@
         gap: 4px;
     }
 
-    .backlink :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
-
     h2 {
         font-size: 1.4em;
         line-height: 1.2;

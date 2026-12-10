@@ -123,7 +123,6 @@
     }
 
     h3 :global(.lucide-icon) {
-        margin: 0;
         vertical-align: -0.1em;
         color: var(--color-text-muted);
     }

@@ -90,10 +90,6 @@
         text-decoration: none;
     }
 
-    .play-all :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
-
     .parts {
         margin-top: 24px;
     }

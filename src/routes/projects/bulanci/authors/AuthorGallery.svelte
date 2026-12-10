@@ -76,10 +76,8 @@
         overflow-wrap: anywhere;
     }
 
-    /* Overrides the global icon alignment, which doesn't suit Barlow's low-set letters */
     .name :global(.lucide-icon) {
-        margin: 0 0.15em 0 0;
-        vertical-align: -0.15em;
+        margin-right: 0.15em;
     }
 
     a:hover .name,

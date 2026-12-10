@@ -83,10 +83,6 @@
         color: var(--color-text-muted);
     }
 
-    .of :global(.lucide-icon) {
-        margin: 0;
-    }
-
     .from {
         color: var(--color-text-muted);
         font-size: 0.85em;

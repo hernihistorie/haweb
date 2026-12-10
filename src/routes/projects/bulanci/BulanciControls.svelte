@@ -107,7 +107,6 @@
     }
 
     h3 :global(.lucide-icon) {
-        margin: 0;
         color: var(--color-text-muted);
     }
 

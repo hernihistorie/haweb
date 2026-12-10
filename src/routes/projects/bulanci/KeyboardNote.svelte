@@ -19,8 +19,9 @@
         font-size: 0.85em;
     }
 
+    /* The gap of the flex container gives the space after the icon */
     .keyboard-note :global(.lucide-icon) {
-        margin: 0;
+        margin-right: 0;
     }
 
     @media (pointer: coarse) and (not (any-pointer: fine)) {

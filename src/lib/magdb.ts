@@ -41,6 +41,14 @@ export type CatalogMagazine = {
     title: string;
     description: string;
     logos?: Logo[];
+    /** Years of the first and last issue, null when no issue has a year */
+    first_year?: number | null;
+    last_year?: number | null;
+    issue_count?: number;
+    /** Issues of which we have at least one version */
+    have_count?: number;
+    /** From the publisher of the most issues to the publisher of the fewest */
+    issuers?: string[];
 };
 
 export type Catalog = {

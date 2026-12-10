@@ -46,7 +46,7 @@
 
 <div class="details" class:inline>
     <div>
-        <IconCalendar class="text-secondary" />
+        <IconCalendar size="1em" class="text-secondary" />
         <date>
             {#if calendarDate}
                 {formatPartialDate(calendarDate)}
@@ -54,7 +54,7 @@
                     <Tooltip
                         tip={`${loc({ cs: "datum vydání", en: "publication date" })}: ${formatPartialDate(publishedDate)}`}
                         top>
-                        <IconAsterisk class="text-secondary" />
+                        <IconAsterisk size="1em" class="text-secondary" />
                     </Tooltip>
                 {/if}
             {:else if publishedDate}
@@ -67,13 +67,13 @@
     </div>
     {#if issue.issuer}
         <div>
-            <IconBuilding2 class="text-secondary" />
+            <IconBuilding2 size="1em" class="text-secondary" />
             <Loc cs={issue.issuer} en={issue.issuer} />
         </div>
     {/if}
     {#if issue.page_count}
         <div>
-            <IconBookOpenText class="text-secondary" />
+            <IconBookOpenText size="1em" class="text-secondary" />
             <Loc
                 cs={`${issue.page_count} ${czechPlural(issue.page_count, "strana", "strany", "stran")}`}
                 en={`${issue.page_count} ${englishPlural(issue.page_count, "page", "pages")}`} />
@@ -81,13 +81,13 @@
     {/if}
     {#if issue.versions.length > 1}
         <div>
-            <IconBookCopy class="text-secondary" />
+            <IconBookCopy size="1em" class="text-secondary" />
             <Loc cs={`${issue.versions.length} verze`} en={`${issue.versions.length} versions`} />
         </div>
     {/if}
     {#if issue.note}
         <div>
-            <IconNotebookText class="text-secondary" />
+            <IconNotebookText size="1em" class="text-secondary" />
             <span class="text-secondary"><Loc cs="Poznámka" en="Note" />:</span><br />
             {issue.note}
         </div>

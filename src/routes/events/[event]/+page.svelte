@@ -67,8 +67,4 @@
         align-items: center;
         gap: 4px;
     }
-
-    .external :global(.lucide-icon) {
-        margin-bottom: 0;
-    }
 </style>

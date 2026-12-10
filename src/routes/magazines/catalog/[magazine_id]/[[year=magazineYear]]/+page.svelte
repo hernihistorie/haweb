@@ -65,7 +65,7 @@
 
 {#if !isYearPage && (data.magazine.blurb.cs || data.magazine.blurb.en)}
     <blockquote class="blurb">
-        <IconQuote class="text-secondary" />
+        <IconQuote size="1em" class="text-secondary" />
         <Loc cs={data.magazine.blurb.cs} en={data.magazine.blurb.en} />
     </blockquote>
 {/if}
@@ -94,7 +94,7 @@
 
 {#if data.magazine.links.archive_org && data.magazine.links.archive_org.trim() !== ""}
     <p>
-        <IconBookOpenText class="text-secondary" />
+        <IconBookOpenText size="1em" class="text-secondary" />
         <Loc>
             {#snippet cs()}
                 Naše skeny tohoto časopisu jsou dostupné na <a
@@ -118,7 +118,7 @@
 
 {#if !isYearPage && Object.entries(data.magazine.links).some(([key, link]) => key != "archive_org" && link && link.trim() !== "")}
     <p>
-        <IconGlobe class="text-secondary" />
+        <IconGlobe size="1em" class="text-secondary" />
         <Loc cs="Další informace:" en="More information:" />
         {#each Object.entries(data.magazine.links).filter(([key, link]) => key != "archive_org" && link && link.trim() !== "") as [key, link], i}
             {#if i > 0}

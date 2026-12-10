@@ -313,8 +313,6 @@
     }
 
     h3 :global(.lucide-icon) {
-        margin: 0;
-        vertical-align: -0.15em;
         color: var(--color-text-muted);
     }
 
@@ -352,7 +350,6 @@
     .features li :global(.lucide-icon) {
         position: relative;
         top: 0.15em;
-        margin: 0;
         color: var(--color-primary);
     }
 </style>

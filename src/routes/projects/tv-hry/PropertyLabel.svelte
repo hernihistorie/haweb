@@ -21,14 +21,10 @@
         align-items: baseline;
     }
 
-    /*
-     * Overrides the global icon alignment, which doesn't suit Barlow's low-set letters.
-     * Baseline-aligned, an icon's bottom sits on the baseline, so it's moved slightly below.
-     */
+    /* Baseline-aligned, an icon's bottom sits on the baseline, so it's moved slightly below */
     .property-label :global(.lucide-icon) {
         position: relative;
         top: 0.15em;
-        margin: 0;
         color: var(--color-text-muted);
     }
 </style>
