@@ -22,6 +22,12 @@ export type MagDBFile = {
     thumbnail_path: string;
 };
 
+/** The MagDB file id in a file path such as /files/10126/GameStar_02_1999-02_p1.jpg */
+export function magdbFileId(file: MagDBFile): number | null {
+    const match = file.path.match(/^\/files\/(\d+)\//);
+    return match ? Number(match[1]) : null;
+}
+
 export type Price = {
     value: number;
     currency: string;
@@ -69,6 +75,19 @@ export type MagazineIssue = {
     scan_url?: string | null;
     versions: MagazineVersion[];
 };
+
+/**
+ * The short name of an issue, without the magazine name: the calendar id ("2/1999") or else the
+ * issue number ("#1"), then the issue title if there is one ("speciál HoMM V", "7-8/2005 – #7+#8")
+ */
+export function issueLabel(
+    issue: Pick<MagazineIssue, "calendar_id" | "issue_number" | "issue_title">,
+): string {
+    const number =
+        issue.calendar_id ?? (issue.issue_number !== null ? `#${issue.issue_number}` : null);
+    const title = issue.issue_title?.trim() || null;
+    return [number, title].filter((part) => part !== null).join(" – ");
+}
 
 export type MagazineLinks = {
     archive_org: string | null;

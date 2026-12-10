@@ -108,6 +108,7 @@
                 {#each data.issues_by_year[displayedYear] as issue}
                     <li>
                         <MagazineIssueBox
+                            magazineId={data.magazine.slug ?? data.magazine.id}
                             {issue}
                             issueScanTemplate={data.magazine.url_issue_scan_template} />
                     </li>

@@ -7,7 +7,7 @@
  * transcriptions, and the site builds without them.
  */
 import { parse } from "yaml";
-import type { MagDBFile } from "$src/lib/magdb";
+import { magdbFileId, type MagDBFile } from "$src/lib/magdb";
 import { isTranscriptionKind } from "./model/kind";
 import { isTranscriptionReadability } from "./model/readability";
 import type { MagazineTranscription } from "./model/transcription";
@@ -94,12 +94,6 @@ function loadTranscriptions(): Map<number, MagazineTranscription> {
 /** By MagDB file id */
 export const magazineTranscriptions: ReadonlyMap<number, MagazineTranscription> =
     loadTranscriptions();
-
-/** The MagDB file id in a file path such as /files/10126/GameStar_02_1999-02_p1.jpg */
-export function magdbFileId(file: MagDBFile): number | null {
-    const match = file.path.match(/^\/files\/(\d+)\//);
-    return match ? Number(match[1]) : null;
-}
 
 /** The transcription of a MagDB scan, if there is one */
 export function transcriptionOf(file: MagDBFile): MagazineTranscription | null {

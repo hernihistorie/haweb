@@ -6,8 +6,9 @@ import { MAGDB_BASE_URL, type Catalog, type MagazineDetail } from "$src/lib/magd
  *
  * MagDB has no endpoint for one issue. A page about one issue must get the JSON of its
  * whole magazine (up to about 180 KB). A build prerenders many such pages, so during the
- * build each response is kept in memory and every page uses the same copy. Then a build
- * fetches each magazine one time, and all pages show the same data.
+ * build each response is kept in memory and every page uses the same copy. All pages then
+ * show the same data. SvelteKit calls `entries` and renders the pages in two different
+ * processes, so a build fetches each magazine two times.
  *
  * In development and on the live server, there is no cache, and each call fetches fresh data.
  *
@@ -16,12 +17,50 @@ import { MAGDB_BASE_URL, type Catalog, type MagazineDetail } from "$src/lib/magd
 
 const buildCache = new Map<string, Promise<unknown>>();
 
-async function fetchJSON<T>(path: string): Promise<T> {
-    const response = await fetch(`${MAGDB_BASE_URL}${path}`);
-    if (!response.ok) {
-        throw new Error(`MagDB ${path}: HTTP ${response.status}`);
+const ATTEMPTS = 3;
+const RETRY_DELAY_MS = 1000;
+
+/**
+ * One attempt to fetch a JSON file. Returns the data, or the reason for a failure that can
+ * go away if you try again: a network error or an HTTP 5xx error. For example, the server can
+ * close a keep-alive connection that Node uses again. Other HTTP errors throw an error.
+ */
+async function tryFetchJSON<T>(path: string): Promise<{ data: T } | { failure: string }> {
+    let response: Response;
+    try {
+        response = await fetch(`${MAGDB_BASE_URL}${path}`);
+    } catch (error) {
+        return { failure: String(error) };
     }
-    return (await response.json()) as T;
+    if (!response.ok) {
+        if (response.status < 500) {
+            throw new Error(`MagDB ${path}: HTTP ${response.status}`);
+        }
+        return { failure: `HTTP ${response.status}` };
+    }
+    try {
+        return { data: (await response.json()) as T };
+    } catch (error) {
+        return { failure: String(error) };
+    }
+}
+
+/**
+ * Fetches a JSON file from the MagDB API, with up to 3 attempts. Many pages can use one
+ * request, so one short failure would remove all of them from the build.
+ */
+async function fetchJSON<T>(path: string): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+        const result = await tryFetchJSON<T>(path);
+        if ("data" in result) {
+            return result.data;
+        }
+        if (attempt === ATTEMPTS) {
+            throw new Error(`MagDB ${path}: ${result.failure} (after ${ATTEMPTS} attempts)`);
+        }
+        console.warn(`MagDB ${path}: ${result.failure}, trying again`);
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
+    }
 }
 
 function fetchCachedJSON<T>(path: string): Promise<T> {
