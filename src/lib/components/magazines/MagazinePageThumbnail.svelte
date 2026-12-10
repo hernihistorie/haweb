@@ -3,8 +3,13 @@
     import type { MagDBFile } from "$src/lib/magdb";
     import { openLightbox } from "$src/lib/lightbox";
     import { loc } from "$src/lib/loc";
+    import { getTranscriptionHref, hasTranscriptionHref } from "./transcriptionHrefContext";
 
     const { page }: { page?: MagDBFile } = $props();
+
+    const transcriptionHrefOf = hasTranscriptionHref() ? getTranscriptionHref() : undefined;
+    /** The lightbox shows this link */
+    const transcriptionHref = $derived(page && transcriptionHrefOf?.(page));
 </script>
 
 <div class="page-wrapper">
@@ -14,6 +19,7 @@
             target="_blank"
             aria-label={loc({ cs: "Zvětšit sken", en: "Enlarge scan" })}
             data-pswp
+            data-pswp-transcription={transcriptionHref}
             onclick={openLightbox}>
             <Lazy keep={true} height="204px">
                 <img

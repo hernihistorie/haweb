@@ -7,6 +7,7 @@
     import MagazineIssueVersionBox from "$src/lib/components/magazines/MagazineIssueVersionBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
     import MagazineTranscription from "$src/lib/components/magazines/MagazineTranscription.svelte";
+    import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
     import { issueLabel, magdbFileId, type MagazineIssue, type MagDBFile } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
 
@@ -38,6 +39,11 @@
         const fileId = magdbFileId(file);
         return fileId === null ? null : (data.transcriptions[fileId] ?? null);
     }
+
+    setTranscriptionHref((file) => {
+        const transcription = transcriptionOf(file);
+        return transcription ? `#transcription-${transcription.fileId}` : undefined;
+    });
 </script>
 
 <Meta {title} />

@@ -10,3 +10,34 @@
     font-style: italic;
     text-align: center;
 }
+
+.pswp__transcription-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 60px;
+    padding: 0 14px;
+    color: #fff;
+    text-decoration: none;
+    opacity: 0.85;
+}
+
+.pswp__transcription-link:hover,
+.pswp__transcription-link:focus {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+.pswp__transcription-link[hidden] {
+    display: none;
+}
+
+.pswp__transcription-link .lucide-icon {
+    margin: 0;
+}
+
+@media (max-width: 500px) {
+    .pswp__transcription-link span {
+        display: none;
+    }
+}

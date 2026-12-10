@@ -17,7 +17,7 @@
     const pages = $derived(transcription.pages.join("–"));
 </script>
 
-<section class="transcription">
+<section class="transcription" id={`transcription-${transcription.fileId}`}>
     <h3>
         {#if transcription.kind === "cover"}
             <Loc cs="Obálka" en="Cover" />
@@ -50,6 +50,7 @@
 <style>
     .transcription {
         margin: 1.5em 0 2.5em;
+        scroll-margin-top: 1em;
     }
 
     h3 {

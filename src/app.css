@@ -220,7 +220,7 @@ button:not(.link) {
     cursor: pointer;
 }
 
-button:not(.link),
+button:not(.link, .pswp__button),
 input {
     border: 2px solid var(--color-primary);
     background: transparent;
@@ -456,8 +456,4 @@ p > .lucide-icon {
     font-size: 90%;
     color: var(--color-secondary-contrast) !important;
     --tooltip-color: var(--color-secondary) !important;
-}
-
-.pswp button {
-    border: none;
 }

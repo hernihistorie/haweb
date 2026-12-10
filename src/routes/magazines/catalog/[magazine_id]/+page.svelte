@@ -5,15 +5,26 @@
     import IconBookOpenText from "@lucide/svelte/icons/book-open-text";
     import IconGlobe from "@lucide/svelte/icons/globe";
     import { page } from "$app/state";
+    import { localizeHref } from "#lib/paraglide/runtime.js";
     import Meta from "$src/lib/components/layout/Meta.svelte";
     import Loc from "$src/lib/components/Loc.svelte";
     import MagazineIssueBox from "$src/lib/components/magazines/MagazineIssueBox.svelte";
     import MagazinesMenu from "$src/lib/components/magazines/MagazinesMenu.svelte";
+    import { setTranscriptionHref } from "$src/lib/components/magazines/transcriptionHrefContext";
+    import { magdbFileId } from "$src/lib/magdb";
     import type { PageProps } from "./$types";
     import BulletPoint from "$src/lib/components/BulletPoint.svelte";
     import { building } from "$app/env";
 
     let { data }: PageProps = $props();
+
+    setTranscriptionHref((file) => {
+        const fileId = magdbFileId(file);
+        const issueId = fileId === null ? undefined : data.transcriptionIssueIds.get(fileId);
+        if (issueId === undefined) return undefined;
+        const magazineId = data.magazine.slug ?? data.magazine.id;
+        return `${localizeHref(`/magazines/catalog/${magazineId}/${issueId}/`)}#transcription-${fileId}`;
+    });
 
     let displayedYear: string | null = $derived.by(
         () =>
