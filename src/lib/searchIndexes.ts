@@ -2,7 +2,7 @@
  * The Pagefind indexes that the search page (src/routes/search) uses.  src/routes/pagefind serves
  * each index at /pagefind/<id>/.
  *
- * scripts/build_search_index.ts also imports this module, and Node runs that script directly.
+ * scripts/build_site_indexes.ts also imports this module, and Node runs that script directly.
  * Thus, this module can use aliases such as `$src` only to import types.
  */
 
@@ -12,7 +12,7 @@ type SearchIndex = {
     /**
      * The contents of the index:
      * - `pages`: pages of the website, with one index for each language of the website.
-     *   scripts/build_search_index.ts builds it into a directory in PAGE_SEARCH_INDEXES_DIR.
+     *   scripts/build_site_indexes.ts builds it into a directory in PAGE_SEARCH_INDEXES_DIR.
      * - `collection`: the public items of rhinventory, in Czech.  scripts/build_asset_index.ts
      *   builds it outside of the website's build.
      */

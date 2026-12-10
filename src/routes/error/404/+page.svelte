@@ -3,7 +3,7 @@
     import Meta from "$src/lib/components/layout/Meta.svelte";
 </script>
 
-<Meta title="404 Page not found" />
+<Meta title="404 Page not found" noindex={true} />
 
 <article class="thin" data-pagefind-ignore>
     <h2>Error 404</h2>

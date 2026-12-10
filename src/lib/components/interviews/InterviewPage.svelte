@@ -43,6 +43,13 @@
             content={data.interview.publication_date.toString()}
         />
     {/if}
+    {#if getLocale() === "en" && data.interview.english_translation_publication_date}
+        <!-- scripts/build_site_indexes.ts reads it for the sitemap -->
+        <meta
+            property="og:article:modified_time"
+            content={data.interview.english_translation_publication_date.toString()}
+        />
+    {/if}
     {#if data.narrator.bio}
         <meta property="og:description" content={htmlToText(loc(data.narrator.bio))} />
     {/if}

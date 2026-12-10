@@ -5,7 +5,7 @@ import { getInventoryStats, getMagazineStats } from "#lib/server/inventory_stats
 import type { Post, PostKind } from "$src/types";
 import type { PageServerLoad } from "./$types";
 
-// Lists what is published, so it is rendered on demand (scripts/build_search_index.ts
+// Lists what is published, so it is rendered on demand (scripts/build_site_indexes.ts
 // still adds it to the search index)
 export const prerender = false;
 

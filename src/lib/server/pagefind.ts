@@ -14,7 +14,7 @@ const IMMUTABLE_EXTENSIONS = [".pf_fragment", ".pf_index", ".pf_meta"];
 
 /**
  * Returns the directory of a search index.  No index can be a static file, for these reasons:
- * - scripts/build_search_index.ts builds the indexes of pages after `vite build`.  The server
+ * - scripts/build_site_indexes.ts builds the indexes of pages after `vite build`.  The server
  *   of `vite build` serves only the static files that existed during its build.
  * - scripts/build_asset_index.ts builds the index of the collection outside of the deployed
  *   image.

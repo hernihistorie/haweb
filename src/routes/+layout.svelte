@@ -67,7 +67,7 @@
 
 <Header menuProjects={data.menuProjects} />
 
-<!-- scripts/build_search_index.ts reads data-search-index -->
+<!-- scripts/build_site_indexes.ts reads data-search-index -->
 <main
     data-pagefind-ignore={page.data.hideFromSearch ? "all" : undefined}
     data-search-index={page.data.searchIndex}>

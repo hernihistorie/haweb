@@ -4,7 +4,7 @@ import { getListedPosts } from "$src/data/posts";
 import { getAuthorPublications } from "$src/data/publications";
 import type { PageServerLoad } from "./$types";
 
-// Lists what is published, so it is rendered on demand (scripts/build_search_index.ts
+// Lists what is published, so it is rendered on demand (scripts/build_site_indexes.ts
 // still adds it to the search index)
 export const prerender = false;
 

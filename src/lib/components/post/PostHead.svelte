@@ -26,6 +26,12 @@
     {#if post.date}
         <meta property="og:article:published_time" content={post.date.toString()} />
     {/if}
+    {#if getLocale() === "en" && post.english_translation_date}
+        <!-- scripts/build_site_indexes.ts reads it for the sitemap -->
+        <meta
+            property="og:article:modified_time"
+            content={post.english_translation_date.toString()} />
+    {/if}
     {#if post.description_html}
         <meta property="og:description" content={htmlToText(loc(post.description_html))} />
     {/if}

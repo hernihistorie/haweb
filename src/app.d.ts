@@ -17,7 +17,7 @@ declare global {
 
     namespace App {
         interface PageData {
-            /** Leaves the page out of the search index, see scripts/build_search_index.ts */
+            /** Leaves the page out of the search index, see scripts/build_site_indexes.ts */
             hideFromSearch?: boolean;
             /** The search index that contains the page, see src/lib/searchIndexes.ts */
             searchIndex?: import("$src/lib/searchIndexes").PageSearchIndexId;

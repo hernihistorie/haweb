@@ -1,31 +1,12 @@
-#!/usr/bin/env node
 /**
- * Builds the Pagefind indexes of the website's pages from the output of `vite build`, so that
- * the indexes do not need a build of their own.  src/lib/searchIndexes.ts lists the indexes.
- *
- * The script starts the built server and crawls it, like SvelteKit does when prerendering.  It
- * starts from the prerendered pages and follows every link on the site.  Thus, it also finds the
- * pages that the server renders on demand.
- *
- * The script indexes every page that it finds, except for content marked with
- * `data-pagefind-ignore`.  To remove a page from the search, return `hideFromSearch` from its load
- * function.  To put a page in an index other than "website", return `searchIndex` from its load
- * function.
- *
- * Usage:
- *   npm run build:search-index   (after `vite build`, `npm run build` runs both)
+ * Crawls the output of `vite build`, like SvelteKit does when prerendering.  The crawl starts the
+ * built server.  It starts from the home pages and the prerendered pages, and follows every link on
+ * the site.  Thus, it also finds the pages that the server renders on demand.
  */
 
 import { spawn } from "child_process";
-import { readdir, readFile, rm, writeFile } from "fs/promises";
+import { readdir } from "fs/promises";
 import { join, resolve } from "path";
-import * as pagefind from "pagefind";
-import {
-    DEFAULT_PAGE_SEARCH_INDEX,
-    isPageSearchIndexId,
-    PAGE_SEARCH_INDEXES_DIR,
-    type PageSearchIndexId,
-} from "../src/lib/searchIndexes.ts";
 
 const BUILD_DIR = resolve("build");
 const PRERENDERED_DIR = join(BUILD_DIR, "prerendered");
@@ -33,7 +14,8 @@ const SERVER_START_TIMEOUT_MS = 30 * 1000;
 /** Pages rendered on demand can wait on our APIs, like when prerendering (see vite.config.ts) */
 const FETCH_CONCURRENCY = 8;
 
-type Page = { url: string; html: string };
+/** A page of the site: its path after redirects, e.g. /news/, and its HTML */
+export type Page = { url: string; html: string };
 
 /** Paths of the prerendered pages, e.g. /news/ for news/index.html */
 async function prerenderedPaths(): Promise<string[]> {
@@ -114,50 +96,13 @@ async function crawl(origin: string, paths: string[]): Promise<Page[]> {
     return [...pages.values()];
 }
 
-/** Finds the index of a page.  src/routes/+layout.svelte writes it from the `searchIndex` page data. */
-function pageSearchIndex({ url, html }: Page): PageSearchIndexId {
-    const id = html.match(/<main\s[^>]*?data-search-index="([^"]*)"/)?.[1];
-    if (id === undefined) return DEFAULT_PAGE_SEARCH_INDEX;
-    if (!isPageSearchIndexId(id)) throw new Error(`${url} is in an unknown search index: ${id}`);
-    return id;
-}
-
-async function writeIndex(outputPath: string, pages: Page[]) {
-    const { index } = await pagefind.createIndex();
-    if (!index) throw new Error("Couldn't create a Pagefind index");
-    for (const { url, html } of pages) {
-        const { errors } = await index.addHTMLFile({ url, content: html });
-        if (errors.length) throw new Error(`Couldn't index ${url}: ${errors.join(", ")}`);
+/** Returns every page of the built site that the crawl finds */
+export async function crawlSite(): Promise<Page[]> {
+    const server = await startServer();
+    try {
+        // The home pages aren't prerendered, and pages listed only in `entries` aren't linked
+        return await crawl(server.origin, ["/", "/en/", ...(await prerenderedPaths())]);
+    } finally {
+        server.stop();
     }
-
-    const { errors } = await index.writeFiles({ outputPath });
-    if (errors.length) throw new Error(`Couldn't write the index: ${errors.join(", ")}`);
-    await writeFile(join(outputPath, "build-info.json"), JSON.stringify({ builtAt: new Date() }));
-
-    const entry = JSON.parse(await readFile(join(outputPath, "pagefind-entry.json"), "utf8"));
-    const languages = Object.entries<{ page_count: number }>(entry.languages);
-    for (const [language, { page_count }] of languages) {
-        console.log(`Indexed ${page_count} pages in ${language} into ${outputPath}`);
-    }
-}
-
-const server = await startServer();
-let pages: Page[];
-try {
-    // The home pages aren't prerendered, and pages listed only in `entries` aren't linked
-    pages = await crawl(server.origin, ["/", "/en/", ...(await prerenderedPaths())]);
-} finally {
-    server.stop();
-}
-console.log(`Crawled ${pages.length} pages`);
-
-const pagesByIndex = Map.groupBy(pages, pageSearchIndex);
-await rm(PAGE_SEARCH_INDEXES_DIR, { recursive: true, force: true });
-try {
-    for (const [id, indexPages] of pagesByIndex) {
-        await writeIndex(join(PAGE_SEARCH_INDEXES_DIR, id), indexPages);
-    }
-} finally {
-    // Otherwise Pagefind's service keeps the process running
-    await pagefind.close();
 }

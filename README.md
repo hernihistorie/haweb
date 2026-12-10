@@ -37,11 +37,15 @@ The script asks for your password on the herniarchiv.cz server.
 
 The search uses several Pagefind indexes. `src/lib/searchIndexes.ts` lists them. `src/routes/pagefind` serves each index at `/pagefind/<index>/`.
 
-`npm run build` also runs `scripts/build_search_index.ts`. This script builds the Pagefind indexes of the website's pages into `build/search-index`. It crawls the built server, so every page that the site links to is searchable, prerendered or not.
+`npm run build` also runs `scripts/build_site_indexes.ts`. This script builds the Pagefind indexes of the website's pages into `build/search-index`. It crawls the built server, so every page that the site links to is searchable, prerendered or not.
 
 To exclude a page from the search, return `hideFromSearch: true` from its load function. To exclude parts of a page, mark them with `data-pagefind-ignore`.
 
 Pages about content that fans made, such as the Bulánci maps, are in a separate index. There are many of these pages. In the main index, they would rank above the pages about them. To put a page in the fan-content index, return `fanContentPageData` from its load function.
+
+## Sitemap
+
+The same crawl writes `build/sitemap.xml`, and `src/routes/sitemap.xml` serves it at `/sitemap.xml`. `static/robots.txt` refers search engines to it. The sitemap lists every page that search engines can index. It leaves out pages that have `noindex`, and pages whose canonical address (see `src/routes/+layout.svelte`) is a different address. Posts and interviews also get a `<lastmod>` date from their `og:article:published_time` or `og:article:modified_time` meta tags.
 
 The dev server serves the index of the last build. To try the search in development, run `npm run build` once.
 

@@ -3,8 +3,8 @@
     "version": "0.2.0",
     "scripts": {
         "dev": "vite dev",
-        "build": "vite build && npm run build:search-index",
-        "build:search-index": "node scripts/build_search_index.ts",
+        "build": "vite build && npm run build:site-indexes",
+        "build:site-indexes": "node scripts/build_site_indexes.ts",
         "build:asset-index": "node scripts/build_asset_index.ts",
         "preview": "vite preview",
         "serve-static": "python -m http.server build",
