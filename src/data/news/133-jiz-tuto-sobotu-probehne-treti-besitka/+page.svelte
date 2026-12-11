@@ -5,13 +5,13 @@
     import { articleImages } from "$src/lib/articleImages";
 
     const img = articleImages(
-        import.meta.glob("../132-treti-besitka-1/img/*", {
+        import.meta.glob("../132-chronologie-ceskoslovenske-a-ceske-herni-produkce-bude-predstavena-na-treti-besitce/img/*", {
             eager: true,
             query: "?w=1600;800&enhanced",
             import: "default",
         }),
-        import.meta.glob("../132-treti-besitka-1/img/*", { eager: true, import: "default" }),
-        import.meta.glob("../132-treti-besitka-1/img/*", {
+        import.meta.glob("../132-chronologie-ceskoslovenske-a-ceske-herni-produkce-bude-predstavena-na-treti-besitce/img/*", { eager: true, import: "default" }),
+        import.meta.glob("../132-chronologie-ceskoslovenske-a-ceske-herni-produkce-bude-predstavena-na-treti-besitce/img/*", {
             eager: true,
             query: "?as=meta:width;height",
             import: "default",
