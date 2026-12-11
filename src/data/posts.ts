@@ -15,9 +15,14 @@ const postModules = import.meta.glob<{ default: Post }>("./*/*/blog_post.ts", {
 const allPosts: Post[] = Object.entries(postModules)
     .map(([path, module]) => {
         const post = module.default;
-        const directory = path.split("/")[1];
+        const [, directory, postDirectory] = path.split("/");
         if (directory !== postKinds[post.kind].section) {
             throw new Error(`Post ${path} has kind "${post.kind}" but is in ${directory}/`);
+        }
+        if (postDirectory !== `${post.id}-${post.slug}`) {
+            throw new Error(
+                `Post ${path} is in ${postDirectory}/ but must be in ${post.id}-${post.slug}/`,
+            );
         }
         if (post.kind === "video" && !post.video && !post.stream) {
             throw new Error(`Post ${path} has kind "video" but no video or stream`);
